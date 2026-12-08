@@ -101,7 +101,7 @@
 - id: result_suspension
   type: result
   right: suspension
-  explanation: 'Puedes pedir que suspendan el tratamiento de tus datos. <!-- TODO-LEGAL: explicar cuándo procede la suspensión (art. 19) -->'
+  explanation: 'Puedes pedir que suspendan el tratamiento de tus datos en los casos del art. 19 de la LOPDP, por ejemplo mientras la empresa verifica si tus datos son exactos.'
 - id: escalate_suspension
   type: result
   right: suspension

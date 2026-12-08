@@ -32,7 +32,7 @@ Además, el art. 62 de la LOPDP le da un «término» de diez (10) días para «
 
 ## Excepciones
 
-El art. 18 de la LOPDP establece 10 supuestos de excepción a estos derechos. <!-- TODO-LEGAL: enumerar los 10 supuestos del art. 18 LOPDP --> Si la empresa niega tu solicitud y no estás de acuerdo, puedes reclamar ante la SPDP.
+El art. 18 de la LOPDP enumera excepciones para la rectificación, actualización, eliminación, oposición, anulación y portabilidad; no menciona el derecho de acceso. Si la empresa niega tu solicitud y no estás de acuerdo, puedes reclamar ante la SPDP.
 
 ## Qué debe incluir tu solicitud
 

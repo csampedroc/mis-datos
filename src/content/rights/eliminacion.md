@@ -25,13 +25,38 @@ reviewed_at: null
 
 ## Plazo de respuesta
 
-La empresa debe responder en un «plazo de quince (15) días» y el trámite es **gratuito** (art. 15 LOPDP). La ley prevé 7 supuestos en los que procede la eliminación. <!-- TODO-LEGAL: enumerar los 7 supuestos del art. 15 LOPDP -->
+La empresa debe responder en un «plazo de quince (15) días» y el trámite es **gratuito** (art. 15 LOPDP).
 
 Además, el art. 62 de la LOPDP le da un «término» de diez (10) días para «contestar afirmativa o negativamente, notificar y ejecutar lo que corresponda». Lo más probable es que los 15 días se cuenten en días calendario y los 10 días en días hábiles, pero **es una interpretación pendiente de confirmar** con la SPDP o un abogado. Usa la [calculadora de plazos](/plazos) para ver las dos fechas.
 
+## Cuándo procede
+
+Según el art. 15 de la LOPDP, puedes pedir la eliminación cuando (resumen):
+
+1. El tratamiento no cumpla con los principios establecidos en la ley.
+2. El tratamiento no sea necesario o pertinente para el cumplimiento de la finalidad.
+3. Los datos personales hayan cumplido con la finalidad para la cual fueron recogidos o tratados.
+4. Haya vencido el plazo de conservación de los datos personales.
+5. El tratamiento afecte derechos fundamentales o libertades individuales.
+6. Se revoque el consentimiento prestado o se señale no haberlo otorgado para uno o varios fines específicos, sin necesidad de justificación.
+7. Exista obligación legal.
+
 ## Excepciones
 
-El art. 18 de la LOPDP establece 10 supuestos de excepción a estos derechos. <!-- TODO-LEGAL: enumerar los 10 supuestos del art. 18 LOPDP --> Si la empresa niega tu solicitud y no estás de acuerdo, puedes reclamar ante la SPDP.
+Según el art. 18 de la LOPDP, no proceden la rectificación, actualización, eliminación, oposición, anulación ni portabilidad en estos casos (resumen; consulta el [texto oficial](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)):
+
+1. Si el solicitante no es el titular o su representante legal no está debidamente acreditado.
+2. Cuando los datos son necesarios para cumplir una obligación legal o contractual.
+3. Cuando son necesarios para cumplir una orden judicial, resolución o mandato motivado de autoridad pública competente.
+4. Cuando son necesarios para la formulación, ejercicio o defensa de reclamos o recursos.
+5. Cuando se puedan causar perjuicios a derechos o intereses legítimos de terceros, y el responsable lo acredite al responder.
+6. Cuando se puedan obstaculizar actuaciones judiciales o administrativas en curso, debidamente notificadas.
+7. Cuando son necesarios para ejercer la libertad de expresión y opinión.
+8. Cuando son necesarios para proteger el interés vital del interesado o de otra persona natural.
+9. Cuando medie el interés público, con sujeción a los estándares internacionales de derechos humanos y a los criterios de legalidad, proporcionalidad y necesidad.
+10. Cuando el tratamiento sea necesario para el archivo de información que constituya patrimonio del Estado, o para investigación científica, histórica o estadística.
+
+Si la empresa niega tu solicitud y no estás de acuerdo, puedes reclamar ante la SPDP.
 
 ## Qué debe incluir tu solicitud
 

@@ -23,11 +23,35 @@ reviewed_at: null
 
 ## Plazo de respuesta
 
-La ley no fija plazo para la portabilidad. Solo procede si se cumple una de las 4 condiciones del art. 17 LOPDP. <!-- TODO-LEGAL: enumerar las 4 condiciones del art. 17 LOPDP -->
+La ley no fija plazo para la portabilidad (art. 17 LOPDP).
+
+## Cuándo procede
+
+Según el art. 17 de la LOPDP, la portabilidad procede si se cumple al menos una de estas condiciones (resumen):
+
+1. Que hayas otorgado tu consentimiento para el tratamiento de tus datos para uno o varios fines específicos.
+2. Que el tratamiento se efectúe por medios automatizados.
+3. Que se trate de un volumen relevante de datos personales, según los parámetros del reglamento.
+4. Que el tratamiento sea necesario para el cumplimiento de obligaciones y el ejercicio de derechos del responsable o encargado, o del titular, en el ámbito del derecho laboral y seguridad social.
+
+No procede para información inferida, derivada o creada por la empresa, como perfiles, recomendaciones o categorizaciones.
 
 ## Excepciones
 
-El art. 18 de la LOPDP establece 10 supuestos de excepción a estos derechos. <!-- TODO-LEGAL: enumerar los 10 supuestos del art. 18 LOPDP --> Si la empresa niega tu solicitud y no estás de acuerdo, puedes reclamar ante la SPDP.
+Según el art. 18 de la LOPDP, no proceden la rectificación, actualización, eliminación, oposición, anulación ni portabilidad en estos casos (resumen; consulta el [texto oficial](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)):
+
+1. Si el solicitante no es el titular o su representante legal no está debidamente acreditado.
+2. Cuando los datos son necesarios para cumplir una obligación legal o contractual.
+3. Cuando son necesarios para cumplir una orden judicial, resolución o mandato motivado de autoridad pública competente.
+4. Cuando son necesarios para la formulación, ejercicio o defensa de reclamos o recursos.
+5. Cuando se puedan causar perjuicios a derechos o intereses legítimos de terceros, y el responsable lo acredite al responder.
+6. Cuando se puedan obstaculizar actuaciones judiciales o administrativas en curso, debidamente notificadas.
+7. Cuando son necesarios para ejercer la libertad de expresión y opinión.
+8. Cuando son necesarios para proteger el interés vital del interesado o de otra persona natural.
+9. Cuando medie el interés público, con sujeción a los estándares internacionales de derechos humanos y a los criterios de legalidad, proporcionalidad y necesidad.
+10. Cuando el tratamiento sea necesario para el archivo de información que constituya patrimonio del Estado, o para investigación científica, histórica o estadística.
+
+Si la empresa niega tu solicitud y no estás de acuerdo, puedes reclamar ante la SPDP.
 
 ## Qué debe incluir tu solicitud
 
