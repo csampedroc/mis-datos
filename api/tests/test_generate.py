@@ -39,14 +39,22 @@ LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
     [
         ([reply()], reply()),
         ([BROKEN, reply()], reply()),
+        ([ValueError("not json"), reply()], reply()),
         ([BROKEN, BROKEN], None),
         ([UNCITED_RIGHT, UNCITED_RIGHT], None),
         ([LONG_HINT, LONG_HINT], None),
     ],
-    ids=["valid", "retried-once", "broken-twice", "right-without-citation", "long-hint"],
+    ids=[
+        "valid",
+        "retried-once",
+        "not-json-retried",
+        "broken-twice",
+        "right-without-citation",
+        "long-hint",
+    ],
 )
 def test_a_reply_that_breaks_the_schema_is_retried_once(
-    replies: list[dict[str, Any]], expected: dict[str, Any] | None
+    replies: list[dict[str, Any] | Exception], expected: dict[str, Any] | None
 ) -> None:
     result, _usage = generate(FakeProvider(*replies), "system", "user")
 
