@@ -3,7 +3,7 @@ id: suspension
 title: 'Derecho a la suspensión del tratamiento'
 seo_title: 'Cómo pedirle a una empresa que suspenda el uso de tus datos en Ecuador'
 article: 'Art. 19 LOPDP'
-deadline_rule: suspension_3h
+deadline_rule: null
 summary: 'Pide a una empresa que suspenda el tratamiento de tus datos.'
 when_to_use:
   - 'Pediste corregir un dato y quieres que no lo usen mientras la empresa verifica si es exacto.'
@@ -13,8 +13,6 @@ sources:
     url: 'https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales'
   - title: LOPDP, art. 18 (excepciones)
     url: 'https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales'
-  - title: Res. SPDP-SPD-2025-0030-R
-    url: 'TODO-LEGAL: enlazar el texto oficial de la Res. SPDP-SPD-2025-0030-R'
   - title: Reglamento General de la LOPDP, arts. 12, 13 y 14
     url: 'https://www.gob.ec/regulaciones/reglamento-general-ley-organica-proteccion-datos-personales-0'
   - title: Ficha del trámite en la SPDP
@@ -26,7 +24,7 @@ reviewed_at: null
 
 ## Plazo de respuesta
 
-La ley no fija plazo para la suspensión (art. 19 LOPDP). La Res. SPDP-SPD-2025-0030-R establece **3 días hábiles**.
+La ley no fija plazo para la suspensión (art. 19 LOPDP).
 
 ## Cuándo procede
 

@@ -36,7 +36,7 @@ describe('computeDeadline', () => {
     });
   });
 
-  it('counts only business days for suspension', () => {
+  it('counts only business days when the rule has no calendar days', () => {
     expect(computeDeadline({ business_days: 3 }, '2026-12-04', fixtureHolidays)).toEqual({
       calendar: null,
       business: '2026-12-10',

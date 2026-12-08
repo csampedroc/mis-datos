@@ -6,11 +6,6 @@
   rights: [acceso, rectificacion, eliminacion, oposicion]
   source: LOPDP, arts. 13 a 16 y 62
   note: La ley da 15 días (arts. 13 a 16) y un término de 10 días hábiles (art. 62).
-- id: suspension_3h
-  label: 3 días hábiles
-  business_days: 3
-  rights: [suspension]
-  source: Res. SPDP-SPD-2025-0030-R
 - id: clarification_10
   label: 10 días hábiles
   business_days: 10
