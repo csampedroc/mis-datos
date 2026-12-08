@@ -1,6 +1,7 @@
 import logging
 import time
-from functools import cache
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from http import HTTPStatus
 
 import psycopg
@@ -19,6 +20,7 @@ from app.triage import ERROR, LIMIT, VALIDATION, fallback, triage
 
 MAX_DESCRIPTION = 1500
 MS_PER_SECOND = 1000
+DB_CONNECT_TIMEOUT_SECONDS = 2
 CLIENT_IP_HEADER = "CF-Connecting-IP"
 UNKNOWN_CLIENT = "unknown"
 logger = logging.getLogger("misdatos")
@@ -31,7 +33,7 @@ class TriageRequest(BaseModel):
 def database_ready(database_url: str) -> bool:
     """True when Postgres answers and offers the pgvector extension."""
     try:
-        with psycopg.connect(database_url, connect_timeout=2) as conn:
+        with psycopg.connect(database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS) as conn:
             row = conn.execute(
                 "SELECT 1 FROM pg_available_extensions WHERE name = 'vector'"
             ).fetchone()
@@ -47,7 +49,17 @@ def create_app(
 ) -> FastAPI:
     config = settings or Settings()
     llm = provider or configured_provider(config)
-    app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @asynccontextmanager
+    async def load_model(app: FastAPI) -> AsyncIterator[None]:
+        if app.state.embedder is None:
+            app.state.embedder = FastEmbedder(config.embedding_model)
+        yield
+
+    app = FastAPI(
+        title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=load_model
+    )
+    app.state.embedder = embedder
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.site_origin],
@@ -60,10 +72,6 @@ def create_app(
         config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
     )
 
-    @cache
-    def loaded_embedder() -> Embedder:
-        return embedder or FastEmbedder(config.embedding_model)
-
     @app.exception_handler(RequestValidationError)
     def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
         return JSONResponse(fallback(VALIDATION), status_code=HTTPStatus.UNPROCESSABLE_ENTITY)
@@ -74,7 +82,7 @@ def create_app(
 
     @app.get("/v1/ready")
     def ready() -> JSONResponse:
-        if database_ready(config.database_url):
+        if app.state.embedder is not None and database_ready(config.database_url):
             return JSONResponse({"status": "ready"})
         return JSONResponse({"status": "unavailable"}, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
 
@@ -86,12 +94,14 @@ def create_app(
         started = time.perf_counter()
         body = fallback(ERROR)
         try:
-            if llm is not None:
-                with psycopg.connect(config.database_url) as conn:
+            if llm is not None and app.state.embedder is not None:
+                with psycopg.connect(
+                    config.database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS
+                ) as conn:
                     body = triage(
                         request.description,
                         conn,
-                        loaded_embedder(),
+                        app.state.embedder,
                         llm,
                         budget,
                         config.min_similarity,

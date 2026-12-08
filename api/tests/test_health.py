@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from tests.fakes import HashEmbedder
 
 UNREACHABLE = "postgresql://nobody@127.0.0.1:1/none"
 SITE_ORIGIN = Settings().site_origin
@@ -27,13 +28,24 @@ def test_ready_fails_without_database() -> None:
 
 
 @pytest.mark.integration
-def test_ready_with_pgvector_database() -> None:
-    from testcontainers.community.postgres import PostgresContainer
+@pytest.mark.parametrize(
+    ("started", "expected"),
+    [(True, HTTPStatus.OK), (False, HTTPStatus.SERVICE_UNAVAILABLE)],
+    ids=["model-loaded-at-startup", "model-not-loaded-yet"],
+)
+def test_ready_needs_the_database_and_the_loaded_model(
+    postgres_url: str, monkeypatch: pytest.MonkeyPatch, started: bool, expected: HTTPStatus
+) -> None:
+    monkeypatch.setattr("app.main.FastEmbedder", lambda _model: HashEmbedder())
+    app = create_app(Settings(database_url=postgres_url))
 
-    with PostgresContainer("pgvector/pgvector:pg16", driver=None) as pg:
-        response = client(pg.get_connection_url()).get("/v1/ready")
-    assert response.status_code == HTTPStatus.OK
-    assert response.json() == {"status": "ready"}
+    if started:
+        with TestClient(app) as api:
+            response = api.get("/v1/ready")
+    else:
+        response = TestClient(app).get("/v1/ready")
+
+    assert response.status_code == expected
 
 
 @pytest.mark.parametrize(
