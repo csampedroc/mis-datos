@@ -1,6 +1,6 @@
 # ¿Y mis datos?
 
-Static, installable website (PWA) that helps people in Ecuador exercise their rights under the Ley Orgánica de Protección de Datos Personales (LOPDP) with a company: understand what they can ask for, generate the request, compute the response deadline, and escalate to the SPDP.
+Static, installable website (PWA) that helps people in Ecuador exercise their rights under the Ley Orgánica de Protección de Datos Personales (LOPDP) with a company: understand what they can ask for, generate the request, compute the response deadline, and escalate to the SPDP. Since v0.2, people can also describe their case in their own words: an assistant finds the relevant articles of the law and suggests which right to exercise, citing them.
 
 Production: <https://misdatos.ec> · Preview: <https://misdatos.pages.dev>
 
@@ -8,14 +8,36 @@ Production: <https://misdatos.ec> · Preview: <https://misdatos.pages.dev>
 
 ## Principles
 
-1. **No personal data leaves the device.** Everything is processed in the browser; nothing is stored.
+1. **No personal data leaves the device.** Letters, PDFs, deadlines and watermarks are made in the browser. The AI assistant sends only the case description, after replacing cédulas, RUCs, e-mails, phones and long numbers, and the API stores and logs nothing from a case.
 2. **Legal content is data, not code.** It lives in `src/content/` and can be reviewed without touching components.
 3. **No invented law.** Anything not verified carries a `TODO-LEGAL` marker and the page shows a draft notice.
-4. **No third parties**, except the cookie-free analytics script.
+4. **No third parties**, except the cookie-free analytics script and, for the AI assistant, Cloudflare Workers AI as the LLM provider.
+5. **The AI does not write law.** Every answer cites fragments retrieved from the official texts; answers whose citations or article numbers do not check out fall back to the question tree.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (misdatos.ec)"]
+    A["/cuentame: the person describes the case"] --> B["Redaction in the browser"]
+    B --> C["Review: exact text to send"]
+    G["Result with citations"] --> H["Request generator (v0.1, local)"]
+  end
+  subgraph API["API (api.misdatos.ec, FastAPI)"]
+    D["Redaction again"] --> E["Local embedding + hybrid search<br/>pgvector + full text, RRF"]
+    E --> F["LLM with structured output<br/>+ citation and article checks"]
+  end
+  C -- "HTTPS, redacted text only" --> D
+  F -- "JSON: right, explanation, citations" --> G
+  F <--> W["Cloudflare Workers AI"]
+```
+
+Nothing from a case is stored: no database rows, logs or caches with its text. If the API is down, over budget or unsure, the site falls back to the question tree and keeps what the person wrote.
 
 ## Stack
 
-Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Pages.
+- Site: Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Pages.
+- API: Python 3.12 · FastAPI · PostgreSQL with pgvector · fastembed (`multilingual-e5-large`, run on the server) · httpx to Cloudflare Workers AI · pytest with hypothesis and testcontainers · uv · ruff · mypy · Docker Compose.
 
 ## Getting started
 
@@ -47,8 +69,38 @@ pnpm dev          # http://localhost:4321
 | `src/content/escalation.md`      | How to escalate to the SPDP                                                      |
 | `src/lib/`                       | Pure logic: ID validation, deadlines, .ics, templates, PDF, watermark, analytics |
 | `src/components/`                | Preact islands                                                                   |
+| `api/`                           | Triage API: ingest, retrieval, generation, validation, redaction                 |
+| `corpus/`                        | Official legal texts (reviewed transcriptions), sources and generated fragments  |
+| `evals/`                         | Evaluation cases, scripts and [results](evals/RESULTS.md)                        |
+| `ops/`                           | Docker Compose for Postgres and the API                                          |
 
 Cross-file content rules (one guide and template per right, every assistant path ends in a result within 4 questions, deadline rules exist) are checked in `src/lib/content-checks.ts` and enforced at build time: broken content fails the build.
+
+## Running the API
+
+From `api/` (Python 3.12, uv, Docker running):
+
+```sh
+uv sync
+uv run pytest                                 # unit tests, plus integration tests on a throwaway pgvector container
+uv run python -m scripts.ingest               # rebuild corpus/processed/
+MISDATOS_DATABASE_URL=postgresql://… uv run python -m scripts.ingest --index   # also update a pgvector database
+PYTHONPATH=. uv run python ../evals/run_retrieval.py                            # retrieval eval on that database
+```
+
+The whole stack (Postgres and the API on `127.0.0.1:8010`) runs with `POSTGRES_PASSWORD=… docker compose -f ops/docker-compose.yml up -d` from the repository root.
+
+`/v1/triage` calls the LLM only when `MISDATOS_CLOUDFLARE_ACCOUNT_ID`, `MISDATOS_CLOUDFLARE_API_TOKEN` (Workers AI scope only) and `MISDATOS_LLM_MODEL` are set; otherwise it answers `fallback`. The site posts to `PUBLIC_API_URL` (default `https://api.misdatos.ec`).
+
+## Evaluation
+
+| Metric                                         | Result                               | Target            |
+| ---------------------------------------------- | ------------------------------------ | ----------------- |
+| Retrieval recall@6 (37 cited cases)            | 0.892                                | ≥ 0.9             |
+| Retrieval MRR                                  | 0.714                                | —                 |
+| Right accuracy, citation precision, injections | pending (needs the Workers AI token) | ≥ 85 %, ≥ 95 %, 0 |
+
+Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Reviewing legal content
 
