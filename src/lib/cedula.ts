@@ -1,20 +1,26 @@
 export type IdType = 'cedula' | 'passport';
 
+const CEDULA = /^\d{10}$/;
 const COEFFICIENTS = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+const PROVINCE_DIGITS = 2;
+const LAST_PROVINCE = 24;
 const ABROAD_PROVINCE = 30;
+const MAX_NATURAL_PERSON_DIGIT = 5;
+const MAX_DIGIT = 9;
+const MODULUS = 10;
 
 export function isValidCedula(value: string): boolean {
-  if (!/^\d{10}$/.test(value)) return false;
+  if (!CEDULA.test(value)) return false;
   const digits = [...value].map(Number);
-  const province = digits[0]! * 10 + digits[1]!;
-  if ((province < 1 || province > 24) && province !== ABROAD_PROVINCE) return false;
-  if (digits[2]! >= 6) return false;
+  const province = Number(value.slice(0, PROVINCE_DIGITS));
+  if ((province < 1 || province > LAST_PROVINCE) && province !== ABROAD_PROVINCE) return false;
+  if (digits[PROVINCE_DIGITS]! > MAX_NATURAL_PERSON_DIGIT) return false;
 
   const sum = COEFFICIENTS.reduce((acc, coefficient, i) => {
     const product = digits[i]! * coefficient;
-    return acc + (product > 9 ? product - 9 : product);
+    return acc + (product > MAX_DIGIT ? product - MAX_DIGIT : product);
   }, 0);
-  return (10 - (sum % 10)) % 10 === digits[9];
+  return (MODULUS - (sum % MODULUS)) % MODULUS === digits.at(-1);
 }
 
 export function isValidId(type: IdType, value: string): boolean {

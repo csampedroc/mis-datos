@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PageSizes, PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { buildLetterPdf, SIGNATURE_MARK, toWinAnsi, wrapText } from '../../src/lib/pdf';
 
@@ -28,7 +28,7 @@ describe('buildLetterPdf', () => {
     const text = Array.from({ length: 120 }, (_, i) => `Línea ${i}`).join('\n');
     const pdf = await PDFDocument.load(await buildLetterPdf(text));
     const [width, height] = [pdf.getPage(0).getWidth(), pdf.getPage(0).getHeight()];
-    expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
+    expect([width, height]).toEqual(PageSizes.A4);
     expect(pdf.getPageCount()).toBeGreaterThan(1);
     expect(pdf.getProducer() ?? '').not.toMatch(/misdatos|Y mis datos/i);
     expect(pdf.getCreator() ?? '').not.toMatch(/misdatos|Y mis datos/i);

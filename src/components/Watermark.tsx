@@ -1,3 +1,4 @@
+import { degreesToRadians } from 'pdf-lib';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
 import { todayIso } from '../lib/dates';
@@ -7,17 +8,20 @@ import {
   tilePositions,
   WATERMARK_ANGLE,
   WATERMARK_OPACITY,
+  WATERMARK_COLOR,
   watermarkMetrics,
   watermarkPdf,
 } from '../lib/watermark';
+import { downloadBlob, MIME } from './files';
 
 type Source = { kind: 'image'; image: HTMLImageElement } | { kind: 'pdf'; bytes: ArrayBuffer };
 
-function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+const JPEG_QUALITY = 0.92;
+const IMAGE_TYPES: readonly string[] = [MIME.jpeg, MIME.png];
+const CHANNEL_MAX = 255;
+const FILL_RGB = Object.values(WATERMARK_COLOR)
+  .map((channel) => Math.round(channel * CHANNEL_MAX))
+  .join(', ');
 
 function drawImageWithMark(canvas: HTMLCanvasElement, image: HTMLImageElement, text: string) {
   const { naturalWidth: width, naturalHeight: height } = image;
@@ -27,11 +31,11 @@ function drawImageWithMark(canvas: HTMLCanvasElement, image: HTMLImageElement, t
   ctx.drawImage(image, 0, 0);
   const { fontSize, step } = watermarkMetrics(width);
   ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
-  ctx.fillStyle = `rgba(153, 26, 26, ${WATERMARK_OPACITY})`;
+  ctx.fillStyle = `rgba(${FILL_RGB}, ${WATERMARK_OPACITY})`;
   for (const [x, y] of tilePositions(width, height, step)) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate((WATERMARK_ANGLE * Math.PI) / 180);
+    ctx.rotate(degreesToRadians(WATERMARK_ANGLE));
     ctx.fillText(text, 0, 0);
     ctx.restore();
   }
@@ -59,7 +63,7 @@ export default function Watermark() {
     watermarkPdf(source.bytes, text)
       .then((bytes) =>
         setPdfPreview(
-          (url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }))),
+          (url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: MIME.pdf }))),
         ),
       )
       .catch(() =>
@@ -73,10 +77,8 @@ export default function Watermark() {
     setError('');
     setSource(null);
     if (!file) return;
-    if (file.type === 'application/pdf')
-      return setSource({ kind: 'pdf', bytes: await file.arrayBuffer() });
-    if (!['image/jpeg', 'image/png'].includes(file.type))
-      return setError('Usa un archivo JPG, PNG o PDF.');
+    if (file.type === MIME.pdf) return setSource({ kind: 'pdf', bytes: await file.arrayBuffer() });
+    if (!IMAGE_TYPES.includes(file.type)) return setError('Usa un archivo JPG, PNG o PDF.');
     const image = new Image();
     const url = URL.createObjectURL(file);
     image.onload = () => (URL.revokeObjectURL(url), setSource({ kind: 'image', image }));
@@ -95,31 +97,28 @@ export default function Watermark() {
   const saveJpg = () =>
     canvasRef.current!.toBlob(
       (blob) => {
-        download(blob!, 'cedula-marca-de-agua.jpg');
+        downloadBlob(blob!, 'cedula-marca-de-agua.jpg');
         track('watermark_applied');
       },
-      'image/jpeg',
-      0.92,
+      MIME.jpeg,
+      JPEG_QUALITY,
     );
 
   const savePdf = async () => {
     if (source?.kind === 'pdf') {
-      download(
+      downloadBlob(
         new Blob([(await watermarkPdf(source.bytes, text)) as BlobPart], {
-          type: 'application/pdf',
+          type: MIME.pdf,
         }),
         'cedula-marca-de-agua.pdf',
       );
     } else {
       const canvas = canvasRef.current!;
       const jpeg = await new Promise<Blob>((resolve) =>
-        canvas.toBlob((b) => resolve(b!), 'image/jpeg', 0.92),
+        canvas.toBlob((b) => resolve(b!), MIME.jpeg, JPEG_QUALITY),
       );
       const bytes = await jpegToPdf(await jpeg.arrayBuffer(), canvas.width, canvas.height);
-      download(
-        new Blob([bytes as BlobPart], { type: 'application/pdf' }),
-        'cedula-marca-de-agua.pdf',
-      );
+      downloadBlob(new Blob([bytes as BlobPart], { type: MIME.pdf }), 'cedula-marca-de-agua.pdf');
     }
     track('watermark_applied');
   };
@@ -135,7 +134,7 @@ export default function Watermark() {
           key={inputKey}
           id="w-file"
           type="file"
-          accept="image/jpeg,image/png,application/pdf"
+          accept={[...IMAGE_TYPES, MIME.pdf].join(',')}
           onChange={onFile}
           aria-describedby="w-file-hint"
         />

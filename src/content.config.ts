@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { file, glob } from 'astro/loaders';
+import { MIN_OPTIONS } from './lib/decision-tree';
 import { RIGHT_IDS, TODO_LEGAL } from './lib/rights';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
@@ -52,7 +53,7 @@ const decisionTree = defineCollection({
       id: z.string(),
       type: z.literal('question'),
       text: z.string(),
-      options: z.array(z.object({ label: z.string(), next: z.string() })).min(2),
+      options: z.array(z.object({ label: z.string(), next: z.string() })).min(MIN_OPTIONS),
     }),
     z.object({
       id: z.string(),

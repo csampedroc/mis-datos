@@ -13,6 +13,8 @@ export interface DeadlineResult {
 }
 
 const DAY_MS = 86_400_000;
+const SUNDAY = 0;
+const SATURDAY = 6;
 
 export function addCalendarDays(start: string, days: number): string {
   return toIsoDate(new Date(parseIsoDate(start).getTime() + days * DAY_MS));
@@ -25,7 +27,7 @@ export function addBusinessDays(start: string, days: number, holidays: readonly 
   while (counted < days) {
     current = addCalendarDays(current, 1);
     const weekday = parseIsoDate(current).getUTCDay();
-    if (weekday !== 0 && weekday !== 6 && !skip.has(current)) counted++;
+    if (weekday !== SUNDAY && weekday !== SATURDAY && !skip.has(current)) counted++;
   }
   return current;
 }
@@ -50,7 +52,8 @@ export function missingHolidayYears(
   loadedYears: readonly string[],
 ): string[] {
   const years: string[] = [];
-  for (let year = Number(from.slice(0, 4)); year <= Number(to.slice(0, 4)); year++)
+  const last = parseIsoDate(to).getUTCFullYear();
+  for (let year = parseIsoDate(from).getUTCFullYear(); year <= last; year++)
     if (!loadedYears.includes(String(year))) years.push(String(year));
   return years;
 }
