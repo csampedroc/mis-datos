@@ -1,5 +1,6 @@
-import { expect, type Download, type Page } from '@playwright/test';
+import { expect, type Download, type Page, type Route } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { DEFAULT_API_URL } from '../../src/lib/api-url';
 
 /** Islands drop the ssr attribute once hydrated; typing earlier would be lost. */
 export async function waitForHydration(page: Page) {
@@ -49,4 +50,15 @@ export function watchCsp(page: Page): () => void {
     if (/Content Security Policy/i.test(msg.text())) violations.push(msg.text());
   });
   return () => expect(violations).toEqual([]);
+}
+
+export const TRIAGE_URL = `${DEFAULT_API_URL}/v1/triage`;
+const NO_CONTENT = 204;
+
+/** Answers the triage API from the test, CORS preflight included, so no server is needed. */
+export async function answerTriage(route: Route, body: unknown) {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  if (route.request().method() === 'OPTIONS')
+    return route.fulfill({ status: NO_CONTENT, headers: cors });
+  return route.fulfill({ json: body, headers: cors });
 }

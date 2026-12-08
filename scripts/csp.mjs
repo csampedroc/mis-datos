@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DEFAULT_API_URL } from '../src/lib/api-url.ts';
 
 const DIST = 'dist';
 const INLINE_SCRIPT =
@@ -24,15 +25,16 @@ async function htmlFiles(dir) {
 }
 
 /** Strict CSP that only allows the inline scripts and styles found in the build. */
-function buildPolicy(scripts, styles, analyticsSrc) {
+function buildPolicy(scripts, styles, analyticsSrc, apiUrl) {
   const analytics = analyticsSrc ? new URL(analyticsSrc).origin : '';
+  const api = new URL(apiUrl).origin;
   return [
     "default-src 'self'",
     ['script-src', "'self'", ...scripts, analytics].filter(Boolean).join(' '),
     ['style-src', "'self'", ...styles].join(' '),
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self' ${analytics}`.trim(),
+    ['connect-src', "'self'", api, analytics].filter(Boolean).join(' '),
     "frame-src 'self' blob:",
     "worker-src 'self'",
     "object-src 'none'",
@@ -54,6 +56,11 @@ for (const file of await htmlFiles(DIST)) {
 }
 const headersFile = join(DIST, '_headers');
 const headers = await readFile(headersFile, 'utf8');
-const policy = buildPolicy(scripts, styles, process.env.PUBLIC_UMAMI_SRC);
+const policy = buildPolicy(
+  scripts,
+  styles,
+  process.env.PUBLIC_UMAMI_SRC,
+  process.env.PUBLIC_API_URL || DEFAULT_API_URL,
+);
 await writeFile(headersFile, headers.replace('/*\n', `/*\n  Content-Security-Policy: ${policy}\n`));
 console.log(`CSP written with ${scripts.size} script and ${styles.size} style hash(es).`);
