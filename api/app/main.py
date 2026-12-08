@@ -6,6 +6,7 @@ from http import HTTPStatus
 import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -47,6 +48,13 @@ def create_app(
     config = settings or Settings()
     llm = provider or configured_provider(config)
     app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[config.site_origin],
+        allow_origin_regex=config.preview_origin_pattern,
+        allow_methods=["POST"],
+        allow_headers=["Content-Type"],
+    )
     limiter = RateLimiter()
     budget = NeuronBudget(
         config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
