@@ -8,3 +8,4 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://misdatos@localhost:5432/misdatos"
     embedding_model: str = "intfloat/multilingual-e5-large"
+    min_similarity: float = 0.77

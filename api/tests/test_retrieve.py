@@ -16,6 +16,7 @@ from app.rag.retrieve import (
     lexical,
     retrieve,
     rrf,
+    top_similarity,
 )
 from tests.fakes import HashEmbedder, chunk
 
@@ -60,6 +61,22 @@ def test_lead_with_law_puts_the_backing_article_before_its_guide_once() -> None:
         ("lopdp-art-013", 1 / 2),
         ("guide-acceso", 1 / 2),
     ]
+
+
+def test_a_law_led_before_its_guide_keeps_its_own_similarity() -> None:
+    law = chunk("lopdp-art-016", "x")
+    guide = chunk("guide-oposicion", "x", GUIDE, law=law.chunk_id)
+    law_similarity = 0.85
+
+    led = lead_with_law(
+        [
+            Hit(chunk=guide, score=1, similarity=law_similarity / 2),
+            Hit(chunk=law, score=1 / 2, similarity=law_similarity),
+        ],
+        {law.chunk_id: law},
+    )
+
+    assert top_similarity(led) == law_similarity
 
 
 @pytest.mark.parametrize(

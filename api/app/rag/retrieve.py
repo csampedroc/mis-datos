@@ -52,11 +52,14 @@ def rrf(rankings: Iterable[list[str]], k: int = RRF_K) -> dict[str, float]:
 
 def lead_with_law(hits: list[Hit], laws: dict[str, Chunk]) -> list[Hit]:
     """Put each guide's law article right before the guide, so primary law always leads."""
+    similarity = {h.chunk.chunk_id: h.similarity for h in hits}
     led: dict[str, Hit] = {}
     for hit in hits:
         law_id = hit.chunk.law_chunk_id
         if law_id and law_id not in led:
-            led[law_id] = Hit(chunk=laws[law_id], score=hit.score, similarity=None)
+            led[law_id] = Hit(
+                chunk=laws[law_id], score=hit.score, similarity=similarity.get(law_id)
+            )
         led.setdefault(hit.chunk.chunk_id, hit)
     return list(led.values())
 
@@ -74,6 +77,11 @@ def diversify(hits: list[Hit], limit: int = TOP_K, max_guides: int = MAX_GUIDE_C
         if len(kept) == limit:
             break
     return kept
+
+
+def top_similarity(hits: list[Hit]) -> float:
+    """Best vector similarity among the hits."""
+    return max((h.similarity or 0.0 for h in hits), default=0.0)
 
 
 def lexical(conn: psycopg.Connection, query: str, k: int) -> list[str]:

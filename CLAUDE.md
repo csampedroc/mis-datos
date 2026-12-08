@@ -14,7 +14,7 @@ Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standard
 - Site (Node 24 via nvm, pnpm): `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm test:e2e`, `pnpm build`.
 - API (from `api/`): `uv run ruff check .`, `uv run ruff format .`, `uv run mypy app scripts tests`, `uv run pytest`.
 - Corpus: `uv run python -m scripts.ingest` rebuilds `corpus/processed/`; add `--index` to update Postgres (`MISDATOS_DATABASE_URL`).
-- Retrieval eval (from `api/`, after `--index`): `PYTHONPATH=. uv run python ../evals/run_retrieval.py`; CI fails below recall@6 0.85. `--index` drops and rebuilds the `chunks` table when its schema or embedding dimension changes.
+- Retrieval eval (from `api/`, after `--index`): `PYTHONPATH=. uv run python ../evals/run_retrieval.py`; CI fails below recall@6 0.85 or when `min_similarity` (calibrated at 0.77 for e5-large) would skip the model for a cited case. `--index` drops and rebuilds the `chunks` table when its schema or embedding dimension changes.
 - Local ports: 8000 belongs to another project; the API publishes `127.0.0.1:8010`, E2E serves on 4329.
 
 ## Domain rules

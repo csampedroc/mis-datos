@@ -1,10 +1,26 @@
+import logging
+import time
+from functools import cache
 from http import HTTPStatus
 
 import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from app.config import Settings
+from app.llm.base import LLMProvider
+from app.rag.embed import Embedder, FastEmbedder
+from app.triage import FALLBACK, triage
+
+MAX_DESCRIPTION = 1500
+MS_PER_SECOND = 1000
+logger = logging.getLogger("misdatos")
+
+
+class TriageRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=MAX_DESCRIPTION)
 
 
 def database_ready(database_url: str) -> bool:
@@ -19,9 +35,21 @@ def database_ready(database_url: str) -> bool:
     return row is not None
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    provider: LLMProvider | None = None,
+    embedder: Embedder | None = None,
+) -> FastAPI:
     config = settings or Settings()
     app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @cache
+    def loaded_embedder() -> Embedder:
+        return embedder or FastEmbedder(config.embedding_model)
+
+    @app.exception_handler(RequestValidationError)
+    def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
+        return JSONResponse(FALLBACK, status_code=HTTPStatus.UNPROCESSABLE_ENTITY)
 
     @app.get("/v1/health")
     def health() -> dict[str, str]:
@@ -32,6 +60,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if database_ready(config.database_url):
             return JSONResponse({"status": "ready"})
         return JSONResponse({"status": "unavailable"}, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
+
+    @app.post("/v1/triage")
+    def triage_case(request: TriageRequest) -> JSONResponse:
+        started = time.perf_counter()
+        body: dict[str, object] = FALLBACK
+        try:
+            if provider is not None:
+                with psycopg.connect(config.database_url) as conn:
+                    body = triage(
+                        request.description,
+                        conn,
+                        loaded_embedder(),
+                        provider,
+                        config.min_similarity,
+                    )
+        except Exception as error:
+            logger.warning("triage failed: %s", type(error).__name__)
+        latency = round((time.perf_counter() - started) * MS_PER_SECOND)
+        logger.info(
+            "triage kind=%s right_id=%s latency_ms=%d",
+            body["kind"],
+            body.get("right_id"),
+            latency,
+        )
+        return JSONResponse(body)
 
     return app
 
