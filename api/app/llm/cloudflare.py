@@ -1,0 +1,74 @@
+"""Cloudflare Workers AI over its REST API, asking for JSON that follows the schema."""
+
+import json
+from typing import Any
+
+import httpx
+from pydantic import BaseModel
+
+from app.config import Settings
+from app.llm.base import Usage
+
+RUN_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+MAX_OUTPUT_TOKENS = 1024
+TEMPERATURE = 0.2
+
+
+def _content(result: dict[str, Any]) -> Any:
+    if "response" in result:
+        return result["response"]
+    return result["choices"][0]["message"]["content"]
+
+
+class CloudflareWorkersAIProvider:
+    def __init__(
+        self,
+        account_id: str,
+        token: str,
+        model: str,
+        timeout: float,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self._url = RUN_URL.format(account=account_id, model=model)
+        self._headers = {"Authorization": f"Bearer {token}"}
+        self._timeout = timeout
+        self._client = client or httpx.Client()
+
+    def generate_structured(
+        self, system: str, user: str, schema: type[BaseModel]
+    ) -> tuple[dict[str, Any], Usage]:
+        """The parsed reply; raises ValueError when it is not a JSON object."""
+        body = {
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "response_format": {"type": "json_schema", "json_schema": schema.model_json_schema()},
+            "max_tokens": MAX_OUTPUT_TOKENS,
+            "temperature": TEMPERATURE,
+        }
+        response = self._client.post(
+            self._url, headers=self._headers, json=body, timeout=self._timeout
+        )
+        response.raise_for_status()
+        result = response.json()["result"]
+        content = _content(result)
+        data = json.loads(content) if isinstance(content, str) else content
+        if not isinstance(data, dict):
+            raise ValueError("the model reply is not a JSON object")
+        usage = result.get("usage", {})
+        return data, Usage(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+
+
+def configured_provider(settings: Settings) -> CloudflareWorkersAIProvider | None:
+    """Workers AI when its account, token and model are all set; otherwise no provider."""
+    account, token, model = (
+        settings.cloudflare_account_id,
+        settings.cloudflare_api_token,
+        settings.llm_model,
+    )
+    if not (account and token and model):
+        return None
+    return CloudflareWorkersAIProvider(
+        account, token.get_secret_value(), model, settings.llm_timeout_seconds
+    )

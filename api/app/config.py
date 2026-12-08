@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,3 +13,7 @@ class Settings(BaseSettings):
     daily_neuron_budget: int = 9000
     neurons_per_m_input: float = 4625
     neurons_per_m_output: float = 30475
+    cloudflare_account_id: str | None = None
+    cloudflare_api_token: SecretStr | None = None
+    llm_model: str | None = None
+    llm_timeout_seconds: float = 8.0
