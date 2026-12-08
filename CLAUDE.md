@@ -17,7 +17,7 @@ Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standard
 - Retrieval eval (from `api/`, after `--index`): `PYTHONPATH=. uv run python ../evals/run_retrieval.py`; CI fails below recall@6 0.85 or when `min_similarity` (calibrated at 0.77 for e5-large) would skip the model for a cited case. `--index` drops and rebuilds the `chunks` table when its schema or embedding dimension changes.
 - LLM: `/v1/triage` calls Workers AI only when `MISDATOS_CLOUDFLARE_ACCOUNT_ID`, `MISDATOS_CLOUDFLARE_API_TOKEN` (Workers AI scope only) and `MISDATOS_LLM_MODEL` are set; otherwise it answers `fallback`. A new model also needs its `MISDATOS_NEURONS_PER_M_INPUT`/`_OUTPUT` from the Workers AI pricing table.
 - Site ↔ API: `PUBLIC_API_URL` (default `https://api.misdatos.ec`, in `src/lib/api-url.ts`) sets where `/cuentame` posts and the CSP `connect-src`; the API allows CORS only from `MISDATOS_SITE_ORIGIN` and `MISDATOS_PREVIEW_ORIGIN_PATTERN` (Cloudflare Pages previews). E2E mocks the API with Playwright routes.
-- Metrics: Prometheus at `/metrics`, answered only without `CF-Connecting-IP` (inside the Docker network, never through the tunnel); labels are closed lists, never case content.
+- Metrics: Prometheus at `/metrics`, answered only without `CF-Connecting-IP` (inside the Docker network, never through the tunnel); labels are closed lists, never case content. Grafana dashboard: `ops/grafana/misdatos-triage.json` (pick the Prometheus data source on import).
 - Local ports: 8000 belongs to another project; the API publishes `127.0.0.1:8010`, E2E serves on 4329.
 
 ## Domain rules
