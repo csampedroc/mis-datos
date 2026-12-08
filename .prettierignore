@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+odd/
+dist/
+.astro/
+coverage/
+test-results/
+playwright-report/
+.lighthouseci/
+.atl/
