@@ -48,7 +48,7 @@ LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
 def test_a_reply_that_breaks_the_schema_is_retried_once(
     replies: list[dict[str, Any]], expected: dict[str, Any] | None
 ) -> None:
-    result = generate(FakeProvider(*replies), "system", "user")
+    result, _usage = generate(FakeProvider(*replies), "system", "user")
 
     assert (result and result.model_dump()) == expected
 

@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings
-from app.limits import RateLimiter
+from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
 from app.rag.embed import Embedder, FastEmbedder
 from app.triage import FALLBACK, triage
@@ -46,6 +46,9 @@ def create_app(
     config = settings or Settings()
     app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
     limiter = RateLimiter()
+    budget = NeuronBudget(
+        config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
+    )
 
     @cache
     def loaded_embedder() -> Embedder:
@@ -80,6 +83,7 @@ def create_app(
                         conn,
                         loaded_embedder(),
                         provider,
+                        budget,
                         config.min_similarity,
                     )
         except Exception as error:

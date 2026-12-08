@@ -1,15 +1,23 @@
-"""In-memory abuse guard: requests per client."""
+"""In-memory abuse and cost guards: requests per client and the daily neuron budget."""
 
 import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from datetime import UTC, date, datetime
+
+from app.llm.base import Usage
 
 SHORT_LIMIT = 5
 SHORT_WINDOW_SECONDS = 10 * 60
 DAILY_LIMIT = 20
 DAY_SECONDS = 24 * 60 * 60
 LIMITS = ((SHORT_LIMIT, SHORT_WINDOW_SECONDS), (DAILY_LIMIT, DAY_SECONDS))
+TOKENS_PER_MILLION = 1_000_000
+
+
+def utc_today() -> date:
+    return datetime.now(UTC).date()
 
 
 class RateLimiter:
@@ -37,3 +45,42 @@ class RateLimiter:
                 seen.popleft()
             if not seen:
                 del self._seen[key]
+
+
+class NeuronBudget:
+    """Neurons spent today; it resets at 00:00 UTC like the Workers AI free allocation."""
+
+    def __init__(
+        self,
+        daily: int,
+        per_m_input: float,
+        per_m_output: float,
+        today: Callable[[], date] = utc_today,
+    ) -> None:
+        self._daily = daily
+        self._per_m_input = per_m_input
+        self._per_m_output = per_m_output
+        self._today = today
+        self._day = today()
+        self._spent = 0.0
+        self._lock = threading.Lock()
+
+    def neurons(self, usage: Usage) -> float:
+        return (
+            usage.input_tokens * self._per_m_input + usage.output_tokens * self._per_m_output
+        ) / TOKENS_PER_MILLION
+
+    def exhausted(self) -> bool:
+        with self._lock:
+            self._roll()
+            return self._spent >= self._daily
+
+    def spend(self, usage: Usage) -> None:
+        with self._lock:
+            self._roll()
+            self._spent += self.neurons(usage)
+
+    def _roll(self) -> None:
+        today = self._today()
+        if today != self._day:
+            self._day, self._spent = today, 0.0

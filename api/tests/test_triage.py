@@ -79,8 +79,9 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
     [
         (VALID | {"citations": ["lopdp-art-099"]}, {}, FALLBACK["kind"], 1),
         (VALID, {"min_similarity": NOTHING_RELEVANT}, OUT_OF_SCOPE, 0),
+        (VALID, {"daily_neuron_budget": 0}, FALLBACK["kind"], 0),
     ],
-    ids=["rejected-answer", "nothing-relevant-skips-the-model"],
+    ids=["rejected-answer", "nothing-relevant-skips-the-model", "budget-spent"],
 )
 def test_triage_falls_back_or_skips_the_model(
     database_url: str,
