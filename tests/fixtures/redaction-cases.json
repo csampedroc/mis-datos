@@ -1,0 +1,102 @@
+[
+  {
+    "rule": "email",
+    "text": "Escríbanme a ana.perez@correo.ec por favor",
+    "redacted": "Escríbanme a [CORREO] por favor"
+  },
+  {
+    "rule": "e-mail typed with accents",
+    "text": "escríbeme a josé.peña@correo.ec",
+    "redacted": "escríbeme a [CORREO]"
+  },
+  {
+    "rule": "e-mail with an apostrophe",
+    "text": "o'brien@empresa.com",
+    "redacted": "[CORREO]"
+  },
+  {
+    "rule": "valid cédula",
+    "text": "Mi cédula es 1710034065.",
+    "redacted": "Mi cédula es [CÉDULA]."
+  },
+  {
+    "rule": "valid cédula that looks like a mobile",
+    "text": "cédula 0926687856",
+    "redacted": "cédula [CÉDULA]"
+  },
+  {
+    "rule": "RUC",
+    "text": "RUC 1710034065001 de la empresa",
+    "redacted": "RUC [RUC] de la empresa"
+  },
+  {
+    "rule": "mobile with spaces",
+    "text": "Me llaman al 099 123 4567 a diario",
+    "redacted": "Me llaman al [TELÉFONO] a diario"
+  },
+  {
+    "rule": "mobile glued to letters",
+    "text": "cel0991234567",
+    "redacted": "cel[TELÉFONO]"
+  },
+  {
+    "rule": "mobile with spaced hyphens",
+    "text": "llamen al 099 - 123 - 4567",
+    "redacted": "llamen al [TELÉFONO]"
+  },
+  {
+    "rule": "international mobile",
+    "text": "desde el +593 99 123 4567",
+    "redacted": "desde el [TELÉFONO]"
+  },
+  {
+    "rule": "landline with province code",
+    "text": "fijo (02) 234-5678",
+    "redacted": "fijo [TELÉFONO]"
+  },
+  {
+    "rule": "card number in groups",
+    "text": "tarjeta 4111 1111 1111 1111",
+    "redacted": "tarjeta [NÚMERO]"
+  },
+  {
+    "rule": "invalid cédula is still a long number",
+    "text": "número 1710034064",
+    "redacted": "número [NÚMERO]"
+  },
+  {
+    "rule": "eight digits",
+    "text": "cuenta 12345678",
+    "redacted": "cuenta [NÚMERO]"
+  },
+  {
+    "rule": "short numbers stay",
+    "text": "Desde 2023 me llaman 3 veces al día; art. 16, 1234567",
+    "redacted": "Desde 2023 me llaman 3 veces al día; art. 16, 1234567"
+  },
+  {
+    "rule": "calendar dates stay",
+    "text": "el 2023-12-15 y el 15.03.2024 me volvieron a llamar",
+    "redacted": "el 2023-12-15 y el 15.03.2024 me volvieron a llamar"
+  },
+  {
+    "rule": "impossible date is a long number",
+    "text": "código 99-99-9999",
+    "redacted": "código [NÚMERO]"
+  },
+  {
+    "rule": "parentheses stay balanced",
+    "text": "cuenta (1234567890)",
+    "redacted": "cuenta ([NÚMERO])"
+  },
+  {
+    "rule": "mobile split by zero-width spaces",
+    "text": "cel 099﻿123​4567",
+    "redacted": "cel [TELÉFONO]"
+  },
+  {
+    "rule": "mobile split by line separators and invisible joiners",
+    "text": "cel 099 123⁠4567 y 099­123 4567",
+    "redacted": "cel [TELÉFONO] y [TELÉFONO]"
+  }
+]
