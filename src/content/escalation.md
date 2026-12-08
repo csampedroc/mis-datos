@@ -2,9 +2,9 @@
 title: Cómo reclamar ante la SPDP
 sources:
   - title: LOPDP, art. 64
-    url: 'TODO-LEGAL: enlazar el texto oficial del art. 64 LOPDP'
+    url: 'https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales'
   - title: Reglamento General de la LOPDP, art. 16
-    url: 'TODO-LEGAL: enlazar texto oficial'
+    url: 'https://www.gob.ec/regulaciones/reglamento-general-ley-organica-proteccion-datos-personales-0'
   - title: Ficha del trámite en la SPDP
     url: 'https://www.gob.ec/spdp/tramites/atencion-solicitudes-titulares-datos-personales'
 status: draft
