@@ -59,11 +59,18 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     .evaluate((a) => a.dispatchEvent(new MouseEvent('click', { cancelable: true })));
 
   await page.goto('/plazos?derecho=oposicion&fecha=2026-12-24');
-  await page.getByRole('button', { name: 'Calcular' }).click();
+  await page.getByRole('button', { name: 'Calcular', exact: true }).click();
   await page.getByLabel(/Nombre de la empresa/).fill('ZZTESTEMPRESA');
   await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Añadir a mi calendario/ }).click(),
+  ]);
+  await page.getByLabel('Fecha en que la empresa te pidió aclarar').fill('2026-12-24');
+  await page.getByRole('button', { name: 'Calcular mi plazo' }).click();
+  await page.getByLabel('Empresa que te pidió aclarar (opcional)').fill('ZZTESTEMPRESA');
+  await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Añadir mi plazo al calendario (.ics)' }).click(),
   ]);
 
   await page.goto('/cedula');

@@ -1,4 +1,4 @@
-# Response deadlines for the data controller. Only facts from spec §5.
+# Deadlines from spec §5: the data controller's response, and the person's term to answer a clarification.
 - id: lopdp_15
   label: 15 días (plazo) o 10 días hábiles (término)
   calendar_days: 15
@@ -11,3 +11,8 @@
   business_days: 3
   rights: [suspension]
   source: Res. SPDP-SPD-2025-0030-R
+- id: clarification_10
+  label: 10 días hábiles
+  business_days: 10
+  source: Reglamento General de la LOPDP, art. 14
+  note: Tienes un término de 10 días, desde el día siguiente a la notificación, para aclarar o completar tu solicitud. Si no respondes, la solicitud se archiva y puedes presentar una nueva.

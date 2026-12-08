@@ -71,7 +71,7 @@ const deadlines = defineCollection({
     label: z.string(),
     calendar_days: z.number().int().positive().optional(),
     business_days: z.number().int().positive(),
-    rights: z.array(z.enum(RIGHT_IDS)).min(1),
+    rights: z.array(z.enum(RIGHT_IDS)).default([]),
     source: z.string(),
     note: z.string().optional(),
   }),

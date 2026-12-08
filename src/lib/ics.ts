@@ -3,6 +3,7 @@ import { addCalendarDays } from './deadlines';
 export interface IcsInput {
   date: string;
   company?: string | undefined;
+  kind?: 'response' | 'clarification' | undefined;
   uid: string;
   now: Date;
 }
@@ -36,12 +37,14 @@ function fold(line: string): string {
 
 const compact = (iso: string) => iso.replace(/-/g, '');
 
-export function eventTitle(company?: string): string {
+export function eventTitle(company?: string, kind: IcsInput['kind'] = 'response'): string {
+  if (kind === 'clarification')
+    return `Vence tu plazo para responder a ${company?.trim() || 'la empresa'}`;
   return `Vence el plazo de ${company?.trim() || 'tu solicitud'}`;
 }
 
-export function buildIcs({ date, company, uid, now }: IcsInput): string {
-  const title = escapeText(eventTitle(company));
+export function buildIcs({ date, company, kind, uid, now }: IcsInput): string {
+  const title = escapeText(eventTitle(company, kind));
   const stamp = now
     .toISOString()
     .replace(/[-:]/g, '')

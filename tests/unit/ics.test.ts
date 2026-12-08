@@ -17,11 +17,23 @@ describe('buildIcs', () => {
   });
 
   it.each([
-    ['without company', undefined, 'SUMMARY:Vence el plazo de tu solicitud'],
-    ['blank company', '  ', 'SUMMARY:Vence el plazo de tu solicitud'],
-    ['escapes special characters', 'A, B; C\\D', 'SUMMARY:Vence el plazo de A\\, B\\; C\\\\D'],
-  ])('%s', (_case, company, expected) => {
-    expect(buildIcs({ ...base, company })).toContain(`${expected}\r\n`);
+    ['without company', undefined, 'response', 'SUMMARY:Vence el plazo de tu solicitud'],
+    ['blank company', '  ', 'response', 'SUMMARY:Vence el plazo de tu solicitud'],
+    [
+      'escapes special characters',
+      'A, B; C\\D',
+      'response',
+      'SUMMARY:Vence el plazo de A\\, B\\; C\\\\D',
+    ],
+    ['clarification', 'Acme', 'clarification', 'SUMMARY:Vence tu plazo para responder a Acme'],
+    [
+      'clarification without company',
+      undefined,
+      'clarification',
+      'SUMMARY:Vence tu plazo para responder a la empresa',
+    ],
+  ] as const)('%s', (_case, company, kind, expected) => {
+    expect(buildIcs({ ...base, company, kind })).toContain(`${expected}\r\n`);
   });
 
   it('folds lines longer than 75 octets', () => {

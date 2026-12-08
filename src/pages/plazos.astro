@@ -1,4 +1,5 @@
 ---
+import ClarificationCalculator from '../components/ClarificationCalculator';
 import DeadlineCalculator from '../components/DeadlineCalculator';
 import Base from '../layouts/Base.astro';
 import { loadContent } from '../lib/content';
@@ -12,6 +13,7 @@ const options = [...rights]
     title: data.title,
     rule: deadlines.find((d) => d.id === data.deadline_rule)?.data ?? null,
   }));
+const clarification = deadlines.find((d) => d.id === 'clarification_10')!.data;
 const holidayDates = holidays.flatMap((year) => year.data.dates.map((d) => d.date));
 const loadedYears = holidays
   .filter((year) => year.data.dates.length > 0 && !isPendingSource(year.data.source))
@@ -27,6 +29,17 @@ const loadedYears = holidays
   <DeadlineCalculator
     client:load
     rights={options}
+    holidays={holidayDates}
+    loadedHolidayYears={loadedYears}
+  />
+  <h2 id="aclaracion">¿La empresa te pidió aclarar tu solicitud?</h2>
+  <p>
+    Si tu solicitud no es clara, la empresa puede pedirte que la aclares o completes una sola vez.
+    Calcula hasta cuándo tienes para responder.
+  </p>
+  <ClarificationCalculator
+    client:load
+    rule={clarification}
     holidays={holidayDates}
     loadedHolidayYears={loadedYears}
   />
