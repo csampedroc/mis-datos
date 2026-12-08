@@ -1,8 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-import { fillLetter } from './helpers';
+import { fillLetter, fillSpdpParties } from './helpers';
 
-const SENTINELS = ['1710034065', 'ZZTESTNOMBRE', 'ZZTESTEMPRESA', 'ZZTESTTEXTO'];
+const SENTINELS = [
+  '1710034065',
+  'ZZTESTNOMBRE',
+  'ZZTESTEMPRESA',
+  'ZZTESTTEXTO',
+  'ZZTESTPARTE',
+  '0991234567',
+  '1790012345001',
+  '022345678',
+];
 
 test('no personal data leaves the device', async ({ page, context, browserName }) => {
   test.setTimeout(60_000);
@@ -103,6 +112,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await page.getByLabel('¿Qué derecho pediste?').selectOption('oposicion');
   await page.getByLabel('Fecha en que enviaste la solicitud a la empresa').fill('2026-11-02');
   await page.getByLabel('La empresa no respondió dentro del plazo.').check();
+  await fillSpdpParties(page, 'ZZTESTPARTE');
   await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar PDF' }).click(),

@@ -4,7 +4,7 @@ import LetterForm from '../components/LetterForm';
 import Sources from '../components/Sources.astro';
 import Base from '../layouts/Base.astro';
 import { loadContent } from '../lib/content';
-import { rightNames } from '../lib/right-names';
+import { rightArticles, rightNames } from '../lib/right-names';
 
 const { rights, templates } = await loadContent();
 const guide = (await getEntry('escalation', 'escalation'))!;
@@ -50,6 +50,7 @@ const jsonLd = {
     client:load
     variant="spdp"
     rightNames={rightNames(rights.map((r) => r.data))}
+    rightArticles={rightArticles(rights.map((r) => r.data))}
     template={template.body ?? ''}
     subject={template.data.subject}
     defaultRequest={template.data.default_request}

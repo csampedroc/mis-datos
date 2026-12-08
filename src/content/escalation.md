@@ -5,6 +5,8 @@ sources:
     url: 'https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales'
   - title: Reglamento General de la LOPDP, art. 16
     url: 'https://www.gob.ec/regulaciones/reglamento-general-ley-organica-proteccion-datos-personales-0'
+  - title: Res. SPDP-SPDP-2024-0013-R, art. 16
+    url: 'TODO-LEGAL: enlazar la publicación oficial; la única copia localizada es de un tercero (Cámara de Comercio de Quito): https://ccq.ec/wp-content/uploads/2024/10/SPDP-SPDP-2024-0013-R.pdf'
   - title: Ficha del trámite en la SPDP
     url: 'https://www.gob.ec/spdp/tramites/atencion-solicitudes-titulares-datos-personales'
 status: draft
@@ -24,9 +26,12 @@ El trámite es **gratuito**.
 
 ## Qué reunir
 
-- El formulario Anexo 1 o un escrito con sus mismos elementos. <!-- TODO-LEGAL: mapear campos del Anexo 1 en la semana 1 -->
-- Copia de tu cédula.
-- Pruebas, incluida la copia de la solicitud original que enviaste a la empresa.
+- El formulario Anexo 1 de la SPDP o un escrito con todos sus elementos (Res. SPDP-SPDP-2024-0013-R, art. 16). El escrito de esta página los incluye: tus datos, los de la empresa, los hechos y el derecho, las pruebas, tu petición y tu firma. <!-- TODO-LEGAL: comprobar que el formulario Anexo 1 no pide campos adicionales -->
+- Copia legible de tu cédula o pasaporte.
+- Si la empresa no respondió: copia de la solicitud que le enviaste y prueba de su envío o recepción (por ejemplo, el correo enviado).
+- Si la empresa respondió: copia de su respuesta.
+
+El escrito de esta página es para que reclames tú, como titular de los datos. Si presentas el reclamo en nombre de otra persona, como su apoderado, el escrito debe incluir también tus datos y una copia del poder.
 
 ## Dos caminos
 

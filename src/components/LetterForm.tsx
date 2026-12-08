@@ -21,6 +21,8 @@ interface Props {
   /** Right the letter exercises; for SPDP complaints the user picks it. */
   rightId?: RightId;
   rightNames: Record<RightId, string>;
+  /** "artículo 13" per right, cited in the SPDP complaint. */
+  rightArticles?: Record<RightId, string>;
   template: string;
   subject: string;
   defaultRequest: string;
@@ -33,8 +35,15 @@ const emptyForm = (defaultRequest: string, rightId?: RightId) => ({
   id_type: 'cedula' as IdType,
   id_number: '',
   notification_address: '',
+  applicant_email: '',
+  applicant_phone: '',
+  applicant_address: '',
   company_name: '',
+  company_id: '',
+  company_trade_name: '',
   company_email: '',
+  company_phone: '',
+  company_address: '',
   data_description: '',
   request: defaultRequest,
   city: '',
@@ -64,11 +73,21 @@ function validate(form: FormState, variant: Props['variant']): Errors {
   required('request', 'Escribe qué pides.');
   required('city', 'Escribe tu ciudad.');
   required('date', 'Elige la fecha.');
+  const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
   if (variant === 'company') {
-    if (form.company_email && !/^\S+@\S+\.\S+$/.test(form.company_email)) {
+    if (form.company_email && !isEmail(form.company_email)) {
       errors.company_email = 'Revisa el correo de la empresa.';
     }
   } else {
+    if (!isEmail(form.applicant_email)) errors.applicant_email = 'Escribe tu correo electrónico.';
+    required('applicant_phone', 'Escribe tu teléfono.');
+    required('applicant_address', 'Escribe tu domicilio legal.');
+    if (!/^\d{10}(\d{3})?$/.test(form.company_id.trim())) {
+      errors.company_id = 'Escribe el RUC (13 dígitos) o la cédula (10 dígitos) de la empresa.';
+    }
+    if (!isEmail(form.company_email)) errors.company_email = 'Escribe el correo de la empresa.';
+    required('company_phone', 'Escribe el teléfono de la empresa.');
+    required('company_address', 'Escribe el domicilio legal de la empresa.');
     required('right', 'Elige qué derecho pediste.');
     required('request_date', 'Elige la fecha en que enviaste la solicitud.');
     required('issue', 'Elige qué pasó con tu solicitud.');
@@ -80,6 +99,7 @@ export default function LetterForm({
   variant,
   rightId,
   rightNames,
+  rightArticles,
   template,
   subject,
   defaultRequest,
@@ -100,6 +120,8 @@ export default function LetterForm({
       date: form.date ? formatLongDate(form.date) : '',
       request_date: form.request_date ? formatLongDate(form.request_date) : '',
       right_name: form.right ? rightNames[form.right] : '',
+      right_article: form.right ? rightArticles?.[form.right] : '',
+      company_response: form.issue && form.issue !== 'late' ? 'yes' : '',
       issue: form.issue ? ISSUES[form.issue] : '',
       signature: signatureLine,
     });
@@ -256,9 +278,36 @@ export default function LetterForm({
         {},
         'Donde quieres recibir la respuesta.',
       )}
+      {variant === 'spdp' && (
+        <>
+          {field('applicant_email', 'Tu correo electrónico', { type: 'email', inputMode: 'email' })}
+          {field('applicant_phone', 'Tu teléfono', { type: 'tel', inputMode: 'tel' })}
+          {field('applicant_address', 'Tu domicilio legal')}
+        </>
+      )}
 
       <h2>{variant === 'spdp' ? 'La empresa y tu solicitud' : 'La empresa'}</h2>
-      {field('company_name', 'Nombre de la empresa')}
+      {variant === 'company' && field('company_name', 'Nombre de la empresa')}
+      {variant === 'spdp' && (
+        <>
+          {field('company_name', 'Razón social o nombre de la empresa')}
+          {field(
+            'company_id',
+            'RUC o número de identificación de la empresa',
+            { inputMode: 'numeric' },
+            'El RUC aparece en las facturas de la empresa.',
+          )}
+          {field('company_trade_name', 'Nombre comercial (opcional)')}
+          {field(
+            'company_email',
+            'Correo electrónico de la empresa',
+            { type: 'email', inputMode: 'email' },
+            'Búscalo en la política de privacidad de la empresa.',
+          )}
+          {field('company_phone', 'Teléfono de la empresa', { type: 'tel', inputMode: 'tel' })}
+          {field('company_address', 'Domicilio legal de la empresa')}
+        </>
+      )}
       {variant === 'company' &&
         field(
           'company_email',

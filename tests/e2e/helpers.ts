@@ -21,6 +21,18 @@ export async function fillLetter(
   await page.getByLabel('Ciudad').fill(values.text);
 }
 
+/** Fills the SPDP-only fields (Res. SPDP-SPDP-2024-0013-R, art. 16) with `text`-based values. */
+export async function fillSpdpParties(page: Page, text: string) {
+  await page.getByLabel('Tu correo electrónico').fill(`${text}@example.com`);
+  await page.getByLabel('Tu teléfono').fill('0991234567');
+  await page.getByLabel('Tu domicilio legal').fill(`Calle ${text}`);
+  await page.getByLabel('RUC o número de identificación de la empresa').fill('1790012345001');
+  await page.getByLabel('Nombre comercial (opcional)').fill(`${text} comercial`);
+  await page.getByLabel('Correo electrónico de la empresa').fill(`datos@${text}.example`);
+  await page.getByLabel('Teléfono de la empresa').fill('022345678');
+  await page.getByLabel('Domicilio legal de la empresa').fill(`Avenida ${text}`);
+}
+
 export async function downloadText(
   page: Page,
   click: () => Promise<void>,
