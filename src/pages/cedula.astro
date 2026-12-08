@@ -1,0 +1,17 @@
+---
+import Watermark from '../components/Watermark';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Marca de agua para la copia de tu cédula"
+  description="Pon una marca de agua a la copia de tu cédula antes de enviarla a una empresa. Todo ocurre en tu dispositivo: la imagen nunca se sube."
+>
+  <h1>Marca de agua para tu cédula</h1>
+  <p>
+    Tu solicitud debe ir con una copia de tu documento de identidad. Una marca de agua que diga para
+    qué y para quién es esa copia hace más difícil que alguien la reutilice para otra cosa, sin
+    impedir que la empresa lea tus datos.
+  </p>
+  <Watermark client:load />
+</Base>

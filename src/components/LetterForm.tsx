@@ -1,0 +1,403 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { track } from '../lib/analytics';
+import { isValidId, type IdType } from '../lib/cedula';
+import { formatLongDate, todayIso } from '../lib/dates';
+import { buildMailto } from '../lib/letter';
+import { buildLetterPdf, SIGNATURE_MARK } from '../lib/pdf';
+import type { RightId } from '../lib/rights';
+import { fillTemplate } from '../lib/template';
+import SignaturePad from './SignaturePad';
+
+export const SPDP_EMAIL = 'solicitudes@spdp.gob.ec';
+
+export const ISSUES = {
+  late: 'La empresa no respondió dentro del plazo.',
+  denied: 'La empresa negó mi solicitud.',
+  unsatisfactory: 'La respuesta de la empresa no atiende lo que pedí.',
+} as const;
+
+interface Props {
+  variant: 'company' | 'spdp';
+  /** Right the letter exercises; for SPDP complaints the user picks it. */
+  rightId?: RightId;
+  rightNames: Record<RightId, string>;
+  template: string;
+  subject: string;
+  defaultRequest: string;
+}
+
+const emptyForm = (defaultRequest: string, rightId?: RightId) => ({
+  full_name: '',
+  id_type: 'cedula' as IdType,
+  id_number: '',
+  notification_address: '',
+  company_name: '',
+  company_email: '',
+  data_description: '',
+  request: defaultRequest,
+  city: '',
+  date: todayIso(),
+  right: rightId ?? ('' as RightId | ''),
+  request_date: '',
+  issue: '' as keyof typeof ISSUES | '',
+});
+
+type FormState = ReturnType<typeof emptyForm>;
+type Errors = Partial<Record<keyof FormState, string>>;
+
+function validate(form: FormState, variant: Props['variant']): Errors {
+  const errors: Errors = {};
+  const required = (key: keyof FormState, message: string) => {
+    if (!String(form[key]).trim()) errors[key] = message;
+  };
+  required('full_name', 'Escribe tus nombres y apellidos completos.');
+  if (!isValidId(form.id_type, form.id_number)) {
+    errors.id_number =
+      form.id_type === 'cedula'
+        ? 'La cédula no es válida: revisa los 10 dígitos.'
+        : 'Escribe tu número de pasaporte.';
+  }
+  required('notification_address', 'Escribe un correo o una dirección para recibir la respuesta.');
+  required('company_name', 'Escribe el nombre de la empresa.');
+  required('request', 'Escribe qué pides.');
+  required('city', 'Escribe tu ciudad.');
+  required('date', 'Elige la fecha.');
+  if (variant === 'company') {
+    if (form.company_email && !/^\S+@\S+\.\S+$/.test(form.company_email)) {
+      errors.company_email = 'Revisa el correo de la empresa.';
+    }
+  } else {
+    required('right', 'Elige qué derecho pediste.');
+    required('request_date', 'Elige la fecha en que enviaste la solicitud.');
+    required('issue', 'Elige qué pasó con tu solicitud.');
+  }
+  return errors;
+}
+
+export default function LetterForm({
+  variant,
+  rightId,
+  rightNames,
+  template,
+  subject,
+  defaultRequest,
+}: Props) {
+  const [form, setForm] = useState(() => emptyForm(defaultRequest, rightId));
+  const [signature, setSignature] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Errors>({});
+  const [done, setDone] = useState(false);
+  const [status, setStatus] = useState('');
+  const [padKey, setPadKey] = useState(0);
+  const analyticsRight = variant === 'spdp' ? 'spdp' : rightId!;
+
+  const letterFor = (signatureLine: string) =>
+    fillTemplate(template, {
+      ...form,
+      id_number: form.id_number.trim(),
+      date: form.date ? formatLongDate(form.date) : '',
+      request_date: form.request_date ? formatLongDate(form.request_date) : '',
+      right_name: form.right ? rightNames[form.right] : '',
+      issue: form.issue ? ISSUES[form.issue] : '',
+      signature: signatureLine,
+    });
+  const letter = useMemo(() => letterFor(''), [form, template]);
+  const recipient = variant === 'spdp' ? SPDP_EMAIL : form.company_email.trim();
+
+  const set = (key: keyof FormState) => (event: Event) =>
+    setForm({ ...form, [key]: (event.currentTarget as HTMLInputElement).value });
+
+  const ready = () => {
+    const found = validate(form, variant);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setStatus('Revisa los campos marcados.');
+      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return false;
+    }
+    return true;
+  };
+
+  const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
+    track('letter_generated', { right: analyticsRight, output });
+    setStatus(message);
+    setDone(true);
+  };
+
+  const pdfFile = async () => {
+    const bytes = await buildLetterPdf(
+      letterFor(signature ? SIGNATURE_MARK : ''),
+      signature ?? undefined,
+    );
+    const name = variant === 'spdp' ? 'reclamo-spdp.pdf' : `solicitud-${rightId}.pdf`;
+    return new File([bytes as BlobPart], name, { type: 'application/pdf' });
+  };
+
+  const downloadPdf = async () => {
+    if (!ready()) return;
+    const file = await pdfFile();
+    const url = URL.createObjectURL(file);
+    const link = Object.assign(document.createElement('a'), { href: url, download: file.name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    finish('pdf', 'PDF descargado.');
+  };
+
+  const copyText = async () => {
+    if (!ready()) return;
+    await navigator.clipboard.writeText(letter);
+    finish('text', 'Texto copiado. Pégalo en el cuerpo de tu correo.');
+  };
+
+  const [canShareFiles, setCanShareFiles] = useState(false);
+  useEffect(() => {
+    const probe = new File([''], 'x.pdf', { type: 'application/pdf' });
+    setCanShareFiles(
+      typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] }),
+    );
+  }, []);
+
+  const share = async () => {
+    if (!ready()) return;
+    const file = await pdfFile();
+    try {
+      await navigator.share({ files: [file], title: subject });
+      finish('share', 'Listo para enviar desde tu app de correo.');
+    } catch {
+      setStatus('No se compartió el PDF.');
+    }
+  };
+
+  const openMail = (event: Event) => {
+    if (!ready()) return event.preventDefault();
+    finish('mailto', 'Se abrió tu correo. Adjunta el PDF y la copia de tu cédula antes de enviar.');
+  };
+
+  const clearAll = () => {
+    setForm(emptyForm(defaultRequest, rightId));
+    setSignature(null);
+    setErrors({});
+    setDone(false);
+    setStatus('Formulario borrado.');
+    setPadKey(padKey + 1);
+  };
+
+  const field = (
+    key: keyof FormState,
+    label: string,
+    props: Record<string, unknown> = {},
+    hint?: string,
+  ) => (
+    <div class="field">
+      <label for={`f-${key}`}>{label}</label>
+      {hint && (
+        <p class="hint" id={`h-${key}`}>
+          {hint}
+        </p>
+      )}
+      {props['multiline'] ? (
+        <textarea
+          id={`f-${key}`}
+          value={form[key] as string}
+          onInput={set(key)}
+          aria-invalid={errors[key] ? 'true' : undefined}
+          aria-describedby={
+            [hint && `h-${key}`, errors[key] && `e-${key}`].filter(Boolean).join(' ') || undefined
+          }
+        />
+      ) : (
+        <input
+          id={`f-${key}`}
+          type="text"
+          {...props}
+          value={form[key] as string}
+          onInput={set(key)}
+          aria-invalid={errors[key] ? 'true' : undefined}
+          aria-describedby={
+            [hint && `h-${key}`, errors[key] && `e-${key}`].filter(Boolean).join(' ') || undefined
+          }
+        />
+      )}
+      {errors[key] && (
+        <p class="error" id={`e-${key}`}>
+          {errors[key]}
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <form autocomplete="off" onSubmit={(event) => event.preventDefault()} noValidate>
+      <h2>Tus datos</h2>
+      {field('full_name', 'Nombres y apellidos completos')}
+      <fieldset>
+        <legend>Documento de identidad</legend>
+        {(['cedula', 'passport'] as const).map((type) => (
+          <label class="choice" key={type}>
+            <input
+              type="radio"
+              name="id_type"
+              value={type}
+              checked={form.id_type === type}
+              onChange={() => setForm({ ...form, id_type: type })}
+            />
+            {type === 'cedula' ? 'Cédula' : 'Pasaporte'}
+          </label>
+        ))}
+      </fieldset>
+      {field('id_number', form.id_type === 'cedula' ? 'Número de cédula' : 'Número de pasaporte', {
+        inputMode: form.id_type === 'cedula' ? 'numeric' : 'text',
+      })}
+      {field(
+        'notification_address',
+        'Correo o dirección para notificaciones',
+        {},
+        'Donde quieres recibir la respuesta.',
+      )}
+
+      <h2>{variant === 'spdp' ? 'La empresa y tu solicitud' : 'La empresa'}</h2>
+      {field('company_name', 'Nombre de la empresa')}
+      {variant === 'company' &&
+        field(
+          'company_email',
+          'Correo de protección de datos de la empresa (opcional)',
+          { type: 'email', inputMode: 'email' },
+          'Búscalo en la política de privacidad de la empresa.',
+        )}
+      {variant === 'spdp' && (
+        <>
+          <div class="field">
+            <label for="f-right">¿Qué derecho pediste?</label>
+            <select
+              id="f-right"
+              value={form.right}
+              onChange={set('right')}
+              aria-invalid={errors.right ? 'true' : undefined}
+            >
+              <option value="">Elige una opción</option>
+              {Object.entries(rightNames).map(([id, name]) => (
+                <option value={id} key={id}>
+                  {`Derecho ${name}`}
+                </option>
+              ))}
+            </select>
+            {errors.right && <p class="error">{errors.right}</p>}
+          </div>
+          {field('request_date', 'Fecha en que enviaste la solicitud a la empresa', {
+            type: 'date',
+          })}
+          <fieldset>
+            <legend>¿Qué pasó con tu solicitud?</legend>
+            {Object.entries(ISSUES).map(([key, label]) => (
+              <label class="choice" key={key}>
+                <input
+                  type="radio"
+                  name="issue"
+                  value={key}
+                  checked={form.issue === key}
+                  onChange={() => setForm({ ...form, issue: key as keyof typeof ISSUES })}
+                />
+                {label}
+              </label>
+            ))}
+            {errors.issue && <p class="error">{errors.issue}</p>}
+          </fieldset>
+        </>
+      )}
+
+      <h2>Tu petición</h2>
+      {field(
+        'data_description',
+        'Descripción de los datos (opcional)',
+        { multiline: true },
+        'Por ejemplo: número de cliente, teléfono desde el que te llaman o cualquier dato que ayude a encontrarlos.',
+      )}
+      {field('request', 'Qué pides', { multiline: true }, 'Puedes editar el texto sugerido.')}
+      {field('city', 'Ciudad')}
+      {field('date', 'Fecha de la carta', { type: 'date' })}
+
+      {variant === 'company' && (
+        <>
+          <h2>Firma (opcional)</h2>
+          <SignaturePad key={padKey} onChange={setSignature} />
+        </>
+      )}
+
+      <h2>Vista previa</h2>
+      <div class="letter-preview" aria-live="off" data-testid="letter-preview">
+        {letter}
+      </div>
+
+      <p class="notice notice-legal" role="note">
+        Esta herramienta no es asesoría legal. Revisa la carta antes de enviarla.
+      </p>
+      {variant === 'spdp' && (
+        <p class="notice notice-draft" role="note">
+          Para enviarlo por correo a la SPDP, el PDF debe llevar tu firma electrónica válida; no se
+          aceptan firmas escaneadas. Si vas en persona, imprímelo y fírmalo a mano.
+        </p>
+      )}
+
+      <div class="actions">
+        <button type="button" onClick={downloadPdf}>
+          Descargar PDF
+        </button>
+        <button type="button" class="secondary" onClick={copyText}>
+          Copiar texto
+        </button>
+        {canShareFiles && (
+          <button type="button" class="secondary" onClick={share}>
+            Compartir
+          </button>
+        )}
+        <a
+          class="button button-secondary"
+          href={buildMailto(recipient, subject, letter)}
+          onClick={openMail}
+        >
+          Abrir mi correo
+        </a>
+      </div>
+      <p class="hint">
+        Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
+      </p>
+      <p role="status" aria-live="polite" class="success">
+        {status}
+      </p>
+
+      {done && variant === 'company' && (
+        <div class="card">
+          <h2>Antes de enviar</h2>
+          <ul class="checklist">
+            <li>
+              <label class="choice">
+                <input type="checkbox" /> Adjunta la copia de tu cédula (
+                <a href="/cedula">ponle marca de agua</a>).
+              </label>
+            </li>
+            <li>
+              <label class="choice">
+                <input type="checkbox" /> Guarda el correo enviado: es tu prueba si necesitas
+                reclamar.
+              </label>
+            </li>
+            <li>
+              <label class="choice">
+                <input type="checkbox" /> Anota la fecha de envío:{' '}
+                <a href={`/plazos?derecho=${rightId}&fecha=${form.date}`}>
+                  calcula hasta cuándo debe responder
+                </a>
+                .
+              </label>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      <div class="actions">
+        <button type="button" class="secondary" onClick={clearAll}>
+          Borrar todo
+        </button>
+      </div>
+    </form>
+  );
+}

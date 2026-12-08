@@ -1,0 +1,15 @@
+---
+interface Props {
+  draft?: boolean;
+}
+const { draft = false } = Astro.props;
+---
+
+{draft && (
+  <p class="notice notice-draft" role="note">
+    BORRADOR — pendiente de revisión
+  </p>
+)}
+<p class="notice notice-legal" role="note">
+  Esta herramienta no es asesoría legal.
+</p>

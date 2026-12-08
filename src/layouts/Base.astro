@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import Notices from '../components/Notices.astro';
+import { canonicalPath } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Content pages show the legal notice; draft pages also show the draft banner. */
+  notice?: 'none' | 'legal' | 'draft';
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, notice = 'legal', jsonLd } = Astro.props;
+const brand = '¿Y mis datos?';
+const path = canonicalPath(Astro.url.pathname);
+const fullTitle = path === '/' ? `${brand} — ${title}` : `${title} | ${brand}`;
+const canonical = new URL(path, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+const umamiSrc = import.meta.env.PUBLIC_UMAMI_SRC;
+const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+---
+
+<!doctype html>
+<html lang="es-EC">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b5c8c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {umamiSrc && umamiId && (
+      <script defer src={umamiSrc} data-website-id={umamiId} data-do-not-track="true" />
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">
+      Saltar al contenido
+    </a>
+    <header class="site-header">
+      <nav aria-label="Principal">
+        <a class="brand" href="/">
+          {brand}
+        </a>
+        <a href="/asistente">Asistente</a>
+        <a href="/derechos">Tus derechos</a>
+        <a href="/plazos">Plazos</a>
+        <a href="/reclamar">Reclamar</a>
+      </nav>
+    </header>
+    <main id="contenido">
+      {notice !== 'none' && <Notices draft={notice === 'draft'} />}
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="Pie de página">
+        <a href="/cedula">Marca de agua para tu cédula</a>
+        <a href="/privacidad">Privacidad</a>
+        <a href="/aviso-legal">Aviso legal</a>
+        <a href="/acerca">Acerca de</a>
+      </nav>
+    </footer>
+    <script>
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+    </script>
+  </body>
+</html>

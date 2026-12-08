@@ -1,0 +1,65 @@
+---
+import { render } from 'astro:content';
+import Sources from '../../components/Sources.astro';
+import Base from '../../layouts/Base.astro';
+import { loadContent } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const { rights } = await loadContent();
+  return rights.map((entry) => ({ params: { id: entry.data.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: data.seo_title,
+  description: data.summary,
+  inLanguage: 'es-EC',
+  step: [
+    {
+      '@type': 'HowToStep',
+      name: 'Genera tu solicitud',
+      url: new URL(`/solicitud/${data.id}`, Astro.site).href,
+    },
+    { '@type': 'HowToStep', name: 'Envíala a la empresa con la copia de tu cédula' },
+    {
+      '@type': 'HowToStep',
+      name: 'Calcula el plazo de respuesta',
+      url: new URL('/plazos', Astro.site).href,
+    },
+    {
+      '@type': 'HowToStep',
+      name: 'Si no cumple, reclama ante la SPDP',
+      url: new URL('/reclamar', Astro.site).href,
+    },
+  ],
+};
+---
+
+<Base
+  title={data.seo_title}
+  description={data.summary}
+  notice={data.status === 'draft' ? 'draft' : 'legal'}
+  jsonLd={jsonLd}
+>
+  <h1>{data.title}</h1>
+  <p>
+    <strong>{data.summary}</strong> <span class="hint">({data.article})</span>
+  </p>
+  <h2>Cuándo usarlo</h2>
+  <ul>
+    {data.when_to_use.map((item) => (
+      <li set:html={item} />
+    ))}
+  </ul>
+  <div class="actions">
+    <a class="button" href={`/solicitud/${data.id}`}>
+      Generar mi solicitud
+    </a>
+  </div>
+  <Content />
+  <Sources sources={data.sources} />
+</Base>

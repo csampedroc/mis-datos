@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Pide tus datos en 3 minutos"
+  description="Ejerce tus derechos de protección de datos personales en Ecuador: genera tu solicitud a una empresa, calcula el plazo y aprende a reclamar ante la SPDP."
+  notice="legal"
+>
+  <h1>Pide tus datos en 3 minutos.</h1>
+  <p>
+    La Ley Orgánica de Protección de Datos Personales (LOPDP) te da derechos frente a las empresas
+    que tienen tus datos. Esta herramienta te ayuda a usarlos, gratis y sin que tus datos salgan de
+    tu celular o computadora.
+  </p>
+  <div class="actions">
+    <a class="button" href="/asistente">
+      Empezar el asistente
+    </a>
+    <a class="button button-secondary" href="/derechos">
+      Ver tus derechos
+    </a>
+  </div>
+
+  <h2>Pide · Espera · Reclama</h2>
+  <ol class="steps">
+    <li>
+      <strong>1. Pide.</strong> Genera tu solicitud a la empresa con su fundamento legal, en PDF o
+      para tu correo.
+    </li>
+    <li>
+      <strong>2. Espera.</strong> <a href="/plazos">Calcula</a> hasta cuándo debe responder y
+      añádelo a tu calendario.
+    </li>
+    <li>
+      <strong>3. Reclama.</strong> Si no responde o se niega,{' '}
+      <a href="/reclamar">acude a la SPDP</a>.
+    </li>
+  </ol>
+
+  <h2>Tus datos no salen de tu dispositivo</h2>
+  <p>
+    Lo que escribes se procesa solo en tu navegador: no lo enviamos a ningún servidor ni lo
+    guardamos. <a href="/privacidad">Más sobre privacidad</a>.
+  </p>
+</Base>

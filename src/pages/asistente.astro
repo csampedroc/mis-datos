@@ -1,0 +1,22 @@
+---
+import DecisionTree from '../components/DecisionTree';
+import Base from '../layouts/Base.astro';
+import { loadContent } from '../lib/content';
+import type { RightId } from '../lib/rights';
+
+const { tree, rights } = await loadContent();
+const rightTitles = Object.fromEntries(rights.map((r) => [r.data.id, r.data.title])) as Record<
+  RightId,
+  string
+>;
+---
+
+<Base
+  title="Asistente: ¿qué derecho te corresponde?"
+  description="Responde unas preguntas y descubre qué derecho de protección de datos puedes pedirle a una empresa en Ecuador."
+  notice="draft"
+>
+  <h1>¿Qué derecho te corresponde?</h1>
+  <p>Responde hasta 4 preguntas y te llevamos a la solicitud que necesitas.</p>
+  <DecisionTree client:load nodes={tree.map((n) => n.data)} rightTitles={rightTitles} />
+</Base>

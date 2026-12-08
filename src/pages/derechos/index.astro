@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadContent } from '../../lib/content';
+import { RIGHT_IDS } from '../../lib/rights';
+
+const { rights } = await loadContent();
+const sorted = [...rights].sort(
+  (a, b) => RIGHT_IDS.indexOf(a.data.id) - RIGHT_IDS.indexOf(b.data.id),
+);
+---
+
+<Base
+  title="Tus derechos sobre tus datos personales"
+  description="Guías sencillas de los derechos de acceso, rectificación, eliminación, oposición, portabilidad y suspensión según la LOPDP de Ecuador."
+  notice={rights.some((r) => r.data.status === 'draft') ? 'draft' : 'legal'}
+>
+  <h1>Tus derechos sobre tus datos personales</h1>
+  <ul class="option-list">
+    {sorted.map(({ data }) => (
+      <li class="card">
+        <h2>
+          <a href={`/derechos/${data.id}`}>{data.title}</a>
+        </h2>
+        <p>
+          {data.summary} <span class="hint">({data.article})</span>
+        </p>
+      </li>
+    ))}
+  </ul>
+</Base>

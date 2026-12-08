@@ -1,0 +1,33 @@
+---
+import DeadlineCalculator from '../components/DeadlineCalculator';
+import Base from '../layouts/Base.astro';
+import { loadContent } from '../lib/content';
+import { isPendingSource, RIGHT_IDS } from '../lib/rights';
+
+const { rights, deadlines, holidays } = await loadContent();
+const options = [...rights]
+  .sort((a, b) => RIGHT_IDS.indexOf(a.data.id) - RIGHT_IDS.indexOf(b.data.id))
+  .map(({ data }) => ({
+    id: data.id,
+    title: data.title,
+    rule: deadlines.find((d) => d.id === data.deadline_rule)?.data ?? null,
+  }));
+const holidayDates = holidays.flatMap((year) => year.data.dates.map((d) => d.date));
+const pendingYears = holidays
+  .filter((year) => year.data.dates.length === 0 || isPendingSource(year.data.source))
+  .map((year) => year.id);
+---
+
+<Base
+  title="Calculadora de plazos: ¿hasta cuándo debe responder la empresa?"
+  description="Calcula la fecha límite de respuesta a tu solicitud de datos personales en Ecuador, en días hábiles y calendario, y añádela a tu calendario."
+  notice="draft"
+>
+  <h1>¿Hasta cuándo debe responder la empresa?</h1>
+  <DeadlineCalculator
+    client:load
+    rights={options}
+    holidays={holidayDates}
+    pendingHolidayYears={pendingYears}
+  />
+</Base>
