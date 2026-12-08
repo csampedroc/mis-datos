@@ -56,8 +56,18 @@ class IndexResult:
     removed: int
 
 
+CURRENT_SIGNATURE = "SELECT obj_description(to_regclass('chunks'), 'pg_class')"
+
+
 def create_schema(conn: psycopg.Connection, dim: int) -> None:
-    conn.execute(sql.SQL(SCHEMA).format(dim=sql.Literal(int(dim))))
+    """Drop and recreate the index when its schema or dimension changed; the corpus rebuilds it."""
+    signature = hashlib.sha256(f"{SCHEMA}{dim}".encode()).hexdigest()
+    with conn.transaction():
+        row = conn.execute(CURRENT_SIGNATURE).fetchone()
+        if row is None or row[0] != signature:
+            conn.execute("DROP TABLE IF EXISTS chunks")
+        conn.execute(sql.SQL(SCHEMA).format(dim=sql.Literal(int(dim))))
+        conn.execute(sql.SQL("COMMENT ON TABLE chunks IS {}").format(sql.Literal(signature)))
 
 
 def vector_literal(vector: list[float]) -> str:
