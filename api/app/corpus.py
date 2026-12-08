@@ -1,5 +1,6 @@
 """Legal corpus: official transcriptions and v0.1 guides turned into citable chunks."""
 
+import math
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -88,6 +89,10 @@ def _starts_paragraph(previous: str, line: str) -> bool:
     return previous[-1] in ".:;" and line[0].isupper()
 
 
+def article_id(source: str, number: int) -> str:
+    return f"{source}-art-{number:03d}"
+
+
 def law_chunks(source: Source, text: str) -> list[Chunk]:
     """One chunk per article, split by paragraph when an article is too long."""
     articles: list[list[str]] = []
@@ -105,7 +110,7 @@ def law_chunks(source: Source, text: str) -> list[Chunk]:
 def _header(article: list[str]) -> re.Match[str]:
     match = ARTICLE.match(article[0])
     if match is None:
-        raise ValueError(f"not an article header: {article[0][:60]}")
+        raise ValueError(f"not an article header: {article[0]}")
     return match
 
 
@@ -113,7 +118,7 @@ def _article_chunks(source: Source, article: list[str]) -> list[Chunk]:
     header = _header(article)
     number = int(header[1])
     base = Chunk(
-        chunk_id=f"{source.id}-art-{number:03d}",
+        chunk_id=article_id(source.id, number),
         source=source.id,
         article=f"Art. {number}",
         title=header[2],
@@ -156,7 +161,7 @@ def amend(chunks: list[Chunk], amendments: list[Amendment]) -> list[Chunk]:
     """Replace each amended paragraph with its published reform text."""
     by_id = {c.chunk_id: c for c in chunks}
     for reform in amendments:
-        chunk_id = f"{reform.source}-art-{reform.article:03d}"
+        chunk_id = article_id(reform.source, reform.article)
         if chunk_id not in by_id:
             raise ValueError(f"amendment targets missing chunk {chunk_id}")
         paragraphs = by_id[chunk_id].text.split("\n")
@@ -241,6 +246,6 @@ def write_processed(chunks: list[Chunk], out_dir: Path) -> WriteResult:
 
 def _page(chunk: Chunk) -> str:
     meta = yaml.safe_dump(
-        chunk.model_dump(exclude={"text"}), sort_keys=False, allow_unicode=True, width=1000
+        chunk.model_dump(exclude={"text"}), sort_keys=False, allow_unicode=True, width=math.inf
     )
     return f"---\n{meta}---\n\n{chunk.text}\n"
