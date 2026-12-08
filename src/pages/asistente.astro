@@ -17,6 +17,9 @@ const rightTitles = Object.fromEntries(rights.map((r) => [r.data.id, r.data.titl
   notice="draft"
 >
   <h1>¿Qué derecho te corresponde?</h1>
-  <p>Responde hasta 4 preguntas y te llevamos a la solicitud que necesitas.</p>
+  <p>
+    Responde hasta 4 preguntas y te llevamos a la solicitud que necesitas. ¿Prefieres escribirlo?
+    <a href="/cuentame">Cuéntalo con tus palabras</a>.
+  </p>
   <DecisionTree client:load nodes={tree.map((n) => n.data)} rightTitles={rightTitles} />
 </Base>
