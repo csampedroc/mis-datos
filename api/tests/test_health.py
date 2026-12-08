@@ -4,11 +4,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.main import create_app
+from app.main import CLIENT_IP_HEADER, METRICS_PATH, create_app
 from tests.fakes import HashEmbedder
 
 UNREACHABLE = "postgresql://nobody@127.0.0.1:1/none"
 SITE_ORIGIN = Settings().site_origin
+TUNNELED_CLIENT = "198.51.100.7"
 
 
 def client(database_url: str) -> TestClient:
@@ -65,3 +66,14 @@ def test_only_the_site_and_its_previews_may_call_the_api(origin: str, allowed: b
     )
 
     assert (response.headers.get("access-control-allow-origin") == origin) is allowed
+
+
+@pytest.mark.parametrize(
+    ("headers", "expected"),
+    [({}, HTTPStatus.OK), ({CLIENT_IP_HEADER: TUNNELED_CLIENT}, HTTPStatus.NOT_FOUND)],
+    ids=["internal-network", "through-the-tunnel"],
+)
+def test_metrics_are_only_served_inside_the_network(
+    headers: dict[str, str], expected: HTTPStatus
+) -> None:
+    assert client(UNREACHABLE).get(METRICS_PATH, headers=headers).status_code == expected

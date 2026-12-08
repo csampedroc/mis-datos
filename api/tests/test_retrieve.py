@@ -116,7 +116,9 @@ def test_lexical_search_ignores_accents_and_inflection(conn: psycopg.Connection)
 
 @pytest.mark.integration
 def test_retrieve_leads_each_guide_with_its_law(conn: psycopg.Connection) -> None:
-    found = retrieve(conn, HashEmbedder(), "quiero pedir acceso a mis datos")
+    query = "quiero pedir acceso a mis datos"
+
+    found = retrieve(conn, query, HashEmbedder().query(query))
 
     ids = [h.chunk.chunk_id for h in found]
     assert ids.index("lopdp-art-013") < ids.index("guide-acceso")

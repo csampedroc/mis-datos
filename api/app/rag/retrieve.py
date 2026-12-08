@@ -8,7 +8,6 @@ from psycopg.rows import class_row
 from pydantic import BaseModel
 
 from app.corpus import GUIDE, Chunk
-from app.rag.embed import Embedder
 from app.rag.index import COLUMNS, vector_literal
 
 TOP_K = 6
@@ -106,14 +105,14 @@ def fetch(conn: psycopg.Connection, chunk_ids: list[str]) -> dict[str, Chunk]:
 
 def retrieve(
     conn: psycopg.Connection,
-    embedder: Embedder,
     query: str,
+    query_vector: list[float],
     limit: int = TOP_K,
     depth: int = CANDIDATES,
 ) -> list[Hit]:
     """Top chunks for a redacted query: lexical and vector candidates, RRF, law-led guides."""
     words = lexical(conn, query, depth)
-    similarity = dict(vector(conn, embedder.query(query), depth))
+    similarity = dict(vector(conn, query_vector, depth))
     scores = rrf([words, list(similarity)])
     found = fetch(conn, list(scores))
     laws = fetch(conn, [c.law_chunk_id for c in found.values() if c.law_chunk_id])

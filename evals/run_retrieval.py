@@ -25,7 +25,7 @@ def main() -> None:
     skipped: list[str] = []
     with psycopg.connect(settings.database_url) as conn:
         for case in cited:
-            hits = retrieve(conn, embedder, case.description)
+            hits = retrieve(conn, case.description, embedder.query(case.description))
             ranked = [h.chunk.chunk_id for h in hits]
             if top_similarity(hits) < settings.min_similarity:
                 skipped.append(case.id)
