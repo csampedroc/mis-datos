@@ -1,0 +1,88 @@
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { file, glob } from 'astro/loaders';
+import { RIGHT_IDS, TODO_LEGAL } from './lib/rights';
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
+const sourceUrl = z.union([z.url(), z.string().startsWith(TODO_LEGAL)]);
+const reviewStatus = {
+  status: z.enum(['draft', 'reviewed']),
+  reviewed_by: z.string().nullable(),
+  reviewed_at: isoDate.nullable(),
+};
+
+const rights = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/rights' }),
+  schema: z.object({
+    id: z.enum(RIGHT_IDS),
+    title: z.string(),
+    seo_title: z.string(),
+    article: z.string(),
+    deadline_rule: z.string().nullable(),
+    summary: z.string(),
+    when_to_use: z.array(z.string()).min(1),
+    sources: z.array(z.object({ title: z.string(), url: sourceUrl })).min(1),
+    ...reviewStatus,
+  }),
+});
+
+const templates = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/templates' }),
+  schema: z.object({
+    id: z.string(),
+    subject: z.string(),
+    default_request: z.string(),
+    ...reviewStatus,
+  }),
+});
+
+const escalation = defineCollection({
+  loader: glob({ pattern: 'escalation.md', base: './src/content' }),
+  schema: z.object({
+    title: z.string(),
+    sources: z.array(z.object({ title: z.string(), url: sourceUrl })).min(1),
+    ...reviewStatus,
+  }),
+});
+
+const decisionTree = defineCollection({
+  loader: file('src/content/decision-tree.yaml'),
+  schema: z.discriminatedUnion('type', [
+    z.object({
+      id: z.string(),
+      type: z.literal('question'),
+      text: z.string(),
+      options: z.array(z.object({ label: z.string(), next: z.string() })).min(2),
+    }),
+    z.object({
+      id: z.string(),
+      type: z.literal('result'),
+      right: z.enum(RIGHT_IDS),
+      escalate: z.boolean().default(false),
+      explanation: z.string(),
+    }),
+  ]),
+});
+
+const deadlines = defineCollection({
+  loader: file('src/content/deadlines.yaml'),
+  schema: z.object({
+    id: z.string(),
+    label: z.string(),
+    days: z.number().int().positive(),
+    count: z.enum(['calendar_or_business', 'business']),
+    rights: z.array(z.enum(RIGHT_IDS)).min(1),
+    source: z.string(),
+  }),
+});
+
+const holidays = defineCollection({
+  loader: file('src/content/holidays-ec.yaml'),
+  schema: z.object({
+    id: z.string().regex(/^\d{4}$/),
+    source: sourceUrl,
+    dates: z.array(z.object({ date: isoDate, name: z.string() })),
+  }),
+});
+
+export const collections = { rights, templates, escalation, decisionTree, deadlines, holidays };

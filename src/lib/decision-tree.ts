@@ -1,0 +1,49 @@
+import type { RightId } from './rights';
+
+export interface QuestionNode {
+  id: string;
+  type: 'question';
+  text: string;
+  options: { label: string; next: string }[];
+}
+
+export interface ResultNode {
+  id: string;
+  type: 'result';
+  right: RightId;
+  escalate: boolean;
+  explanation: string;
+}
+
+export type TreeNode = QuestionNode | ResultNode;
+
+export const START_NODE = 'start';
+export const MAX_QUESTIONS = 4;
+
+/** Returns every problem found; an empty list means each path ends in a result within MAX_QUESTIONS. */
+export function findTreeErrors(nodes: TreeNode[]): string[] {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const errors: string[] = [];
+  if (byId.size !== nodes.length) errors.push('Duplicate node ids');
+  if (!byId.has(START_NODE)) return [...errors, `Missing "${START_NODE}" node`];
+
+  const reached = new Set<string>();
+  const walk = (id: string, path: string[]): void => {
+    const node = byId.get(id);
+    if (!node) return void errors.push(`Unknown node "${id}" after ${path.join(' > ')}`);
+    reached.add(id);
+    if (node.type === 'result') return;
+    if (path.includes(id)) return void errors.push(`Cycle at "${id}"`);
+    if (path.length >= MAX_QUESTIONS) {
+      return void errors.push(`More than ${MAX_QUESTIONS} questions: ${[...path, id].join(' > ')}`);
+    }
+    if (node.options.length < 2) errors.push(`Question "${id}" needs at least 2 options`);
+    for (const option of node.options) walk(option.next, [...path, id]);
+  };
+  walk(START_NODE, []);
+
+  for (const id of byId.keys()) {
+    if (!reached.has(id)) errors.push(`Unreachable node "${id}"`);
+  }
+  return errors;
+}

@@ -1,0 +1,8 @@
+# National holidays of Ecuador used to count business days.
+# Dates must be copied from the official source of each year; none are invented here.
+- id: '2026'
+  source: 'TODO-LEGAL: enlazar la fuente oficial de feriados nacionales 2026'
+  dates: [] # TODO-LEGAL: cargar las fechas oficiales de 2026
+- id: '2027'
+  source: 'TODO-LEGAL: enlazar la fuente oficial de feriados nacionales 2027'
+  dates: [] # TODO-LEGAL: cargar las fechas oficiales de 2027

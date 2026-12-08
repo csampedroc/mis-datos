@@ -1,0 +1,126 @@
+# Guided assistant. Nodes: question (text + options) or result (right + short explanation).
+# Every path must end in a result within 4 questions (checked by tests/unit/content.test.ts).
+- id: start
+  type: question
+  text: ¿Qué quieres lograr?
+  options:
+    - label: Saber qué datos tienen de mí
+      next: sent_acceso
+    - label: Que corrijan un dato
+      next: sent_rectificacion
+    - label: Que borren mis datos
+      next: sent_eliminacion
+    - label: Que dejen de usarlos (llamadas, publicidad)
+      next: stop_using
+    - label: Llevarme mis datos a otra empresa
+      next: sent_portabilidad
+- id: stop_using
+  type: question
+  text: ¿Qué prefieres?
+  options:
+    - label: Que dejen de usarlos para siempre o para publicidad
+      next: sent_oposicion
+    - label: Que pausen el uso de mis datos
+      next: sent_suspension
+- id: sent_acceso
+  type: question
+  text: ¿Ya le enviaste esta solicitud a la empresa?
+  options:
+    - label: No, todavía no
+      next: result_acceso
+    - label: Sí, pero no respondió a tiempo, se negó o la respuesta no me sirve
+      next: escalate_acceso
+- id: result_acceso
+  type: result
+  right: acceso
+  explanation: 'Puedes pedir saber qué datos tuyos tiene la empresa.'
+- id: escalate_acceso
+  type: result
+  right: acceso
+  escalate: true
+  explanation: 'Si la empresa no responde en plazo, niega la solicitud o responde de forma insatisfactoria, puedes acudir a la SPDP (LOPDP art. 64).'
+- id: sent_rectificacion
+  type: question
+  text: ¿Ya le enviaste esta solicitud a la empresa?
+  options:
+    - label: No, todavía no
+      next: result_rectificacion
+    - label: Sí, pero no respondió a tiempo, se negó o la respuesta no me sirve
+      next: escalate_rectificacion
+- id: result_rectificacion
+  type: result
+  right: rectificacion
+  explanation: 'Puedes pedir que corrijan o actualicen tus datos.'
+- id: escalate_rectificacion
+  type: result
+  right: rectificacion
+  escalate: true
+  explanation: 'Si la empresa no responde en plazo, niega la solicitud o responde de forma insatisfactoria, puedes acudir a la SPDP (LOPDP art. 64).'
+- id: sent_eliminacion
+  type: question
+  text: ¿Ya le enviaste esta solicitud a la empresa?
+  options:
+    - label: No, todavía no
+      next: result_eliminacion
+    - label: Sí, pero no respondió a tiempo, se negó o la respuesta no me sirve
+      next: escalate_eliminacion
+- id: result_eliminacion
+  type: result
+  right: eliminacion
+  explanation: 'Puedes pedir que borren tus datos. Es gratuito.'
+- id: escalate_eliminacion
+  type: result
+  right: eliminacion
+  escalate: true
+  explanation: 'Si la empresa no responde en plazo, niega la solicitud o responde de forma insatisfactoria, puedes acudir a la SPDP (LOPDP art. 64).'
+- id: sent_oposicion
+  type: question
+  text: ¿Ya le enviaste esta solicitud a la empresa?
+  options:
+    - label: No, todavía no
+      next: result_oposicion
+    - label: Sí, pero no respondió a tiempo, se negó o la respuesta no me sirve
+      next: escalate_oposicion
+- id: result_oposicion
+  type: result
+  right: oposicion
+  explanation: 'Puedes pedir que dejen de usar tus datos, incluida la publicidad directa.'
+- id: escalate_oposicion
+  type: result
+  right: oposicion
+  escalate: true
+  explanation: 'Si la empresa no responde en plazo, niega la solicitud o responde de forma insatisfactoria, puedes acudir a la SPDP (LOPDP art. 64).'
+- id: sent_suspension
+  type: question
+  text: ¿Ya le enviaste esta solicitud a la empresa?
+  options:
+    - label: No, todavía no
+      next: result_suspension
+    - label: Sí, pero no respondió a tiempo, se negó o la respuesta no me sirve
+      next: escalate_suspension
+- id: result_suspension
+  type: result
+  right: suspension
+  explanation: 'Puedes pedir que suspendan el tratamiento de tus datos. <!-- TODO-LEGAL: explicar cuándo procede la suspensión (art. 19) -->'
+- id: escalate_suspension
+  type: result
+  right: suspension
+  escalate: true
+  explanation: 'Si la empresa no responde en plazo, niega la solicitud o responde de forma insatisfactoria, puedes acudir a la SPDP (LOPDP art. 64).'
+- id: sent_portabilidad
+  type: question
+  text: ¿Ya le enviaste esta solicitud a la empresa?
+  options:
+    - label: No, todavía no
+      next: result_portabilidad
+    - label: Sí, pero no respondió a tiempo, se negó o la respuesta no me sirve
+      next: escalate_portabilidad
+- id: result_portabilidad
+  type: result
+  right: portabilidad
+  explanation: 'Puedes pedir llevarte tus datos a otra empresa, según las condiciones del art. 17.'
+- id: escalate_portabilidad
+  type: result
+  right: portabilidad
+  escalate: true
+  explanation: 'Si la empresa no responde en plazo, niega la solicitud o responde de forma insatisfactoria, puedes acudir a la SPDP (LOPDP art. 64).'

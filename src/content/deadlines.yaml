@@ -1,0 +1,16 @@
+# Response deadlines for the data controller. Only facts from spec §5.
+# Open point (spec §5): the law does not say whether the 15 days are business or calendar days.
+# TODO-LEGAL: relation with the 10-day term of LOPDP art. 62.
+- id: lopdp_15
+  label: 15 días
+  days: 15
+  count: calendar_or_business
+  rights: [acceso, rectificacion, eliminacion, oposicion]
+  source: LOPDP, arts. 13, 14, 15 y 16
+- id: suspension_3h
+  label: 3 días hábiles
+  days: 3
+  count: business
+  rights: [suspension]
+  source: Res. SPDP-SPD-2025-0030-R
+# TODO-LEGAL: portabilidad (art. 17) has no deadline rule yet: "Según las condiciones del artículo".
