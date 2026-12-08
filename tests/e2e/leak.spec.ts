@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import { fillLetter } from './helpers';
 
 const SENTINELS = ['1710034065', 'ZZTESTNOMBRE', 'ZZTESTEMPRESA', 'ZZTESTTEXTO'];
@@ -6,13 +7,17 @@ const SENTINELS = ['1710034065', 'ZZTESTNOMBRE', 'ZZTESTEMPRESA', 'ZZTESTTEXTO']
 test('no personal data leaves the device', async ({ page, context, browserName }) => {
   test.setTimeout(60_000);
   const leaks: string[] = [];
+  let analyticsCalls = 0;
   await context.route('**/*', async (route) => {
     const request = route.request();
+    if (request.url().endsWith('/__analytics')) analyticsCalls++;
     const payload = [
       request.url(),
       JSON.stringify(await request.allHeaders()),
       request.postData() ?? '',
-    ].join('\n');
+    ]
+      .join('\n')
+      .toUpperCase();
     for (const sentinel of SENTINELS)
       if (payload.includes(sentinel)) leaks.push(`${sentinel} in ${request.url()}`);
     await route.continue();
@@ -68,6 +73,18 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar JPG' }).click(),
   ]);
+  const pdf = await PDFDocument.create();
+  pdf.addPage([300, 200]);
+  await page.getByLabel('Foto o PDF de tu cédula').setInputFiles({
+    name: 'cedula.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await pdf.save()),
+  });
+  await page.getByLabel('Texto de la marca de agua').fill('ZZTESTTEXTO');
+  await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+  ]);
 
   await page.goto('/reclamar');
   await fillLetter(page, {
@@ -85,5 +102,6 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   ]);
 
   await page.waitForLoadState('networkidle');
+  expect(analyticsCalls).toBeGreaterThan(0);
   expect(leaks).toEqual([]);
 });

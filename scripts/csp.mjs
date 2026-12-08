@@ -6,7 +6,7 @@ const DIST = 'dist';
 const INLINE_SCRIPT =
   /<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g;
 const INLINE_STYLE = /<style[^>]*>([\s\S]*?)<\/style>/g;
-const STYLE_ATTRIBUTE = /<[^>]+\sstyle="/;
+const STYLE_ATTRIBUTE = /<[^>]+\sstyle=/;
 const sha256 = (body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
 
 async function htmlFiles(dir) {

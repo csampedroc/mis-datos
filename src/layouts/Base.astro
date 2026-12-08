@@ -43,7 +43,13 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {umamiSrc && umamiId && (
-      <script defer src={umamiSrc} data-website-id={umamiId} data-do-not-track="true" />
+      <script
+        defer
+        src={umamiSrc}
+        data-website-id={umamiId}
+        data-do-not-track="true"
+        data-exclude-search="true"
+      />
     )}
   </head>
   <body>
