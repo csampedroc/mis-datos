@@ -3,6 +3,7 @@
 import psycopg
 from pydantic import BaseModel
 
+from app.limits import NeuronBudget
 from app.llm.base import LLMProvider
 from app.privacy.redact import redact
 from app.rag.embed import Embedder
@@ -55,6 +56,7 @@ def triage(
     conn: psycopg.Connection,
     embedder: Embedder,
     provider: LLMProvider,
+    budget: NeuronBudget,
     min_similarity: float,
 ) -> dict[str, object]:
     """The response body for a description; the model is skipped when nothing is relevant."""
@@ -63,8 +65,11 @@ def triage(
     version = corpus_version(conn)
     if top_similarity(hits) < min_similarity:
         return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
+    if budget.exhausted():
+        return FALLBACK
     chunks = {h.chunk.chunk_id: h.chunk for h in hits}
-    result = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
+    result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
+    budget.spend(usage)
     validated = validate(result, chunks) if result else None
     if validated is None:
         return FALLBACK

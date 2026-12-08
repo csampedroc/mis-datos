@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from app.limits import (
@@ -5,11 +7,18 @@ from app.limits import (
     DAY_SECONDS,
     SHORT_LIMIT,
     SHORT_WINDOW_SECONDS,
+    NeuronBudget,
     RateLimiter,
 )
+from app.llm.base import Usage
 
 CLIENT = "198.51.100.7"
 OTHER_CLIENT = "203.0.113.9"
+REFERENCE_NEURONS_PER_M_INPUT = 4625
+REFERENCE_NEURONS_PER_M_OUTPUT = 30475
+REFERENCE_QUERY = Usage(input_tokens=3000, output_tokens=400)
+REFERENCE_QUERY_NEURONS = 26
+ONE_AND_A_HALF_QUERIES = REFERENCE_QUERY_NEURONS + REFERENCE_QUERY_NEURONS // 2
 
 
 class Clock:
@@ -52,3 +61,35 @@ def test_clients_are_limited_separately() -> None:
     allowed(limiter, clock, [0.0] * SHORT_LIMIT)
 
     assert limiter.allow(OTHER_CLIENT)
+
+
+def test_neurons_follow_the_model_conversion_table() -> None:
+    budget = NeuronBudget(0, REFERENCE_NEURONS_PER_M_INPUT, REFERENCE_NEURONS_PER_M_OUTPUT)
+
+    assert round(budget.neurons(REFERENCE_QUERY)) == REFERENCE_QUERY_NEURONS
+
+
+@pytest.mark.parametrize(
+    ("queries", "day", "exhausted"),
+    [
+        (1, date(2026, 12, 8), False),
+        (2, date(2026, 12, 8), True),
+        (2, date(2026, 12, 9), False),
+    ],
+    ids=["under", "reached", "reset-at-utc-midnight"],
+)
+def test_the_daily_budget_runs_out_and_resets_each_utc_day(
+    queries: int, day: date, exhausted: bool
+) -> None:
+    today = date(2026, 12, 8)
+    days = iter([today] * (queries + 1) + [day])
+    budget = NeuronBudget(
+        ONE_AND_A_HALF_QUERIES,
+        REFERENCE_NEURONS_PER_M_INPUT,
+        REFERENCE_NEURONS_PER_M_OUTPUT,
+        today=lambda: next(days),
+    )
+    for _ in range(queries):
+        budget.spend(REFERENCE_QUERY)
+
+    assert budget.exhausted() is exhausted
