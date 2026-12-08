@@ -29,6 +29,3 @@ Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standard
 - Propose every commit (message and files) and wait for approval.
 - After each task, update the tutor doc "¿Y mis datos? explicado desde cero" (https://claude.ai/artifact/PM2qcYFCyuTfae8gR63fZs) where the task changed what it describes.
 
-## Known debt
-
-- The site has ~100 ESLint `no-magic-numbers` hits from v0.1; the rule is not enabled there yet.

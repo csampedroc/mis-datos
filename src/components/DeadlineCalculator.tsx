@@ -8,6 +8,7 @@ import {
   type DeadlineRule,
 } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
+import { downloadBlob, MIME } from './files';
 
 interface Props {
   rights: {
@@ -59,9 +60,7 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
       uid: `${crypto.randomUUID()}@misdatos.ec`,
       now: new Date(),
     });
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    Object.assign(document.createElement('a'), { href: url, download: 'plazo.ics' }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(new Blob([ics], { type: MIME.ics }), 'plazo.ics');
     track('ics_downloaded');
   };
 

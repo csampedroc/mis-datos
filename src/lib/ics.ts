@@ -8,7 +8,7 @@ export interface IcsInput {
   now: Date;
 }
 
-const MAX_OCTETS = 75;
+export const MAX_OCTETS = 75;
 
 function escapeText(value: string): string {
   return value

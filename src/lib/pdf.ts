@@ -1,13 +1,19 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PageSizes, PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 /** Line in the letter text where the signature image goes. */
 export const SIGNATURE_MARK = '[[signature]]';
 
-const A4: [number, number] = [595.28, 841.89];
+const A4 = PageSizes.A4;
 const MARGIN = 64;
 const FONT_SIZE = 11;
 const LINE_HEIGHT = 16;
 const SIGNATURE_HEIGHT = 60;
+const SIGNATURE_WIDTH_SHARE = 0.5;
+const SIGNATURE_GAP = 4;
+const ASCII_FIRST = 0x20;
+const ASCII_LAST = 0x7e;
+const LATIN1_FIRST = 0xa0;
+const LATIN1_LAST = 0xff;
 const EXTRA_WINANSI = new Set(['€', '…', '•', '–', '—']);
 
 /** Helvetica only encodes WinAnsi; anything else would make pdf-lib throw. */
@@ -15,7 +21,10 @@ export function toWinAnsi(text: string): string {
   return [...text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')]
     .map((char) => {
       const code = char.codePointAt(0)!;
-      const ok = char === '\n' || (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff);
+      const ok =
+        char === '\n' ||
+        (code >= ASCII_FIRST && code <= ASCII_LAST) ||
+        (code >= LATIN1_FIRST && code <= LATIN1_LAST);
       return ok || EXTRA_WINANSI.has(char) ? char : '?';
     })
     .join('');
@@ -75,10 +84,10 @@ export async function buildLetterPdf(text: string, signaturePng?: string): Promi
   )) {
     if (line === SIGNATURE_MARK) {
       if (!signature) continue;
-      const scaled = signature.scaleToFit(maxWidth / 2, SIGNATURE_HEIGHT);
+      const scaled = signature.scaleToFit(maxWidth * SIGNATURE_WIDTH_SHARE, SIGNATURE_HEIGHT);
       ensureSpace(scaled.height);
       page.drawImage(signature, { x: MARGIN, y: y - scaled.height, ...scaled });
-      y -= scaled.height + 4;
+      y -= scaled.height + SIGNATURE_GAP;
       continue;
     }
     ensureSpace(LINE_HEIGHT);

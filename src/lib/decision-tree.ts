@@ -1,5 +1,7 @@
 import type { RightId } from './rights';
 
+export const MIN_OPTIONS = 2;
+
 export interface QuestionNode {
   id: string;
   type: 'question';
@@ -37,7 +39,8 @@ export function findTreeErrors(nodes: TreeNode[]): string[] {
     if (path.length >= MAX_QUESTIONS) {
       return void errors.push(`More than ${MAX_QUESTIONS} questions: ${[...path, id].join(' > ')}`);
     }
-    if (node.options.length < 2) errors.push(`Question "${id}" needs at least 2 options`);
+    if (node.options.length < MIN_OPTIONS)
+      errors.push(`Question "${id}" needs at least ${MIN_OPTIONS} options`);
     for (const option of node.options) walk(option.next, [...path, id]);
   };
   walk(START_NODE, []);

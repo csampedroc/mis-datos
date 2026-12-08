@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIcs } from '../../src/lib/ics';
+import { buildIcs, MAX_OCTETS } from '../../src/lib/ics';
 
 const base = { date: '2027-01-18', uid: 'test-uid', now: new Date('2026-12-07T10:00:00Z') };
 
@@ -36,10 +36,10 @@ describe('buildIcs', () => {
     expect(buildIcs({ ...base, company, kind })).toContain(`${expected}\r\n`);
   });
 
-  it('folds lines longer than 75 octets', () => {
+  it('folds lines longer than the RFC 5545 limit', () => {
     const ics = buildIcs({ ...base, company: 'Á'.repeat(80) });
     for (const line of ics.split('\r\n')) {
-      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(MAX_OCTETS);
     }
     expect(ics.replace(/\r\n /g, '')).toContain(`SUMMARY:Vence el plazo de ${'Á'.repeat(80)}`);
   });

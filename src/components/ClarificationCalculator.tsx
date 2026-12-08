@@ -3,6 +3,7 @@ import { track } from '../lib/analytics';
 import { formatLongDate, parseIsoDate } from '../lib/dates';
 import { addBusinessDays, missingHolidayYears } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
+import { downloadBlob, MIME } from './files';
 
 interface Props {
   rule: { business_days: number; source: string; note?: string | undefined };
@@ -38,9 +39,7 @@ export default function ClarificationCalculator({ rule, holidays, loadedHolidayY
       uid: `${crypto.randomUUID()}@misdatos.ec`,
       now: new Date(),
     });
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    Object.assign(document.createElement('a'), { href: url, download: 'aclaracion.ics' }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(new Blob([ics], { type: MIME.ics }), 'aclaracion.ics');
     track('ics_downloaded');
   };
 

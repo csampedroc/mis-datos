@@ -7,6 +7,7 @@ import { buildLetterPdf, SIGNATURE_MARK } from '../lib/pdf';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
 import SignaturePad from './SignaturePad';
+import { downloadBlob, MIME } from './files';
 
 export const SPDP_EMAIL = 'solicitudes@spdp.gob.ec';
 
@@ -154,16 +155,13 @@ export default function LetterForm({
       signature ?? undefined,
     );
     const name = variant === 'spdp' ? 'reclamo-spdp.pdf' : `solicitud-${rightId}.pdf`;
-    return new File([bytes as BlobPart], name, { type: 'application/pdf' });
+    return new File([bytes as BlobPart], name, { type: MIME.pdf });
   };
 
   const downloadPdf = async () => {
     if (!ready()) return;
     const file = await pdfFile();
-    const url = URL.createObjectURL(file);
-    const link = Object.assign(document.createElement('a'), { href: url, download: file.name });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(file, file.name);
     finish('pdf', 'PDF descargado.');
   };
 
@@ -175,7 +173,7 @@ export default function LetterForm({
 
   const [canShareFiles, setCanShareFiles] = useState(false);
   useEffect(() => {
-    const probe = new File([''], 'x.pdf', { type: 'application/pdf' });
+    const probe = new File([''], 'x.pdf', { type: MIME.pdf });
     setCanShareFiles(
       typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] }),
     );

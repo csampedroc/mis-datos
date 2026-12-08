@@ -4,6 +4,11 @@ import { toWinAnsi } from './pdf';
 
 export const WATERMARK_ANGLE = -30;
 export const WATERMARK_OPACITY = 0.3;
+export const WATERMARK_COLOR = { red: 0.6, green: 0.1, blue: 0.1 };
+const MIN_FONT_SIZE = 12;
+const PAGE_WIDTHS_PER_FONT_SIZE = 28;
+const ROW_STEP_IN_FONT_SIZES = 4;
+const COLUMN_STEP_IN_ROWS = 2;
 
 export function defaultWatermarkText(company: string, dateIso: string): string {
   const date = new Intl.DateTimeFormat('es-EC', {
@@ -20,15 +25,16 @@ export function tilePositions(width: number, height: number, step: number): [num
   const reach = Math.hypot(width, height);
   const points: [number, number][] = [];
   for (let y = -reach / 2; y <= height + reach / 2; y += step) {
-    for (let x = -reach / 2; x <= width + reach / 2; x += step * 2) points.push([x, y]);
+    for (let x = -reach / 2; x <= width + reach / 2; x += step * COLUMN_STEP_IN_ROWS)
+      points.push([x, y]);
   }
   return points;
 }
 
 /** Font size and spacing proportional to the page, so the mark is readable without hiding data. */
 export function watermarkMetrics(width: number) {
-  const fontSize = Math.max(12, Math.round(width / 28));
-  return { fontSize, step: fontSize * 4 };
+  const fontSize = Math.max(MIN_FONT_SIZE, Math.round(width / PAGE_WIDTHS_PER_FONT_SIZE));
+  return { fontSize, step: fontSize * ROW_STEP_IN_FONT_SIZES };
 }
 
 /** Returns a one-page PDF (the source's first page) with the tiled text on top. */
@@ -50,7 +56,7 @@ export async function watermarkPdf(
       y,
       size: fontSize,
       font,
-      color: rgb(0.6, 0.1, 0.1),
+      color: rgb(WATERMARK_COLOR.red, WATERMARK_COLOR.green, WATERMARK_COLOR.blue),
       opacity: WATERMARK_OPACITY,
       rotate: degrees(-WATERMARK_ANGLE),
     });
