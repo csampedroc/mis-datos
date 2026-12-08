@@ -1,5 +1,7 @@
 """Triage pipeline: redact, retrieve, ask the model, validate, cite."""
 
+from typing import Literal, get_args
+
 import psycopg
 from pydantic import BaseModel
 
@@ -13,12 +15,18 @@ from app.rag.retrieve import retrieve, top_similarity
 from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
 from app.rag.validate import validate
 
-FALLBACK: dict[str, object] = {"kind": "fallback"}
+FallbackReason = Literal["budget", "limit", "validation", "error"]
+BUDGET, LIMIT, VALIDATION, ERROR = get_args(FallbackReason)
 EXCERPT_CHARS = 300
 VERSION_CHARS = 12
 CORPUS_VERSION = (
     "SELECT coalesce(md5(string_agg(fingerprint, '' ORDER BY chunk_id)), '') FROM chunks"
 )
+
+
+def fallback(reason: FallbackReason) -> dict[str, object]:
+    """The generic body that sends the site to its question tree; it never echoes the input."""
+    return {"kind": "fallback", "reason": reason}
 
 
 class Citation(BaseModel):
@@ -66,13 +74,13 @@ def triage(
     if top_similarity(hits) < min_similarity:
         return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
     if budget.exhausted():
-        return FALLBACK
+        return fallback(BUDGET)
     chunks = {h.chunk.chunk_id: h.chunk for h in hits}
     result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
     budget.spend(usage)
     validated = validate(result, chunks) if result else None
     if validated is None:
-        return FALLBACK
+        return fallback(VALIDATION)
     cited = [
         Citation(**chunks[c].model_dump(), excerpt=chunks[c].text[:EXCERPT_CHARS])
         for c in validated.citations

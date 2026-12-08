@@ -15,7 +15,7 @@ from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
 from app.llm.cloudflare import configured_provider
 from app.rag.embed import Embedder, FastEmbedder
-from app.triage import FALLBACK, triage
+from app.triage import ERROR, LIMIT, VALIDATION, fallback, triage
 
 MAX_DESCRIPTION = 1500
 MS_PER_SECOND = 1000
@@ -66,7 +66,7 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
-        return JSONResponse(FALLBACK, status_code=HTTPStatus.UNPROCESSABLE_ENTITY)
+        return JSONResponse(fallback(VALIDATION), status_code=HTTPStatus.UNPROCESSABLE_ENTITY)
 
     @app.get("/v1/health")
     def health() -> dict[str, str]:
@@ -82,9 +82,9 @@ def create_app(
     def triage_case(request: TriageRequest, http: Request) -> JSONResponse:
         peer = http.client.host if http.client else UNKNOWN_CLIENT
         if not limiter.allow(http.headers.get(CLIENT_IP_HEADER, peer)):
-            return JSONResponse(FALLBACK, status_code=HTTPStatus.TOO_MANY_REQUESTS)
+            return JSONResponse(fallback(LIMIT), status_code=HTTPStatus.TOO_MANY_REQUESTS)
         started = time.perf_counter()
-        body: dict[str, object] = FALLBACK
+        body = fallback(ERROR)
         try:
             if llm is not None:
                 with psycopg.connect(config.database_url) as conn:

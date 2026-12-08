@@ -14,7 +14,7 @@ from app.main import MAX_DESCRIPTION, create_app
 from app.privacy.redact import CEDULA
 from app.rag.index import create_schema, index_chunks
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
-from app.triage import EXCERPT_CHARS, FALLBACK
+from app.triage import BUDGET, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
 from tests.fakes import FakeProvider, HashEmbedder, chunk
 
 LAW = chunk(
@@ -75,26 +75,35 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
 
 @pytest.mark.integration
 @pytest.mark.parametrize(
-    ("reply", "overrides", "expected_kind", "llm_calls"),
+    ("reply", "description", "overrides", "expected", "llm_calls"),
     [
-        (VALID | {"citations": ["lopdp-art-099"]}, {}, FALLBACK["kind"], 1),
-        (VALID, {"min_similarity": NOTHING_RELEVANT}, OUT_OF_SCOPE, 0),
-        (VALID, {"daily_neuron_budget": 0}, FALLBACK["kind"], 0),
+        (VALID | {"citations": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 1),
+        (VALID, DESCRIPTION, {"min_similarity": NOTHING_RELEVANT}, {"kind": OUT_OF_SCOPE}, 0),
+        (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, fallback(BUDGET), 0),
+        (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 1),
+        (VALID, "x" * (MAX_DESCRIPTION + 1), {}, fallback(VALIDATION), 0),
     ],
-    ids=["rejected-answer", "nothing-relevant-skips-the-model", "budget-spent"],
+    ids=[
+        "rejected-answer",
+        "nothing-relevant-skips-the-model",
+        "budget-spent",
+        "provider-error",
+        "too-long",
+    ],
 )
-def test_triage_falls_back_or_skips_the_model(
+def test_triage_falls_back_with_its_reason_or_skips_the_model(
     database_url: str,
-    reply: dict[str, Any],
+    reply: dict[str, Any] | Exception,
+    description: str,
     overrides: dict[str, Any],
-    expected_kind: str,
+    expected: dict[str, object],
     llm_calls: int,
 ) -> None:
     provider = FakeProvider(reply)
 
-    body = post(database_url, provider, {"description": DESCRIPTION}, **overrides).json()
+    body = post(database_url, provider, {"description": description}, **overrides).json()
 
-    assert body["kind"] == expected_kind
+    assert {key: body.get(key) for key in expected} == expected
     assert len(provider.calls) == llm_calls
 
 
@@ -106,7 +115,10 @@ def test_a_client_over_the_rate_limit_gets_a_fallback(database_url: str) -> None
 
     response = api.post("/v1/triage", json={"description": DESCRIPTION})
 
-    assert (response.status_code, response.json()) == (HTTPStatus.TOO_MANY_REQUESTS, FALLBACK)
+    assert (response.status_code, response.json()) == (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        fallback(LIMIT),
+    )
 
 
 @pytest.mark.integration
