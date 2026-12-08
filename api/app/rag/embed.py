@@ -5,6 +5,7 @@ from typing import Literal, Protocol
 from fastembed import TextEmbedding
 
 Kind = Literal["query", "passage"]
+E5_FAMILY = "e5"
 
 
 class Embedder(Protocol):
@@ -17,8 +18,8 @@ class Embedder(Protocol):
 
 
 def prefixed(model: str, kind: str, texts: list[str]) -> list[str]:
-    """E5 models expect `query: ` and `passage: ` prefixes; other models take raw text."""
-    if "e5" in model.lower():
+    """E5 models expect query and passage prefixes; other models take raw text."""
+    if E5_FAMILY in model.lower():
         return [f"{kind}: {t}" for t in texts]
     return texts
 

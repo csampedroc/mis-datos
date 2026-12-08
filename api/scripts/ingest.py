@@ -1,4 +1,4 @@
-"""Rebuild `corpus/processed/` from `corpus/text/` and, with --index, the search index."""
+"""Rebuild corpus/processed from corpus/text and, with --index, the search index."""
 
 import argparse
 from pathlib import Path
