@@ -19,6 +19,9 @@ services:
     build: ../api
     environment:
       MISDATOS_DATABASE_URL: postgresql://misdatos:${POSTGRES_PASSWORD}@postgres:5432/misdatos
+      MISDATOS_CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      MISDATOS_CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      MISDATOS_LLM_MODEL: ${LLM_MODEL:-}
     depends_on:
       postgres:
         condition: service_healthy

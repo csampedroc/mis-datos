@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from app.config import Settings
 from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
+from app.llm.cloudflare import configured_provider
 from app.rag.embed import Embedder, FastEmbedder
 from app.triage import FALLBACK, triage
 
@@ -44,6 +45,7 @@ def create_app(
     embedder: Embedder | None = None,
 ) -> FastAPI:
     config = settings or Settings()
+    llm = provider or configured_provider(config)
     app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
     limiter = RateLimiter()
     budget = NeuronBudget(
@@ -76,13 +78,13 @@ def create_app(
         started = time.perf_counter()
         body: dict[str, object] = FALLBACK
         try:
-            if provider is not None:
+            if llm is not None:
                 with psycopg.connect(config.database_url) as conn:
                     body = triage(
                         request.description,
                         conn,
                         loaded_embedder(),
-                        provider,
+                        llm,
                         budget,
                         config.min_similarity,
                     )
