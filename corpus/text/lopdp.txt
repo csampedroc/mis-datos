@@ -1,0 +1,753 @@
+Artículo 1.- Objeto y finalidad.- El objeto y finalidad de la presente ley es
+garantizar el ejercicio del derecho a la protección de datos personales, que incluye
+el acceso y decisión sobre información y datos de este carácter, así como su
+correspondiente protección. Para dicho efecto regula, prevé y desarrolla
+principios, derechos, obligaciones y mecanismos de tutela.
+Artículo 2.- Ámbito de aplicación material.- La presente ley se aplicará al
+tratamiento de datos personales contenidos en cualquier tipo de soporte,
+automatizados o no, así como a toda modalidad de uso posterior. La ley no será
+aplicable a:
+a) Personas naturales que utilicen estos datos en la realización de actividades
+familiares o domésticas;
+b) Personas fallecidas, sin perjuicio de lo establecido en el artículo 28 de la
+presente Ley;
+c) Datos anonimizados, en tanto no sea posible identificar a su titular. Tan pronto
+los datos dejen de estar disociados o de ser anónimos, su tratamiento estará
+sujeto al cumplimiento de las obligaciones de esta ley, especialmente la de contar
+con una base de licitud para continuar tratando los datos de manera no
+anonimizada o disociada;
+d) Actividades periodísticas y otros contenidos editoriales;
+9
+Quinto Suplemento N° 459 - Registro Oficial
+Miércoles 26 de mayo de 2021
+e) Datos personales cuyo tratamiento se encuentre regulado en normativa
+especializada de igual o mayor jerarquía en materia de gestión de riesgos por
+desastres naturales; y, seguridad y defensa del Estado, en cualquiera de estos
+casos deberá darse cumplimiento a los estándares internacionales en la materia
+de derechos humanos y a los principios de esta ley, y como mínimo a los criterios
+de legalidad, proporcionalidad y necesidad;
+f) Datos o bases de datos establecidos para la prevención, investigación, detección
+o enjuiciamiento de infracciones penales o de ejecución de sanciones penales,
+llevado a cabo por los organismos estatales competentes en cumplimiento de sus
+funciones legales. En cualquiera de estos casos deberá darse cumplimiento a los
+estándares internacionales en la materia de derechos humanos y a los principios
+de esta ley, y como mínimo a los criterios de legalidad, proporcionalidad y
+necesidad; y
+g) Datos que identifican o hacen identificable a personas jurídicas.
+Son accesibles al público y susceptibles de tratamiento los datos personales
+referentes al contacto de profesionales y los datos de comerciantes,
+representantes y socios y accionistas de personas jurídicas y servidores públicos,
+siempre y cuando se refieran al ejercicio de su profesión, oficio, giro de negocio,
+competencias, facultades, atribuciones o cargo y se trate de nombres y apellidos,
+funciones o puestos desempeñados, dirección postal o electrónica, y, número de
+teléfono profesional. En el caso de los servidores públicos, además serán de
+acceso público y susceptibles de tratamiento de datos, el histórico y vigente de la
+declaración patrimonial y de su remuneración.
+Artículo 4.- Términos y definiciones.- Para los efectos de la aplicación de la
+presente Ley se establecen las siguientes definiciones:
+Autoridad de Protección de Datos Personales: Autoridad pública independiente
+encargada de supervisar la aplicación de la presente ley, reglamento y
+resoluciones que ella dicte, con el fin de proteger los derechos y libertades
+fundamentales de las personas naturales, en cuanto al tratamiento de sus datos
+personales.
+Anonimización: La aplicación de medidas dirigidas a impedir la identificación o
+reidentificación de una persona natural, sin esfuerzos desproporcionados.
+Base de datos o fichero: Conjunto estructurado de datos cualquiera que fuera la
+forma, modalidad de creación, almacenamiento, organización, tipo de soporte,
+tratamiento, procesamiento, localización o acceso, centralizado, descentralizado o
+repartido de forma funcional o geográfica.
+Consentimiento: Manifestación de la voluntad libre, específica, informada e
+inequívoca, por el que el titular de los datos personales autoriza al responsable
+del tratamiento de los datos personales a tratar los mismos.
+Dato biométrico: Dato personal único, relativo a las características físicas o
+fisiológicas, o conductas de una persona natural que permita o confirme la
+identificación única de dicha persona, como imágenes faciales o datos
+dactiloscópicos, entre otros.
+Dato genético: Dato personal único relacionado a características genéticas
+heredadas o adquiridas de una persona natural que proporcionan información
+única sobre la fisiología o salud de un individuo.
+Dato personal: Dato que identifica o hace identificable a una persona natural,
+directa o indirectamente.
+11
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+Datos personales crediticios: Datos que integran el comportamiento económico
+de personas naturales, para analizar su capacidad financiera.
+Datos relativos a: etnia, identidad de género, identidad cultural, religión,
+ideología, filiación política, pasado judicial, condición migratoria, orientación
+sexual, salud, datos biométricos, datos genéticos, datos relativos a las personas
+apatridas y refugiados que requieren protección internacional, y aquellos cuyo
+tratamiento indebido pueda dar origen a discriminación, atenten o puedan
+atentar contra los derechos y libertades fundamentales.
+Datos relativos a la salud: datos personales relativos a la salud física o mental
+de una persona, incluida la prestación de servicios de atención sanitaria, que
+revelen información sobre su estado de salud.
+Datos sensibles: Datos relativos a: etnia, identidad de género, identidad cultural,
+religión, ideología, filiación política, pasado judicial, condición migratoria,
+orientación sexual, salud, datos biométricos, datos genéticos y aquellos cuyo
+tratamiento indebido pueda dar origen a discriminación, atenten o puedan
+atentar contra los derechos y libertades fundamentales.
+Delegado de protección de datos: Persona natural encargada de informar al
+responsable o al encargado del tratamiento sobre sus obligaciones legales en
+materia de protección de datos, así como de velar o supervisar el cumplimiento
+normativo al respecto, y de cooperar con la Autoridad de Protección de Datos
+Personales, sirviendo como punto de contacto entre esta y la entidad responsable
+del tratamiento de datos.
+Destinatario: Persona natural o jurídica que ha sido comunicada con datos
+personales.
+Elaboración de perfiles: Todo tratamiento de datos personales que permite
+evaluar, analizar o predecir aspectos de una persona natural para determinar
+comportamientos o estándares relativos a: rendimiento profesional, situación
+económica, salud, preferencias personales, intereses, fiabilidad, ubicación,
+movimiento físico de una persona, entre otros.
+Encargado del tratamiento de datos personales: Persona natural o jurídica,
+pública o privada, autoridad pública, u otro organismo que solo o conjuntamente
+con otros trate datos personales a nombre y por cuenta de un responsable de
+tratamiento de datos personales.
+12
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+Entidad Certificadora: Entidad reconocida por la Autoridad de Protección de
+Datos Personales, que podrá, de manera no exclusiva, proporcionar
+certificaciones en materia de protección de datos personales.
+Fuente accesible al público: Bases de datos que pueden ser consultadas por
+cualquier persona, cuyo acceso es público, incondicional y generalizado.
+Responsable de tratamiento de datos personales: persona natural o jurídica,
+pública o privada, autoridad pública, u otro organismo, que solo o conjuntamente
+con otros decide sobre la finalidad y el tratamiento de datos personales.
+Sellos de protección de datos personales: Acreditación que otorga la entidad
+certificadora al responsable o al encargado del tratamiento de datos personales,
+de haber implementado mejores prácticas en sus procesos, con el objetivo de
+promover la confianza del titular, de conformidad con la normativa técnica
+emitida por la Autoridad de Protección de Datos Personales.
+Seudonimización: Tratamiento de datos personales de manera tal que ya no
+puedan atribuirse a un titular sin utilizar información adicional, siempre que
+dicha información adicional, figure por separado y esté sujeta a medidas técnicas
+y organizativas destinadas a garantizar que los datos personales no se atribuyan
+a una persona física identificada o identificable.
+Titular: Persona natural cuyos datos son objeto de tratamiento.
+Transferencia o comunicación: Manifestación, declaración, entrega, consulta,
+interconexión, cesión, transmisión, difusión, divulgación o cualquier forma de
+revelación de datos personales realizada a una persona distinta al titular,
+responsable o encargado del tratamiento de datos personales. Los datos
+personales que comuniquen deben ser exactos, completos y actualizados.
+Tratamiento: Cualquier operación o conjunto de operaciones realizadas sobre
+datos personales, ya sea por procedimientos técnicos de carácter automatizado,
+parcialmente automatizado o no automatizado, tales como: la recogida,
+recopilación, obtención, registro, organización, estructuración, conservación,
+custodia, adaptación, modificación, eliminación, indexación, extracción, consulta,
+elaboración, utilización, posesión, aprovechamiento, distribución, cesión,
+comunicación o transferencia, o cualquier otra forma de habilitación de acceso,
+cotejo, interconexión, limitación, supresión, destrucción y, en general, cualquier
+uso de datos personales.
+13
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+Vulneración de la seguridad de los datos personales: Incidente de seguridad
+que afecta la confidencialidad, disponibilidad o integridad de los datos
+personales.
+Artículo 7.- Tratamiento legítimo de datos personas.- El tratamiento será
+legítimo y lícito si se cumple con alguna de las siguientes condiciones:
+1) Por consentimiento del titular para el tratamiento de sus datos personales,
+para una o varias finalidades específicas;
+2) Que sea realizado por el responsable del tratamiento en cumplimiento de
+una obligación legal;
+3) Que sea realizado por el responsable del tratamiento, por orden judicial,
+debiendo observarse los principios de la presente ley;
+4) Que el tratamiento de datos personales se sustente en el cumplimiento de
+una misión realizada en interés público o en el ejercicio de poderes
+públicos conferidos al responsable, derivados de una competencia
+atribuida por una norma con rango de ley, sujeto al cumplimiento de los
+estándares internacionales de derechos humanos aplicables a la materia,
+al cumplimiento de los principios de esta ley y a los criterios de legalidad,
+proporcionalidad y necesidad;
+5) Para la ejecución de medidas precontractuales a petición del titular o para
+el cumplimiento de obligaciones contractuales perseguidas por el
+14
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+responsable del tratamiento de datos personales, encargado del
+tratamiento de datos personales o por un tercero legalmente habilitado;
+6) Para proteger intereses vitales, del interesado o de otra persona natural,
+como su vida, salud o integridad;
+7) Para tratamiento de datos personales que consten en bases de datos de
+acceso público; u,
+8) Para satisfacer un interés legítimo del responsable de tratamiento o de
+tercero, siempre que no prevalezca el interés o derechos fundamentales de
+los titulares al amparo de lo dispuesto en esta norma.
+Artículo 8.- Consentimiento.- Se podrán tratar y comunicar datos personales
+cuando se cuente con la manifestación de la voluntad del titular para hacerlo. El
+consentimiento será válido, cuando la manifestación de la voluntad sea:
+1) Libre, es decir, cuando se encuentre exenta de vicios del consentimiento;
+2) Específica, en cuanto a la determinación concreta de los medios y fines del
+tratamiento;
+3) Informada, de modo que cumpla con el principio de transparencia y
+efectivice el derecho a la transparencia,
+4) Inequívoca, de manera que no presente dudas sobre el alcance de la
+autorización otorgada por el titular.
+El consentimiento podrá revocarse en cualquier momento sin que sea necesaria
+una justificación: para lo cual el responsable del tratamiento de datos personales
+establecerá mecanismos que garanticen celeridad, eficiencia, eficacia y gratuidad,
+así como un procedimiento sencillo, similar al proceder con el cual recabó el
+consentimiento.
+El tratamiento realizado antes de revocar el consentimiento es lícito, en virtud de
+que este no tiene efectos retroactivos.
+Cuando se pretenda fundar el tratamiento de los datos en el consentimiento del
+afectado para una pluralidad de finalidades será preciso que conste que dicho
+consentimiento se otorga para todas ellas.
+Artículo 9.- Interés legítimo.- Cuando el tratamiento de datos personales tiene
+como fundamento el interés legítimo:
+a) Únicamente podrán ser tratados los datos que sean estrictamente necesarios
+para la realización de la finalidad.
+15
+Quinto Suplemento N° 459 - Registro Oficial
+Miércoles 26 de mayo de 2021
+b) El responsable debe garantizar que el tratamiento sea transparente para el
+titular.
+c) La Autoridad de Protección de Datos puede requerir al responsable un informe
+con de riesgo para la protección de datos, en el cual se verificará si no hay
+amenazas concretas a las expectativas legítimas de los titulares y a sus derechos
+fundamentales.
+Artículo 10.- Principios.- Sin perjuicio de otros principios establecidos en la
+Constitución de la República, los instrumentos internacionales ratificados por el
+Estado u otras normas jurídicas; la presente Ley se regirá por los principios de:
+a) Juridicidad.- Los datos personales deben tratarse con estricto apego y
+cumplimiento a los principios, derechos y obligaciones establecidas en la
+Constitución. los instrumentos internacionales, la presente Ley su Reglamento y
+la demás normativa y jurisprudencia aplicable.
+b) Lealtad.- El tratamiento de datos personales deberá ser leal, por lo que para
+los titulares debe quedar claro que se están recogiendo, utilizando, consultando o
+tratando de otra manera, datos personales que les conciernen, así como las
+formas en que dichos datos son o serán tratados.
+En ningún caso los datos personales podrán ser tratados a través de medios o
+para fines, ilícitos o desleales.
+c) Transparencia.- El tratamiento de datos personales deberá ser transparente,
+por lo que toda información o comunicación relativa a este tratamiento deberá ser
+fácilmente accesible y fácil de entender y se deberá utilizar un lenguaje sencillo y
+claro.
+Las relaciones derivadas del tratamiento de datos personales deben
+ser
+transparentes y se rigen en función de las disposiciones contenidas en la
+presente Ley, su reglamento y demás normativa atinente a la materia.
+d) Finalidad.- Las finalidades del tratamiento deberán ser determinadas,
+explícitas, legítimas y comunicadas al titular: no podrán tratarse datos
+personales con fines distintos para los cuales fueron recopilados, a menos que
+16
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+concurra una de las causales que habiliten un nuevo tratamiento conforme los
+supuestos de tratamiento legítimo señalados en esta ley.
+El tratamiento de datos personales con fines distintos de aquellos para los que
+hayan sido recogidos inicialmente solo debe permitirse cuando sea compatible
+con los fines de su recogida inicial. Para ello, habrá de considerarse el contexto
+en el que se recogieron los datos. la información facilitada al titular en ese
+proceso y, en particular, las expectativas razonables del titular basadas en su
+relación con el responsable en cuanto a su uso posterior, la naturaleza de los
+datos personales; las consecuencias para los titulares del tratamiento ulterior
+previsto y la existencia de garantías adecuadas tanto en la operación de
+tratamiento original como en la operación de tratamiento ulterior prevista.
+e) Pertinencia y minimización de datos personales.- Los datos personales
+deben ser pertinentes y estar limitados a lo estrictamente necesario para el
+cumplimiento de la finalidad del tratamiento.
+f) Proporcionalidad del tratamiento.- El tratamiento debe ser adecuado,
+necesario, oportuno, relevante y no excesivo con relación a las finalidades para
+las cuales hayan sido recogidos o a la naturaleza misma de las categorías
+especiales de datos.
+g) Confidencialidad.- El tratamiento de datos personales debe concebirse sobre
+la base del debido sigilo y secreto, es decir, no debe tratarse o comunicarse para
+un fin distinto para el cual fueron recogidos, a menos que concurra una de las
+causales que habiliten un nuevo tratamiento conforme los supuestos de
+tratamiento legítimo señalados en esta ley.
+Para tal efecto, el responsable del tratamiento deberá adecuar las medidas
+técnicas organizativas para cumplir con este principio.
+h) Calidad y exactitud.- Los datos personales que sean objeto de tratamiento
+deben ser exactos, íntegros, precisos, completos, comprobables, claros; y, de ser
+el caso, debidamente actualizados; de tal forma que no se altere su veracidad. Se
+adoptarán todas las medidas razonables para que se supriman o rectifiquen sin
+dilación los datos personales que sean inexactos con respecto a los fines para los
+que se tratan.
+En caso de tratamiento por parte de un encargado, la calidad y exactitud será
+obligación del responsable del tratamiento de datos personales.
+17
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+Siempre que el responsable del tratamiento haya adoptado todas las medidas
+razonables para que se supriman o rectifiquen sin dilación, no le será imputable
+la inexactitud de los datos personales, con respecto a los fines para los que se
+tratan, cuando los datos inexactos:
+a) Hubiesen sido obtenidos por el responsable directamente del titular.
+b) Hubiesen sido obtenidos por el responsable de un intermediario en caso de que
+las normas aplicables al sector de actividad al que pertenezca el responsable del
+tratamiento establecieran la posibilidad de intervención de un intermediario que
+recoja en nombre propio los datos de los afectados para su transmisión al
+responsable.
+c) Fuesen obtenidos de un registro público por el responsable.
+i) Conservación.- Los datos personales serán conservados durante un tiempo no
+mayor al necesario para cumplir con la finalidad de su tratamiento.
+Para garantizar que los datos personales no se conserven más tiempo del
+necesario, el responsable del tratamiento establecerá plazos para su supresión o
+revisión periódica.
+La conservación ampliada de tratamiento de datos personales únicamente se
+realizará con fines de archivo en interés público, fines de investigación científica,
+histórica o estadística, siempre y cuando se establezcan las garantías de
+seguridad y protección de datos personales, oportunas y necesarias, para
+salvaguardar los derechos previstos en esta norma.
+j) Seguridad de datos personales.- Los responsables y encargados de
+tratamiento de los datos personales deberán implementar todas las medidas de
+seguridad adecuadas y necesarias, entendiéndose por tales las aceptadas por el
+estado de la técnica, sean estas organizativas, técnicas o de cualquier otra índole,
+para proteger los datos personales frente a cualquier riesgo, amenaza,
+vulnerabilidad, atendiendo a la naturaleza de los datos de carácter personal, al
+ámbito y el contexto.
+k) Responsabilidad proactiva y demostrada.- El responsable del tratamiento de
+datos personales deberá acreditar el haber implementado mecanismos para la
+protección de datos personales; es decir, el cumplimiento de los principios,
+derechos y obligaciones establecidos en la presente Ley, para lo cual, además de
+18
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+lo establecido en la normativa aplicable, podrá valerse de estándares, mejores
+prácticas, esquemas de auto y coregulación, códigos de protección, sistemas de
+certificación, sellos de protección de datos personales o cualquier otro mecanismo
+que se determine adecuado a los fines, la naturaleza del dato personal o el riesgo
+del tratamiento.
+El responsable del tratamiento de datos personales está obligado a rendir cuentas
+sobre el tratamiento al titular y a la Autoridad de Protección de Datos Personales.
+El responsable del tratamiento de datos personales deberá evaluar y revisar los
+mecanismos que adopte para cumplir con el principio de responsabilidad de
+forma continua y permanente, con el objeto de mejorar su nivel de eficacia en
+cuanto a la aplicación de la presente Ley.
+l) Aplicación favorable al titular.- En caso de duda sobre el alcance de las
+disposiciones del ordenamiento jurídico o contractuales, aplicables a la
+protección de datos personales, los funcionarios judiciales y administrativos las
+interpretarán y aplicarán en el sentido más favorable al titular de dichos datos.
+m) Independencia del control.- Para el efectivo ejercicio del derecho a la
+protección de datos personales, y en cumplimiento de las obligaciones de
+protección de los derechos que tiene el Estado, la Autoridad de Protección de
+Datos deberá ejercer un control independiente, imparcial y autónomo, así como
+llevar a cabo las respectivas acciones de prevención, investigación y sanción.
+Artículo 12.- Derecho a la información.- El titular de datos personales tiene
+derecho a ser informado conforme los principios de lealtad y transparente por
+cualquier medio sobre:
+1) Los fines del tratamiento;
+2) La base legal para el tratamiento;
+3) Tipos de tratamiento;
+4) Tiempo de conservación;
+5) La existencia de una base de datos en la que constan sus datos
+personales;
+6) El origen de los datos personales cuando no se hayan obtenido
+directamente del titular;
+7) Otras finalidades y tratamientos ulteriores;
+8) Identidad y datos de contacto del responsable del tratamiento de datos
+personales, que incluirá: dirección del domicilio legal, número de
+teléfono y correo electrónico;
+9) Cuando sea del caso, identidad y datos de contacto del delegado de
+protección de datos personales, que incluirá: dirección domiciliaria,
+número de teléfono y correo electrónico;
+10) Las transferencias o comunicaciones, nacionales o internacionales, de
+datos personales que pretenda realizar, incluyendo los destinatarios y
+sus clases, así como las finalidades que motivan la realización de estas
+y las garantías de protección establecidas;
+11) Las consecuencias para el titular de los datos personales de su entrega
+o negativa a ello;
+12) El efecto de suministrar datos personales erróneos o inexactos;
+13) La posibilidad de revocar el consentimiento;
+14) La existencia y forma en que pueden hacerse efectivos sus derechos de
+acceso, eliminación, rectificación y actualización, oposición, anulación,
+limitación del tratamiento y a no ser objeto de una decisión basada
+únicamente en valoraciones automatizadas.
+15) Los mecanismos para hacer efectivo su derecho a la portabilidad,
+cuando el titular lo solicite;
+20
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+16) Dónde y cómo realizar sus reclamos ante el responsable del tratamiento
+de datos personales y la Autoridad de Protección de Datos Personales,
+y,
+17) La existencia de valoraciones y decisiones automatizadas, incluida la
+elaboración de perfiles.
+En el caso que los datos se obtengan directamente del titular, la información
+deberá ser comunicada de forma previa a este, es decir, en el momento mismo de
+la recogida del dato personal.
+Cuando los datos personales no se obtuvieren de forma directa del titular o
+fueren obtenidos de una fuente accesible al público, el titular deberá ser
+informado dentro de los siguientes treinta (30) días o al momento de la primera
+comunicación con el titular, cualquiera de las dos circunstancias que ocurra
+primero. Se le deberá proporcionar información expresa, inequívoca,
+transparente, inteligible, concisa, precisa y sin barreras técnicas.
+La información proporcionada al titular podrá transmitirse de cualquier modo
+comprobable en un lenguaje claro, sencillo y de fácil comprensión, de preferencia
+propendiendo a que pueda ser accesible en la lengua de su elección.
+En el caso de productos o servicios dirigidos, utilizados o que pudieran ser
+utilizados por niñas, niños y adolescentes, la información a la que hace referencia
+el presente artículo será proporcionada a su representante legal conforme a lo
+dispuesto en la presente Ley.
+Artículo 13.- Derecho de acceso.- El titular tiene derecho a conocer y a obtener,
+gratuitamente, del responsable de tratamiento acceso a todos sus datos
+personales y a la información detallada en el artículo precedente, sin necesidad
+de presentar justificación alguna. El responsable del tratamiento de datos
+personales deberá establecer métodos razonables que permitan el ejercicio de este
+derecho, el cual deberá ser atendido dentro del plazo de quince (15) días
+El derecho de acceso no podrá ejercerse de forma tal que constituya abuso del
+derecho.
+Artículo 14.- Derecho de rectificación y actualización.- El titular tiene el
+derecho a obtener del responsable del tratamiento la rectificación y actualización
+de sus datos personales inexactos o incompletos.
+21
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+Para tal efecto, el titular deberá presentar los justificativos del caso, cuando sea
+pertinente. El responsable de tratamiento deberá atender el requerimiento en un
+plazo de quince (15) días y en este mismo plazo, deberá informar al destinatario
+de los datos, de ser el caso, sobre la rectificación, a fin de que lo actualice.
+Artículo 15.- Derecho de eliminación.- El titular tiene derecho a que el
+responsable del tratamiento suprima sus datos personales, cuando:
+1) El tratamiento no cumpla con los principios establecidos en la presente
+ley;
+2) El tratamiento no sea necesario o pertinente para el cumplimiento de la
+finalidad;
+3) Los datos personales hayan cumplido con la finalidad para la cual
+fueron recogidos o tratados;
+4) Haya vencido el plazo de conservación de los datos personales;
+5) El tratamiento afecte derechos fundamentales o libertades individuales;
+6) Revoque el consentimiento prestado o señale no haberlo otorgado para
+uno o varios fines específicos, sin necesidad de que medie justificación
+alguna; o,
+7) Exista obligación legal.
+El responsable del tratamiento de datos personales implementará métodos y
+técnicas orientadas a eliminar, hacer ilegible, o dejar irreconocibles de forma
+definitiva y segura los datos personales. Esta obligación la deberá cumplir en el
+plazo de quince (15) días de recibida la solicitud por parte del titular y será
+gratuito.
+Artículo 16.- Derecho de oposición.- El titular tiene el derecho a oponerse o
+negarse al tratamiento de sus datos personales, en los siguientes casos:
+1) No se afecten derechos y libertades fundamentales de terceros, la ley se lo
+permita y no se trate de información pública, de interés público o cuyo
+tratamiento está ordenado por la ley.
+2) El tratamiento de datos personales tenga por objeto la mercadotecnia
+directa; el interesado tendrá derecho a oponerse en todo momento al
+tratamiento de los datos personales que le conciernan, incluida la
+elaboración de perfiles; en cuyo caso los datos personales dejarán de ser
+tratados para dichos fines.
+22
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+3) Cuando no sea necesario su consentimiento para el tratamiento como
+consecuencia de la concurrencia de un interés legítimo, previsto en el
+artículo 7, y se justifique en una situación concreta personal del titular,
+siempre que una ley no disponga lo contrario.
+El responsable de tratamiento dejará de tratar los datos personales en estos
+casos, salvo que acredite motivos legítimos e imperiosos para el tratamiento que
+prevalezcan sobre los intereses, los derechos y las libertades del titular, o para la
+formulación, el ejercicio o la defensa de reclamaciones.
+Esta solicitud deberá ser atendida dentro del plazo de quince (15) días
+Artículo 17.- Derecho a la portabilidad.- El titular tiene el derecho a recibir del
+responsable del tratamiento, sus datos personales en un formato compatible,
+actualizado, estructurado, común, inter-operable y de lectura mecánica,
+preservando sus características; o a transmitirlos a otros responsables. La
+Autoridad de Protección de Datos Personales deberá dictar la normativa para el
+ejercicio del derecho a la portabilidad.
+El titular podrá solicitar que el responsable del tratamiento realice la
+transferencia o comunicación de sus datos personales a otro responsable del
+tratamiento en cuanto fuera técnicamente posible y sin que el responsable pueda
+aducir impedimento de cualquier orden con el fin de ralentizar el acceso, la
+transmisión o reutilización de datos por parte del titular o de otro responsable del
+tratamiento. Luego de completada la transferencia de datos, el responsable que lo
+haga procederá a su eliminación, salvo que el titular disponga su conservación.
+El responsable que ha recibido la información asumirá las responsabilidades
+contempladas en esta Ley.
+Para que proceda el derecho a la portabilidad de datos es necesario que se
+produzca al menos una de las siguientes condiciones:
+1) Que el titular haya otorgado su consentimiento para el tratamiento de sus
+datos personales para uno o varios fines específicos. La transferencia o
+comunicación se hará entre responsables del tratamiento de datos personales
+cuando la operación sea técnicamente posible; en caso contrario los datos
+deberán ser transmitidos directamente al titular.
+2) Que el tratamiento se efectúe por medios automatizados;
+23
+Quinto Suplemento N° 459 - Registro Oficial
+Miércoles 26 de mayo de 2021
+3) Que se trate de un volumen relevante de datos personales, según los
+parámetros definidos en el reglamento de la presente ley; o,
+4) Que el tratamiento sea necesario para el cumplimiento de obligaciones y el
+ejercicio de derechos del responsable o encargado del tratamiento de datos
+personales, o del titular en el ámbito del derecho laboral y seguridad social.
+Esta transferencia o comunicación debe ser económica y financieramente
+eficiente, expedita y sin trabas.
+No procederá este derecho cuando se trate de información inferida, derivada,
+creada, generada u obtenida a partir del análisis o tratamiento efectuado por el
+responsable del tratamiento de datos personales con base en los datos personales
+proporcionados por el titular, como es el caso de los datos personales que
+hubieren sido sometidos a un proceso de personalización, recomendación,
+categorización o creación de perfiles.
+Artículo 18.- Excepciones a los derechos de rectificación, actualización,
+eliminación, oposición, anulación y portabilidad.- Excepciones a los derechos
+de rectificación, actualización, eliminación, oposición, anulación y portabilidad.
+No proceden los derechos de rectificación, actualización, eliminación, oposición,
+anulación y portabilidad, en los siguientes casos:
+1) Si el solicitante no es el titular de los datos personales o su representante legal
+no se encuentre debidamente acreditado;
+2) Cuando los datos son necesarios para el cumplimiento de una obligación legal
+o contractual;
+3) Cuando los datos son necesarios para el cumplimiento de una orden judicial,
+resolución o mandato motivado de autoridad pública competente;
+4) Cuando los datos son necesarios para la formulación, ejercicio o defensa de
+reclamos o recursos;
+5) Cuando se pueda causar perjuicios a derechos o afectación a intereses
+legítimos de terceros y ello sea acreditado por el responsable de la base de datos
+al momento de dar respuesta al titular a su solicitud de ejercicio del derecho
+respectivo;
+24
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+6) Cuando se pueda obstaculizar actuaciones judiciales o administrativas en
+curso, debidamente notificadas;
+7) Cuando los datos son necesarios para ejercer el derecho a la libertad de
+expresión y opinión;
+8) Cuando los datos son necesarios para proteger el interés vital del interesado o
+de otra persona natural;
+9) En los casos en los que medie el interes público, sujeto al cumplimiento de los
+estándares internacionales de derechos humanos aplicables a la materia, al
+cumplimiento de los principios de esta ley y a los criterios de legalidad,
+proporcionalidad y necesidad;
+10) En el tratamiento de datos personales que sean necesarios para el archivo de
+información que constituya patrimonio del Estado, investigación cientifica,
+histórica o estadistica.
+Artículo 19.- Derecho a la suspensión del tratamiento.- El titular tendrá
+derecho a obtener del responsable del tratamiento la suspensión del tratamiento
+de los datos, cuando se cumpla alguna de las condiciones siguientes:
+1) Cuando el titular impugne la exactitud de los datos personales,
+mientras el responsable de tratamiento verifica la exactitud de los
+mismos;
+2) El tratamiento sea ilícito y el interesado se oponga a la supresión de los
+datos personales y solicite en su lugar la limitación de su uso;
+3) El responsable ya no necesite los datos personales para los fines del
+tratamiento, pero el interesado los necesite para la formulación, el
+ejercicio o la defensa de reclamaciones; y,
+4) Cuando el interesado se haya opuesto al tratamiento en virtud del
+artículo 31 de la presente ley mientras se verifica si los motivos
+legítimos del responsable prevalecen sobre los del interesado.
+De existir negativa por parte del responsable o encargado del tratamiento de
+datos personales, y el titular recurra por dicha decisión ante la Autoridad de
+Protección de Datos Personales, esta suspensión se extenderá hasta la resolución
+del procedimiento administrativo.
+25
+Quinto Suplemento N° 459 - Registro Oficial
+Miércoles 26 de mayo de 2021
+Cuando el titular impugne la exactitud de los datos personales, mientras el
+responsable de tratamiento verifica la exactitud de los mismos, deberá colocarse
+en la base de datos, en donde conste la información impugnada, que ésta ha sido
+objeto de inconformidad por parte del titular.
+El responsable de tratamiento podrá tratar los datos personales, que han sido
+objeto del ejercicio del presente derecho por parte del titular, únicamente, en los
+siguientes supuestos: para la formulación, el ejercicio o la defensa de
+reclamaciones; con el objeto de proteger los derechos de otra persona natural o
+jurídica o por razones de interés público importante.
+Artículo 20.- Derecho a no ser objeto de una decisión basada única o
+parcialmente en valoraciones automatizadas.- El titular tiene derecho a no ser
+sometido a una decisión basada única o parcialmente en valoraciones que sean
+producto de procesos automatizados, incluida la elaboración de perfiles, que
+produzcan efectos jurídicos en él o que atenten contra sus derechos y libertades
+fundamentales, para lo cual podrá:
+a. Solicitar al responsable del tratamiento una explicación motivada sobre la
+decisión tomada por el responsable o encargado del tratamiento de datos
+personales;
+b. Presentar observaciones;
+c. Solicitar los criterios de valoración sobre el programa automatizado; o.
+d. Solicitar al responsable información sobre los tipos de datos utilizados y la
+fuente de la cual han sido obtenidos los mismos;
+e. Impugnar la decisión ante el responsable o encargado del tratamiento
+No se aplicará este derecho cuando:
+1. La decisión es necesaria para la celebración o ejecución de un contrato entre
+el titular y el responsable o encargado del tratamiento de datos personales;
+2. Está autorizada por la normativa aplicable, orden judicial, resolución o
+mandato motivado de autoridad técnica competente, para lo cual se deberá
+establecer medidas adecuadas para salvaguardar los derechos
+fundamentales y libertades del titular; o,
+3. Se base en el consentimiento explícito del titular.
+4. La decisión no conlleve impactos graves o riesgos verificables para el titular.
+No se podrá exigir la renuncia a este derecho en forma adelantada a través de
+contratos de adhesión masivos. A más tardar en el momento de la primera
+26
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+comunicación con el titular de los datos personales, para informar una decisión
+basada únicamente en valoraciones automatizadas, este derecho le será
+informado explícitamente por cualquier medio idóneo.
+Artículo 21.- Derecho de niñas, niños y adolescentes a no ser objeto de una
+decisión basada única o parcialmente en valoraciones automatizadas.-
+Además de los presupuestos establecidos en el derecho a no ser objeto de una
+decisión basada única o parcialmente en valoraciones automatizadas, no se
+podrán tratar datos sensibles o datos de niñas, niños y adolescentes a menos que
+se cuente con la autorización expresa del titular o de su representante legal; o,
+cuando dicho tratamiento esté destinado a salvaguardar un interés público
+esencial, el cual se evalúe en atención a los estándares internacionales de
+derechos humanos, y como mínimo satisfaga los criterios de legalidad,
+proporcionalidad y necesidad, y además incluya salvaguardas específicas para
+proteger los derechos fundamentales de los interesados.
+Los adolescentes, en ejercicio progresivo de sus derechos, a partir de los 15 años,
+podrán otorgar, en calidad de titulares, su consentimiento explícito para el
+tratamiento de sus datos personales, siempre que se les especifique con claridad
+sus fines.
+Artículo 22.- Derecho de consulta.- Las personas tienen derecho a la consulta
+pública y gratuita ante el Registro Nacional de Protección de Datos Personales, de
+conformidad con la presente Ley.
+Artículo 23.- Derecho a la educación digital.- Las personas tienen derecho al
+acceso y disponibilidad del conocimiento, aprendizaje, preparación, estudio,
+formación, capacitación, enseñanza e instrucción relacionados con el uso y
+manejo adecuado, sano, constructivo, seguro y responsable de las tecnologías de
+la información y comunicación, en estricto apego a la dignidad e integridad
+humana; los derechos fundamentales y libertades individuales con especial
+énfasis en la intimidad, la vida privada, autodeterminación informativa, identidad
+y reputación en línea, ciudadanía digital y el derecho a la protección de datos
+personales, así como promover una cultura sensibilizada en el derecho de
+protección de datos personales.
+El derecho a la educación digital tendrá un carácter inclusivo sobre todo en lo
+que respecta a las personas con necesidades educativas especiales.
+27
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+El sistema educativo nacional, incluyendo el sistema de educación superior,
+garantizará la educación digital no solo a favor de los estudiantes de todos los
+niveles sino también de los docentes, debiendo incluir dicha temática en su
+proceso de formación.
+Artículo 24.- Ejercicio de derechos.- El Estado, entidades educativas,
+organizaciones de la sociedad civil, proveedores de servicios de la sociedad de la
+información y el conocimiento, y otros entes relacionados, dentro del ámbito de
+sus relaciones, están obligados a proveer información y capacitación relacionadas
+con el uso y tratamiento responsable, adecuado y seguro de datos personales de
+niñas, niños y adolescentes, tanto a sus titulares como a sus representantes
+legales, de conformidad con la normativa técnica emitida por la Autoridad de
+Protección de Datos Personales.
+Los adolescentes mayores de doce (12) años y menores de quince (15) años, así
+como las niñas y niños, para el ejercicio de sus derechos necesitarán de su
+representante legal. Los adolescentes mayores de quince (15) años y menores de
+dieciocho (18) años, podrán ejercitarlos de forma directa ante la Autoridad de
+Protección de Datos Personales o ante el responsable de la base de datos
+personales del tratamiento.
+Los derechos del titular son irrenunciables. Será nula toda estipulación en
+contrario.
+Artículo 25.- Categorías especiales de datos personales.- Se considerarán
+categorías especiales de datos personales, los siguientes:
+a) Datos sensibles;
+b) Datos de niñas, niños y adolescentes;
+c) Datos de salud; y,
+d) Datos de personas con discapacidad y de sus sustitutos, relativos a la
+discapacidad.
+Artículo 26.- Tratamiento de datos sensibles.- Queda prohibido el tratamiento
+de datos personales sensibles salvo que concurra alguna de las siguientes
+circunstancias:
+28
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+a) El titular haya dado su consentimiento explícito para el tratamiento de sus
+datos personales, especificándose claramente sus fines.
+b) El tratamiento es necesario para el cumplimiento de obligaciones y el
+ejercicio de derechos específicos del responsable del tratamiento o del
+titular en el ámbito del Derecho laboral y de la seguridad y protección
+social.
+c) El tratamiento es necesario para proteger intereses vitales del titular o de
+otra persona natural, en el supuesto de que el titular no esté capacitado,
+física o jurídicamente, para dar su consentimiento.
+d) El tratamiento se refiere a datos personales que el titular ha hecho
+manifiestamente públicos.
+e) El tratamiento se lo realiza por orden de autoridad judicial.
+f) El tratamiento es necesario con fines de archivo en interés público, fines
+de investigación científica o histórica o fines estadísticos, que debe ser
+proporcional al objetivo perseguido, respetar en lo esencial el derecho a la
+protección de datos y establecer medidas adecuadas y específicas para
+proteger los intereses y derechos fundamentales del titular.
+g) Cuando el tratamiento de los datos de salud se sujete a las disposiciones
+contenidas en la presente ley.
+Artículo 28.- Datos crediticios.- Salvo prueba en contrario será legítimo y lícito el
+tratamiento de datos destinados a informar sobre la solvencia patrimonial o
+crediticia, incluyendo aquellos relativos al cumplimiento o incumplimiento de
+obligaciones de carácter comercial o crediticia que permitan evaluar la
+concertación de negocios en general, la conducta comercial o la capacidad de
+pago del titular de los datos, en aquellos casos en que los mismos sean obtenidos
+de fuentes de acceso público o procedentes de informaciones facilitadas por el
+acreedor. Tales datos pueden ser utilizados solamente para esa finalidad de
+análisis y no serán comunicados o difundidos, ni podrán tener cualquier finalidad
+secundaria.
+La protección de datos personales crediticios se sujetará a lo previsto en la
+presente ley, en la legislación especializada sobre la materia y demás normativa
+dictada por la Autoridad de Protección de Datos Personales.
+Sin perjuicio de lo anterior, en ningún caso podrán comunicarse los datos
+crediticios relativos a obligaciones de carácter económico, financiero, bancario o
+comercial una vez transcurridos cinco años desde que la obligación a la que se
+refieran se haya hecho exigible.
+Artículo 43.- Notificación de vulneración de seguridad.- El responsable del
+tratamiento deberá notificar la vulneración de la seguridad de datos personales a
+la Autoridad de Protección de Datos Personales y la Agencia de Regulación y
+Control de las Telecomunicaciones, tan pronto sea posible, y a más tardar en el
+38
+Registro Oficial - Quinto Suplemento N° 459
+Miércoles 26 de mayo de 2021
+término de cinco (5) días después de que haya tenido constancia de ella, a menos
+que sea improbable que dicha violación de la seguridad constituya un riesgo para
+los derechos y las libertades de las personas físicas. Si la notificación a la
+Autoridad de Protección de Datos no tiene lugar en el término de cinco (5) días,
+deberá ir acompañada de indicación de los motivos de la dilación.
+El encargado del tratamiento deberá notificar al responsable cualquier
+vulneración de la seguridad de datos personales tan pronto sea posible, y a más
+tardar dentro del término de dos (2) días contados a partir de la fecha en la que
+tenga conocimiento de ella.
+Artículo 46.- Notificación de vulneración de seguridad al titular.- El
+responsable del tratamiento deberá notificar sin dilación la vulneración de
+seguridad de datos personales al titular cuando conlleve un riesgo a sus derechos
+fundamentales y libertades individuales, dentro del término de tres días contados
+a partir de la fecha en la que tuvo conocimiento del riesgo.
+39
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+No se deberá notificar la vulneración de seguridad de datos personales al titular
+en los siguientes casos:
+1. Cuando el responsable del tratamiento haya adoptado medidas de protección
+técnicas organizativas o de cualquier otra índole apropiadas aplicadas a los datos
+personales afectados por la vulneración de seguridad que se pueda demostrar
+que son efectivas;
+2. Cuando el responsable del tratamiento haya tomado medidas que garanticen
+que el riesgo para los derechos fundamentales y las libertades individuales del
+titular, no ocurrirá; y,
+3. Cuando se requiera un esfuerzo desproporcionado para hacerlo; en cuyo caso,
+el responsable del tratamiento deberá realizar una comunicación pública a través
+de cualquier medio en la que se informe de la vulneración de seguridad de datos
+personales a los titulares.
+La procedencia de las excepciones de los numerales 1 y 2 deberá ser calificada
+por la Autoridad de Protección de Datos, una vez informada esta tan pronto sea
+posible, y en cualquier caso dentro de los plazos contemplados en el Articulo 43.
+La notificación al titular del dato objeto de la vulneración de seguridad contendrá
+lo señalado en el artículo 43 de esta ley.
+En caso de que el responsable del tratamiento de los datos personales no
+cumpliese oportunamente y de modo justificado con la notificación será
+sancionado conforme al régimen sancionatorio previsto en esta ley.
+La notificación oportuna de la violación por parte del responsable de tratamiento
+al titular y la ejecución oportuna de medidas de respuesta, serán consideradas
+atenuante de la infra
+Artículo 62.- Requerimiento directo del titular del dato de carácter personal
+al responsable del tratamiento.- El titular podrá en cualquier momento, de
+forma gratuita, por medios físicos o digitales puestos a su disposición por parte
+del responsable del tratamiento de los datos personales, presentar
+requerimientos, peticiones, quejas o reclamaciones directamente al responsable
+del tratamiento, relacionadas con el ejercicio de sus derechos, la aplicación de
+principios y el cumplimiento de obligaciones por parte del responsable del
+tratamiento, que tengan relación con él.
+51
+Miércoles 26 de mayo de 2021
+Quinto Suplemento N° 459 - Registro Oficial
+Presentado el requerimiento ante el responsable este contará con un término de
+diez (10) días para contestar afirmativa o negativamente, notificar y ejecutar lo
+que corresponda.
+Artículo 63.- Actuaciones previas.- La Autoridad de Protección de Datos
+Personales podrá iniciar, de oficio o a petición del titular, actuaciones previas con
+el fin de conocer las circunstancias del caso concreto o la conveniencia o no de
+iniciar el procedimiento, para lo cual se estará conforme a las disposiciones del
+Código Orgánico Administrativo.
+Artículo 64.- Procedimiento administrativo.- En el caso de que el responsable
+del tratamiento no conteste el requerimiento, en el término establecido en la
+presente ley, o éste fuere negado, el titular podrá presentar el correspondiente
+reclamo administrativo ante la Autoridad de Protección de Datos Personales, para
+lo cual se deberá estar conforme al procedimiento establecido en el Código
+Orgánico Administrativo, la presente ley y demás normativa emitida por la
+Autoridad de Protección de Datos Personales. Sin perjuicio, el titular podrá
+presentar acciones civiles, penales o constitucionales de las que se crea asistido.

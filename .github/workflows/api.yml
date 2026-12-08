@@ -2,10 +2,10 @@ name: API
 
 on:
   pull_request:
-    paths: ['api/**', 'corpus/**', 'evals/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', '.github/workflows/api.yml']
   push:
     branches: [main]
-    paths: ['api/**', 'corpus/**', 'evals/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', '.github/workflows/api.yml']
 
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy app tests
+      - run: uv run mypy app scripts tests
       - run: uv run pytest
+      - run: uv run python -m scripts.ingest && test -z "$(git status --porcelain -- ../corpus/processed)"
       - run: docker build --tag misdatos-api:ci .
