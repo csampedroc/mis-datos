@@ -7,6 +7,19 @@ from pydantic import BaseModel
 
 from app.limits import NeuronBudget
 from app.llm.base import LLMProvider
+from app.metrics import (
+    CITATION_REJECTIONS,
+    EMBEDDING,
+    INPUT,
+    LLM,
+    LLM_NEURONS,
+    LLM_TOKENS,
+    OUTPUT,
+    REDACTION,
+    SEARCH,
+    TRIAGE_LATENCY,
+    VALIDATION_STAGE,
+)
 from app.privacy.redact import redact
 from app.rag.embed import Embedder
 from app.rag.generate import generate
@@ -17,6 +30,7 @@ from app.rag.validate import validate
 
 FallbackReason = Literal["budget", "limit", "validation", "error"]
 BUDGET, LIMIT, VALIDATION, ERROR = get_args(FallbackReason)
+FALLBACK_KIND = "fallback"
 EXCERPT_CHARS = 300
 VERSION_CHARS = 12
 CORPUS_VERSION = (
@@ -26,7 +40,7 @@ CORPUS_VERSION = (
 
 def fallback(reason: FallbackReason) -> dict[str, object]:
     """The generic body that sends the site to its question tree; it never echoes the input."""
-    return {"kind": "fallback", "reason": reason}
+    return {"kind": FALLBACK_KIND, "reason": reason}
 
 
 class Citation(BaseModel):
@@ -68,18 +82,28 @@ def triage(
     min_similarity: float,
 ) -> dict[str, object]:
     """The response body for a description; the model is skipped when nothing is relevant."""
-    query = redact(description)
-    hits = retrieve(conn, embedder, query)
-    version = corpus_version(conn)
+    with TRIAGE_LATENCY.labels(REDACTION).time():
+        query = redact(description)
+    with TRIAGE_LATENCY.labels(EMBEDDING).time():
+        query_vector = embedder.query(query)
+    with TRIAGE_LATENCY.labels(SEARCH).time():
+        hits = retrieve(conn, query, query_vector)
+        version = corpus_version(conn)
     if top_similarity(hits) < min_similarity:
         return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
     if budget.exhausted():
         return fallback(BUDGET)
     chunks = {h.chunk.chunk_id: h.chunk for h in hits}
-    result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
+    with TRIAGE_LATENCY.labels(LLM).time():
+        result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
     budget.spend(usage)
-    validated = validate(result, chunks) if result else None
+    LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
+    LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
+    LLM_NEURONS.inc(budget.neurons(usage))
+    with TRIAGE_LATENCY.labels(VALIDATION_STAGE).time():
+        validated = validate(result, chunks) if result else None
     if validated is None:
+        CITATION_REJECTIONS.inc()
         return fallback(VALIDATION)
     cited = [
         Citation(**chunks[c].model_dump(), excerpt=chunks[c].text[:EXCERPT_CHARS])

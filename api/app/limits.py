@@ -70,10 +70,13 @@ class NeuronBudget:
             usage.input_tokens * self._per_m_input + usage.output_tokens * self._per_m_output
         ) / TOKENS_PER_MILLION
 
-    def exhausted(self) -> bool:
+    def remaining(self) -> float:
         with self._lock:
             self._roll()
-            return self._spent >= self._daily
+            return max(self._daily - self._spent, 0.0)
+
+    def exhausted(self) -> bool:
+        return self.remaining() <= 0
 
     def spend(self, usage: Usage) -> None:
         with self._lock:

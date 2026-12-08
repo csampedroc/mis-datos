@@ -6,11 +6,13 @@ from typing import Any
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from prometheus_client import REGISTRY
 
 from app.config import Settings
 from app.corpus import GUIDE
 from app.limits import SHORT_LIMIT
-from app.main import MAX_DESCRIPTION, create_app
+from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
+from app.metrics import STAGES
 from app.privacy.redact import CEDULA
 from app.rag.index import create_schema, index_chunks
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
@@ -145,7 +147,7 @@ def test_the_server_redacts_the_description_before_the_model_sees_it(
     ],
     ids=["provider-error-echoing-input", "too-long", "malformed", "answered"],
 )
-def test_case_content_never_reaches_logs_or_error_bodies(
+def test_case_content_never_reaches_logs_metrics_or_error_bodies(
     database_url: str,
     caplog: pytest.LogCaptureFixture,
     provider: FakeProvider,
@@ -153,8 +155,41 @@ def test_case_content_never_reaches_logs_or_error_bodies(
 ) -> None:
     caplog.set_level(logging.DEBUG)
 
-    response = post(database_url, provider, body)
+    api = client(database_url, provider)
+    response = api.post("/v1/triage", json=body)
+    metrics = api.get(METRICS_PATH).text
 
     for sentinel in (NAME_SENTINEL, CEDULA_SENTINEL):
         assert sentinel not in caplog.text
         assert sentinel not in response.text
+        assert sentinel not in metrics
+
+
+def sample(name: str, **labels: str) -> float:
+    return REGISTRY.get_sample_value(name, labels) or 0.0
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("reply", "counted"),
+    [
+        (VALID, [("triage_requests_total", {"kind": RIGHT, "right_id": VALID["right_id"]})]),
+        (
+            VALID | {"citations": ["lopdp-art-099"]},
+            [
+                ("triage_fallback_total", {"reason": VALIDATION}),
+                ("citation_rejections_total", {}),
+            ],
+        ),
+    ],
+    ids=["answered", "rejected"],
+)
+def test_metrics_count_each_outcome_and_time_each_stage(
+    database_url: str, reply: dict[str, Any], counted: list[tuple[str, dict[str, str]]]
+) -> None:
+    watched = counted + [("triage_latency_seconds_count", {"stage": s}) for s in STAGES]
+    before = [sample(name, **labels) for name, labels in watched]
+
+    post(database_url, FakeProvider(reply), {"description": DESCRIPTION})
+
+    assert [sample(name, **labels) for name, labels in watched] == [b + 1 for b in before]
