@@ -14,6 +14,7 @@ Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standard
 - Site (Node 24 via nvm, pnpm): `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm test:e2e`, `pnpm build`.
 - API (from `api/`): `uv run ruff check .`, `uv run ruff format .`, `uv run mypy app scripts tests`, `uv run pytest`.
 - Corpus: `uv run python -m scripts.ingest` rebuilds `corpus/processed/`; add `--index` to update Postgres (`MISDATOS_DATABASE_URL`).
+- Retrieval eval (from `api/`, after `--index`): `PYTHONPATH=. uv run python ../evals/run_retrieval.py`; CI fails below recall@6 0.85. Changing the embedding model or the chunk columns needs a fresh `chunks` table.
 - Local ports: 8000 belongs to another project; the API publishes `127.0.0.1:8010`, E2E serves on 4329.
 
 ## Domain rules
@@ -28,4 +29,3 @@ Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standard
 
 - Propose every commit (message and files) and wait for approval.
 - After each task, update the tutor doc "¿Y mis datos? explicado desde cero" (https://claude.ai/artifact/PM2qcYFCyuTfae8gR63fZs) where the task changed what it describes.
-

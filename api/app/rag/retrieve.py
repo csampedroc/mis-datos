@@ -7,14 +7,14 @@ from psycopg import sql
 from psycopg.rows import class_row
 from pydantic import BaseModel
 
-from app.corpus import Chunk
+from app.corpus import GUIDE, Chunk
 from app.rag.embed import Embedder
 from app.rag.index import COLUMNS, vector_literal
 
 TOP_K = 6
 CANDIDATES = 20
 RRF_K = 60
-MAX_PER_GUIDE = 2
+MAX_GUIDE_CHUNKS = 2
 
 LEXICAL = """
 WITH q AS (
@@ -50,18 +50,27 @@ def rrf(rankings: Iterable[list[str]], k: int = RRF_K) -> dict[str, float]:
     return dict(sorted(scores.items(), key=lambda item: (-item[1], item[0])))
 
 
-def diversify(
-    ranked: list[Chunk], limit: int = TOP_K, per_guide: int = MAX_PER_GUIDE
-) -> list[Chunk]:
-    """Cap sections of one guide so primary legal text always gets room."""
-    kept: list[Chunk] = []
-    per_url: dict[str, int] = {}
-    for chunk in ranked:
-        if chunk.source == "guide":
-            if per_url.get(chunk.url, 0) >= per_guide:
+def lead_with_law(hits: list[Hit], laws: dict[str, Chunk]) -> list[Hit]:
+    """Put each guide's law article right before the guide, so primary law always leads."""
+    led: dict[str, Hit] = {}
+    for hit in hits:
+        law_id = hit.chunk.law_chunk_id
+        if law_id and law_id not in led:
+            led[law_id] = Hit(chunk=laws[law_id], score=hit.score, similarity=None)
+        led.setdefault(hit.chunk.chunk_id, hit)
+    return list(led.values())
+
+
+def diversify(hits: list[Hit], limit: int = TOP_K, max_guides: int = MAX_GUIDE_CHUNKS) -> list[Hit]:
+    """Cap guide chunks so primary legal text fills most of the answer context."""
+    kept: list[Hit] = []
+    guides = 0
+    for hit in hits:
+        if hit.chunk.source == GUIDE:
+            if guides == max_guides:
                 continue
-            per_url[chunk.url] = per_url.get(chunk.url, 0) + 1
-        kept.append(chunk)
+            guides += 1
+        kept.append(hit)
         if len(kept) == limit:
             break
     return kept
@@ -76,6 +85,17 @@ def vector(conn: psycopg.Connection, query_vector: list[float], k: int) -> list[
     return [(row[0], float(row[1])) for row in rows]
 
 
+def fetch(conn: psycopg.Connection, chunk_ids: list[str]) -> dict[str, Chunk]:
+    with conn.cursor(row_factory=class_row(Chunk)) as cur:
+        cur.execute(
+            sql.SQL("SELECT {} FROM chunks WHERE chunk_id = ANY(%s)").format(
+                sql.SQL(", ").join(map(sql.Identifier, COLUMNS))
+            ),
+            (chunk_ids,),
+        )
+        return {c.chunk_id: c for c in cur.fetchall()}
+
+
 def retrieve(
     conn: psycopg.Connection,
     embedder: Embedder,
@@ -83,24 +103,14 @@ def retrieve(
     limit: int = TOP_K,
     depth: int = CANDIDATES,
 ) -> list[Hit]:
-    """Top chunks for a redacted query: lexical and vector candidates, RRF, guide cap."""
+    """Top chunks for a redacted query: lexical and vector candidates, RRF, law-led guides."""
     words = lexical(conn, query, depth)
     similarity = dict(vector(conn, embedder.query(query), depth))
     scores = rrf([words, list(similarity)])
-    with conn.cursor(row_factory=class_row(Chunk)) as cur:
-        cur.execute(
-            sql.SQL("SELECT {} FROM chunks WHERE chunk_id = ANY(%s)").format(
-                sql.SQL(", ").join(map(sql.Identifier, COLUMNS))
-            ),
-            (list(scores),),
-        )
-        by_id = {c.chunk_id: c for c in cur.fetchall()}
-    kept = diversify([by_id[i] for i in scores], limit)
-    return [
-        Hit(
-            chunk=c,
-            score=scores[c.chunk_id],
-            similarity=similarity.get(c.chunk_id),
-        )
-        for c in kept
+    found = fetch(conn, list(scores))
+    laws = fetch(conn, [c.law_chunk_id for c in found.values() if c.law_chunk_id])
+    ranked = [
+        Hit(chunk=found[i], score=score, similarity=similarity.get(i))
+        for i, score in scores.items()
     ]
+    return diversify(lead_with_law(ranked, laws), limit)
