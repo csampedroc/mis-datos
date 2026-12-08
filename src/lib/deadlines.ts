@@ -1,8 +1,8 @@
 import { parseIsoDate, toIsoDate } from './dates';
 
 export interface DeadlineRule {
-  days: number;
-  count: 'calendar_or_business' | 'business';
+  calendar_days?: number | undefined;
+  business_days: number;
 }
 
 export interface DeadlineResult {
@@ -37,9 +37,8 @@ export function computeDeadline(
   holidays: readonly string[],
 ): DeadlineResult {
   parseIsoDate(sentOn);
-  const business = addBusinessDays(sentOn, rule.days, holidays);
-  const calendar =
-    rule.count === 'calendar_or_business' ? addCalendarDays(sentOn, rule.days) : null;
+  const business = addBusinessDays(sentOn, rule.business_days, holidays);
+  const calendar = rule.calendar_days ? addCalendarDays(sentOn, rule.calendar_days) : null;
   const dates = [business, calendar ?? business].sort();
   return { calendar, business, earliest: dates[0]!, prudent: dates[1]! };
 }

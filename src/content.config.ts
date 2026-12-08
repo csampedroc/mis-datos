@@ -69,10 +69,11 @@ const deadlines = defineCollection({
   schema: z.object({
     id: z.string(),
     label: z.string(),
-    days: z.number().int().positive(),
-    count: z.enum(['calendar_or_business', 'business']),
+    calendar_days: z.number().int().positive().optional(),
+    business_days: z.number().int().positive(),
     rights: z.array(z.enum(RIGHT_IDS)).min(1),
     source: z.string(),
+    note: z.string().optional(),
   }),
 });
 

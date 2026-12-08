@@ -13,7 +13,7 @@ interface Props {
   rights: {
     id: string;
     title: string;
-    rule: (DeadlineRule & { label: string; source: string }) | null;
+    rule: (DeadlineRule & { label: string; source: string; note?: string | undefined }) | null;
   }[];
   holidays: string[];
   /** Years whose official holidays are loaded. */
@@ -120,14 +120,14 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
             <dl class="result-dates">
               {result.calendar && (
                 <>
-                  <dt>Si son 15 días calendario</dt>
+                  <dt>Si son {right.rule.calendar_days} días calendario</dt>
                   <dd>{formatLongDate(result.calendar)}</dd>
                 </>
               )}
               <dt>
-                {right.rule.count === 'business'
-                  ? `Días hábiles (${right.rule.days})`
-                  : 'Si son 15 días hábiles'}
+                {result.calendar
+                  ? `Si son ${right.rule.business_days} días hábiles`
+                  : `Días hábiles (${right.rule.business_days})`}
               </dt>
               <dd>{formatLongDate(result.business)}</dd>
               <dt>Fecha prudente para reclamar</dt>
@@ -135,8 +135,8 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
             </dl>
             {result.calendar && (
               <p>
-                La ley no aclara si son días hábiles o calendario. La empresa podría estar en falta
-                desde el {formatLongDate(result.earliest)}.
+                {right.rule.note} La empresa podría estar en falta desde el{' '}
+                {formatLongDate(result.earliest)}.
               </p>
             )}
             {pendingYears.length > 0 && (

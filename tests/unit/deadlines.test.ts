@@ -25,19 +25,19 @@ describe('addBusinessDays', () => {
 });
 
 describe('computeDeadline', () => {
-  it('uses the latest interpretation as the prudent date for 15 days', () => {
+  it('compares 15 calendar days with 10 business days and keeps the latest', () => {
     expect(
-      computeDeadline({ days: 15, count: 'calendar_or_business' }, '2026-12-24', fixtureHolidays),
+      computeDeadline({ calendar_days: 15, business_days: 10 }, '2026-12-24', fixtureHolidays),
     ).toEqual({
       calendar: '2027-01-08',
-      business: '2027-01-18',
+      business: '2027-01-11',
       earliest: '2027-01-08',
-      prudent: '2027-01-18',
+      prudent: '2027-01-11',
     });
   });
 
   it('counts only business days for suspension', () => {
-    expect(computeDeadline({ days: 3, count: 'business' }, '2026-12-04', fixtureHolidays)).toEqual({
+    expect(computeDeadline({ business_days: 3 }, '2026-12-04', fixtureHolidays)).toEqual({
       calendar: null,
       business: '2026-12-10',
       earliest: '2026-12-10',
@@ -46,7 +46,7 @@ describe('computeDeadline', () => {
   });
 
   it('rejects an invalid date', () => {
-    expect(() => computeDeadline({ days: 3, count: 'business' }, '2026-13-40', [])).toThrow();
+    expect(() => computeDeadline({ business_days: 3 }, '2026-13-40', [])).toThrow();
   });
 });
 
