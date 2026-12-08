@@ -4,6 +4,7 @@ import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
 import { buildMailto } from '../lib/letter';
 import { buildLetterPdf, SIGNATURE_MARK } from '../lib/pdf';
+import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
 import SignaturePad from './SignaturePad';
@@ -113,6 +114,11 @@ export default function LetterForm({
   const [status, setStatus] = useState('');
   const [padKey, setPadKey] = useState(0);
   const analyticsRight = variant === 'spdp' ? 'spdp' : rightId!;
+
+  useEffect(() => {
+    const suggested = variant === 'company' ? takePrefill(rightId!) : null;
+    if (suggested) setForm((current) => ({ ...current, request: suggested }));
+  }, []);
 
   const letterFor = (signatureLine: string) =>
     fillTemplate(template, {
