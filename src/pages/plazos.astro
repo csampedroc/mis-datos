@@ -13,8 +13,8 @@ const options = [...rights]
     rule: deadlines.find((d) => d.id === data.deadline_rule)?.data ?? null,
   }));
 const holidayDates = holidays.flatMap((year) => year.data.dates.map((d) => d.date));
-const pendingYears = holidays
-  .filter((year) => year.data.dates.length === 0 || isPendingSource(year.data.source))
+const loadedYears = holidays
+  .filter((year) => year.data.dates.length > 0 && !isPendingSource(year.data.source))
   .map((year) => year.id);
 ---
 
@@ -28,6 +28,6 @@ const pendingYears = holidays
     client:load
     rights={options}
     holidays={holidayDates}
-    pendingHolidayYears={pendingYears}
+    loadedHolidayYears={loadedYears}
   />
 </Base>

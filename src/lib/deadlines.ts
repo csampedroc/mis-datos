@@ -43,3 +43,15 @@ export function computeDeadline(
   const dates = [business, calendar ?? business].sort();
   return { calendar, business, earliest: dates[0]!, prudent: dates[1]! };
 }
+
+/** Years between two ISO dates whose official holidays are not loaded. */
+export function missingHolidayYears(
+  from: string,
+  to: string,
+  loadedYears: readonly string[],
+): string[] {
+  const years: string[] = [];
+  for (let year = Number(from.slice(0, 4)); year <= Number(to.slice(0, 4)); year++)
+    if (!loadedYears.includes(String(year))) years.push(String(year));
+  return years;
+}

@@ -1,8 +1,31 @@
 # National holidays of Ecuador used to count business days.
-# Dates must be copied from the official source of each year; none are invented here.
+# Rest days copied from the official calendar; moved holidays use the rest day.
+# TODO-LEGAL: confirmar si los días de descanso decretados (incluidos los recuperables) son inhábiles para los plazos de la LOPDP.
 - id: '2026'
-  source: 'TODO-LEGAL: enlazar la fuente oficial de feriados nacionales 2026'
-  dates: [] # TODO-LEGAL: cargar las fechas oficiales de 2026
+  source: 'https://www.turismo.gob.ec/wp-content/uploads/2025/08/Calendario-feriados-nacionales-2025-2030.pdf'
+  dates:
+    - { date: '2026-01-01', name: 'Año Nuevo' }
+    - { date: '2026-02-16', name: 'Carnaval' }
+    - { date: '2026-02-17', name: 'Carnaval' }
+    - { date: '2026-04-03', name: 'Viernes Santo' }
+    - { date: '2026-05-01', name: 'Día del Trabajo' }
+    - { date: '2026-05-25', name: 'Batalla del Pichincha' }
+    - { date: '2026-08-10', name: 'Primer Grito de la Independencia' }
+    - { date: '2026-10-09', name: 'Independencia de Guayaquil' }
+    - { date: '2026-11-02', name: 'Día de los Difuntos' }
+    - { date: '2026-11-03', name: 'Independencia de Cuenca' }
+    - { date: '2026-12-25', name: 'Navidad' }
 - id: '2027'
-  source: 'TODO-LEGAL: enlazar la fuente oficial de feriados nacionales 2027'
-  dates: [] # TODO-LEGAL: cargar las fechas oficiales de 2027
+  source: 'https://www.turismo.gob.ec/wp-content/uploads/2025/08/Calendario-feriados-nacionales-2025-2030.pdf'
+  dates:
+    - { date: '2027-01-01', name: 'Año Nuevo' }
+    - { date: '2027-02-08', name: 'Carnaval' }
+    - { date: '2027-02-09', name: 'Carnaval' }
+    - { date: '2027-03-26', name: 'Viernes Santo' }
+    - { date: '2027-04-30', name: 'Día del Trabajo' }
+    - { date: '2027-05-24', name: 'Batalla del Pichincha' }
+    - { date: '2027-08-09', name: 'Primer Grito de la Independencia' }
+    - { date: '2027-10-08', name: 'Independencia de Guayaquil' }
+    - { date: '2027-11-01', name: 'Día de los Difuntos' }
+    - { date: '2027-11-02', name: 'Independencia de Cuenca' }
+    - { date: '2027-12-25', name: 'Navidad' }

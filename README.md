@@ -54,7 +54,7 @@ Cross-file content rules (one guide and template per right, every assistant path
 
 1. Search for `TODO-LEGAL` and resolve each marker with an official source.
 2. When a guide is reviewed, set `status: reviewed`, `reviewed_by` and `reviewed_at` in its frontmatter; the draft notice disappears.
-3. Load the official holiday dates in `holidays-ec.yaml`; until then, the calculator warns that business days only skip weekends.
+3. Add each new year's official holiday dates to `holidays-ec.yaml` (2026 and 2027 are loaded). When a deadline reaches a year that is not loaded, the calculator warns that business days only skip weekends.
 
 ## Analytics
 

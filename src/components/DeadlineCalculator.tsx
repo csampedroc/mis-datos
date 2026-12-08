@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
 import { formatLongDate, parseIsoDate, todayIso } from '../lib/dates';
-import { computeDeadline, type DeadlineResult, type DeadlineRule } from '../lib/deadlines';
+import {
+  computeDeadline,
+  missingHolidayYears,
+  type DeadlineResult,
+  type DeadlineRule,
+} from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
 
 interface Props {
@@ -11,11 +16,11 @@ interface Props {
     rule: (DeadlineRule & { label: string; source: string }) | null;
   }[];
   holidays: string[];
-  /** Years whose official holidays are not loaded yet. */
-  pendingHolidayYears: string[];
+  /** Years whose official holidays are loaded. */
+  loadedHolidayYears: string[];
 }
 
-export default function DeadlineCalculator({ rights, holidays, pendingHolidayYears }: Props) {
+export default function DeadlineCalculator({ rights, holidays, loadedHolidayYears }: Props) {
   const [rightId, setRightId] = useState(rights[0]!.id);
   const [sentOn, setSentOn] = useState('');
   const [company, setCompany] = useState('');
@@ -61,9 +66,7 @@ export default function DeadlineCalculator({ rights, holidays, pendingHolidayYea
   };
 
   const pendingYears = result
-    ? pendingHolidayYears.filter(
-        (year) => year >= sentOn.slice(0, 4) && year <= result.prudent.slice(0, 4),
-      )
+    ? missingHolidayYears(sentOn, result.prudent, loadedHolidayYears)
     : [];
 
   return (
@@ -143,6 +146,10 @@ export default function DeadlineCalculator({ rights, holidays, pendingHolidayYea
                 oficial de feriados.
               </p>
             )}
+            <p class="hint">
+              El Gobierno puede declarar feriados adicionales por decreto. Si hubo alguno en este
+              período, la fecha en días hábiles se corre.
+            </p>
             <div class="field">
               <label for="d-company">Nombre de la empresa (opcional, para el calendario)</label>
               <input

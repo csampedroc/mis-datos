@@ -9,6 +9,9 @@ test('calculates both interpretations and downloads an .ics', async ({ page }) =
   await expect(page.getByText('Si son 15 días calendario')).toBeVisible();
   await expect(page.getByText('8 de enero de 2027', { exact: true })).toBeVisible();
   await expect(page.getByText('Fecha prudente para reclamar')).toBeVisible();
+  await expect(page.getByText('18 de enero de 2027', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Aún no están cargados los feriados/)).toHaveCount(0);
+  await expect(page.getByText(/feriados adicionales por decreto/)).toBeVisible();
   await expect(
     page.getByText(/La empresa podría estar en falta desde el 8 de enero de 2027/),
   ).toBeVisible();
@@ -22,4 +25,12 @@ test('calculates both interpretations and downloads an .ics', async ({ page }) =
   expect(body).toContain('SUMMARY:Vence el plazo de Acme');
   expect(body).toContain('TRIGGER:-P1D');
   noCspViolations();
+});
+
+test('warns when the deadline reaches a year without official holidays', async ({ page }) => {
+  await page.goto('/plazos?derecho=acceso&fecha=2027-12-20');
+  await page.getByRole('button', { name: 'Calcular' }).click();
+  await expect(
+    page.getByText(/Aún no están cargados los feriados nacionales de 2028/),
+  ).toBeVisible();
 });
