@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 
 <Base
   title="Privacidad"
-  description="Qué datos procesa ¿Y mis datos?: ninguno sale de tu dispositivo. Analítica sin cookies y sin datos personales."
+  description="Qué datos procesa ¿Y mis datos?: los de tus cartas no salen de tu dispositivo; si nos cuentas tu caso, solo enviamos la descripción sin datos personales. Analítica sin cookies."
 >
   <h1>Privacidad</h1>
   <h2>Tus datos no salen de tu dispositivo</h2>
@@ -20,12 +20,40 @@ import Base from '../layouts/Base.astro';
   </p>
   <h2>Si nos cuentas tu caso</h2>
   <p>
-    En «Cuéntalo con tus palabras» enviamos solo la descripción que escribes, después de reemplazar
-    cédulas, RUC, correos, teléfonos y números largos; antes de enviarla ves el texto exacto. Va a
-    nuestro servidor y al proveedor del modelo de lenguaje, Cloudflare Workers AI. No la guardamos
-    ni la registramos. La petición sugerida para tu carta queda solo en esta pestaña y se borra al
-    abrir el generador.
+    «Cuéntalo con tus palabras» es la única parte del sitio que envía algo fuera de tu dispositivo.
+    Esto es lo que pasa:
   </p>
+  <ul>
+    <li>
+      <strong>Qué se envía:</strong> solo la descripción de tu caso. Antes de enviarla, tu navegador
+      reemplaza cédulas, RUC, correos, teléfonos y números largos por etiquetas como [CÉDULA], y ves
+      el texto exacto que saldrá. Los nombres no se detectan solos: no escribas el tuyo ni el de
+      otras personas. Nada de lo que escribes en las cartas (nombre, cédula, firma) se envía.
+    </li>
+    <li>
+      <strong>A quién:</strong> a nuestro servidor (<code>api.misdatos.ec</code>), que vuelve a
+      reemplazar los datos personales por si algo se escapó, y a Cloudflare Workers AI, el proveedor
+      del modelo de lenguaje que redacta la orientación. Según
+      <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">
+        sus condiciones de uso de datos
+      </a>
+      , Cloudflare no usa ese contenido para entrenar modelos y no conserva lo que se envía ni lo
+      que responde después de procesar la consulta, salvo que una obligación legal lo exija; guarda
+      solo datos de operación como la hora, el número de tokens y la latencia.
+    </li>
+    <li>
+      <strong>Qué no guardamos y por qué:</strong> no guardamos tu descripción ni la respuesta: ni
+      en una base de datos, ni en registros, ni en caché. Un caso puede contar cosas sensibles de tu
+      vida y no lo necesitamos para ayudarte. Nuestro servidor solo registra el tipo de resultado,
+      el derecho sugerido, cuánto tardó y, si algo falla, el tipo de error, nunca el texto. Tu
+      dirección IP se usa solo en memoria para limitar cuántas consultas puede hacer cada persona, y
+      no se guarda.
+    </li>
+    <li>
+      <strong>En tu dispositivo:</strong> la petición sugerida para tu carta queda solo en esta
+      pestaña y se borra al abrir el generador o al cerrar la pestaña.
+    </li>
+  </ul>
   <h2>Sin cookies</h2>
   <p>Este sitio no usa cookies.</p>
   <h2>Analítica</h2>
@@ -38,11 +66,16 @@ import Base from '../layouts/Base.astro';
     <li>carta generada (qué derecho y si fue PDF, texto, compartir o correo);</li>
     <li>plazo calculado y calendario descargado;</li>
     <li>marca de agua aplicada;</li>
-    <li>visita a la guía para reclamar.</li>
+    <li>visita a la guía para reclamar;</li>
+    <li>
+      uso del asistente con IA: envío, tipo de resultado y derecho, motivo si no pudo responder,
+      paso al generador y si te sirvió.
+    </li>
   </ul>
   <h2>Sin terceros</h2>
   <p>
     Todo el sitio se sirve desde nuestro dominio, sin fuentes ni librerías de otros servidores,
-    salvo la analítica.
+    salvo la analítica. El asistente con IA habla con nuestra API y, a través de ella, con
+    Cloudflare Workers AI, como se explica arriba.
   </p>
 </Base>
