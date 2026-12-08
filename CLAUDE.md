@@ -1,0 +1,34 @@
+# misdatos
+
+Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standards live in the user's global preferences; this file holds only what is specific to this repo.
+
+## Layout
+
+- `/` — static site: Astro + Preact islands, content collections in `src/content/`, PDF generation with pdf-lib.
+- `api/` — FastAPI triage API (v0.2): `app/corpus.py` (ingest), `app/rag/` (embeddings, index, retrieval).
+- `corpus/` — `sources.yaml`, reviewed transcriptions in `text/`, generated `processed/`, `guides -> ../src/content/rights`.
+- `odd/tasks/` — feature documents (gitignored); the v0.2 spec is `odd/tasks/misdatos-v0-2.spec.md`.
+
+## Commands
+
+- Site (Node 24 via nvm, pnpm): `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm test:e2e`, `pnpm build`.
+- API (from `api/`): `uv run ruff check .`, `uv run ruff format .`, `uv run mypy app scripts tests`, `uv run pytest`.
+- Corpus: `uv run python -m scripts.ingest` rebuilds `corpus/processed/`; add `--index` to update Postgres (`MISDATOS_DATABASE_URL`).
+- Local ports: 8000 belongs to another project; the API publishes `127.0.0.1:8010`, E2E serves on 4329.
+
+## Domain rules
+
+- Never write law. Use only official texts the user provides; anything unverified is a `TODO-LEGAL` marker.
+- The API stores and logs nothing from a user's case: no database rows, logs, traces, or error messages with case content.
+- No LangChain, LlamaIndex, or similar orchestration frameworks; no DeepSeek API.
+- Ask before adding a dependency outside the spec's stack list (§4).
+- Remote work (GitHub, Cloudflare, DNS, Oracle VM, SSH, GHCR) needs explicit authorization each time.
+
+## Workflow
+
+- Propose every commit (message and files) and wait for approval.
+- After each task, update the tutor doc "¿Y mis datos? explicado desde cero" (https://claude.ai/artifact/PM2qcYFCyuTfae8gR63fZs) where the task changed what it describes.
+
+## Known debt
+
+- The site has ~100 ESLint `no-magic-numbers` hits from v0.1; the rule is not enabled there yet.
