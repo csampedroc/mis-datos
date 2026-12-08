@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -29,7 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def ready() -> JSONResponse:
         if database_ready(config.database_url):
             return JSONResponse({"status": "ready"})
-        return JSONResponse({"status": "unavailable"}, status_code=503)
+        return JSONResponse({"status": "unavailable"}, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
 
     return app
 
