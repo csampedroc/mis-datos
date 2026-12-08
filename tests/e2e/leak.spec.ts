@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-import { fillLetter, fillSpdpParties } from './helpers';
+import { LABELS } from '../../src/lib/redact';
+import { answerTriage, fillLetter, fillSpdpParties, TRIAGE_URL, waitForHydration } from './helpers';
 
 const SENTINELS = [
   '1710034065',
@@ -16,9 +17,12 @@ const SENTINELS = [
 test('no personal data leaves the device', async ({ page, context, browserName }) => {
   test.setTimeout(60_000);
   const leaks: string[] = [];
+  const triageBodies: string[] = [];
   let analyticsCalls = 0;
   await context.route('**/*', async (route) => {
     const request = route.request();
+    if (request.url() === TRIAGE_URL && request.method() === 'POST')
+      triageBodies.push(request.postData() ?? '');
     if (request.url().endsWith('/__analytics')) analyticsCalls++;
     const payload = [
       request.url(),
@@ -29,6 +33,8 @@ test('no personal data leaves the device', async ({ page, context, browserName }
       .toUpperCase();
     for (const sentinel of SENTINELS)
       if (payload.includes(sentinel)) leaks.push(`${sentinel} in ${request.url()}`);
+    if (request.url() === TRIAGE_URL)
+      return answerTriage(route, { kind: 'fallback', reason: 'error' });
     await route.continue();
   });
   await page.addInitScript(() => {
@@ -116,6 +122,16 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar PDF' }).click(),
+  ]);
+
+  await page.goto('/cuentame');
+  await waitForHydration(page);
+  await page.getByLabel('Cuéntanos qué pasó').fill('Me llaman a diario. Mi cédula es 1710034065.');
+  await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
+  expect(triageBodies.map((body) => JSON.parse(body).description)).toEqual([
+    `Me llaman a diario. Mi cédula es ${LABELS.cedula}.`,
   ]);
 
   await page.waitForLoadState('networkidle');

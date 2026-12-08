@@ -1,0 +1,36 @@
+---
+import Cuentame from '../components/Cuentame';
+import Base from '../layouts/Base.astro';
+import { DEFAULT_API_URL } from '../lib/api-url';
+import { loadContent } from '../lib/content';
+import type { RightId } from '../lib/rights';
+
+const { tree, rights, deadlines } = await loadContent();
+const rightTitles = Object.fromEntries(rights.map((r) => [r.data.id, r.data.title])) as Record<
+  RightId,
+  string
+>;
+const deadlineLabels = Object.fromEntries(
+  deadlines.flatMap((d) => (d.data.rights ?? []).map((right) => [right, d.data.label])),
+) as Partial<Record<RightId, string>>;
+const apiUrl = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
+---
+
+<Base
+  title="Cuéntanos qué pasó"
+  description="Describe con tus palabras qué pasó con tus datos y te orientamos sobre el derecho que puedes pedir, con los artículos de la ley."
+  notice="draft"
+>
+  <h1>Cuéntanos qué pasó</h1>
+  <p>
+    Escríbelo con tus palabras. Antes de enviarlo verás el texto exacto que sale de tu dispositivo,
+    sin cédulas, correos ni teléfonos.
+  </p>
+  <Cuentame
+    client:load
+    apiUrl={apiUrl}
+    nodes={tree.map((n) => n.data)}
+    rightTitles={rightTitles}
+    deadlineLabels={deadlineLabels}
+  />
+</Base>
