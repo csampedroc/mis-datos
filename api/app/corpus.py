@@ -177,7 +177,7 @@ def amend(chunks: list[Chunk], amendments: list[Amendment]) -> list[Chunk]:
 
 
 def guide_chunks(guides_dir: Path, url_base: str) -> list[Chunk]:
-    """One chunk per `##` section of each v0.1 rights guide."""
+    """One chunk per second-level section of each v0.1 rights guide."""
     chunks: list[Chunk] = []
     for path in sorted(guides_dir.glob("*.md")):
         page = path.read_text(encoding="utf-8")
@@ -213,7 +213,7 @@ def _slug(text: str) -> str:
 
 
 def load_chunks(corpus_dir: Path) -> list[Chunk]:
-    """Every chunk of the corpus described by `sources.yaml`."""
+    """Every chunk of the corpus described by sources.yaml."""
     config = yaml.safe_load((corpus_dir / "sources.yaml").read_text(encoding="utf-8"))
     chunks: list[Chunk] = []
     for item in config["sources"]:
