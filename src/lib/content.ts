@@ -12,7 +12,7 @@ export async function loadContent() {
   ]);
   const errors = findContentErrors({
     guides: rights.map((entry) => entry.data),
-    templateIds: templates.map((entry) => entry.data.id),
+    templates: templates.map((entry) => ({ id: entry.data.id, body: entry.body ?? '' })),
     deadlineRules: deadlines.map((entry) => entry.data),
     tree: tree.map((entry) => entry.data),
   });

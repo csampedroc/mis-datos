@@ -3,8 +3,16 @@ import { findContentErrors, type ContentSnapshot } from '../../src/lib/content-c
 import { RIGHT_IDS } from '../../src/lib/rights';
 
 const valid = (): ContentSnapshot => ({
-  guides: RIGHT_IDS.map((id) => ({ id, deadline_rule: id === 'portabilidad' ? null : 'rule' })),
-  templateIds: [...RIGHT_IDS],
+  guides: RIGHT_IDS.map((id, n) => ({
+    id,
+    title: `Derecho de ${id}`,
+    article: `Art. ${n + 10} LOPDP`,
+    deadline_rule: id === 'portabilidad' ? null : 'rule',
+  })),
+  templates: RIGHT_IDS.map((id, n) => ({
+    id,
+    body: `en ejercicio del derecho de ${id} reconocido en el artículo ${n + 10} de la LOPDP`,
+  })),
   deadlineRules: [{ id: 'rule', rights: RIGHT_IDS.filter((id) => id !== 'portabilidad') }],
   tree: [
     {
@@ -29,7 +37,7 @@ describe('findContentErrors', () => {
     ['a missing guide', (c: ContentSnapshot) => void c.guides.pop(), 'Missing guide "suspension"'],
     [
       'a missing template',
-      (c: ContentSnapshot) => void c.templateIds.shift(),
+      (c: ContentSnapshot) => void c.templates.shift(),
       'Missing letter template "acceso"',
     ],
     [
@@ -38,6 +46,16 @@ describe('findContentErrors', () => {
       'deadline rule "nope"',
     ],
     ['a broken tree', (c: ContentSnapshot) => void c.tree.pop(), 'Unknown node "r"'],
+    [
+      'a template that does not name its right',
+      (c: ContentSnapshot) => void (c.templates[0]!.body = 'reconocido en el artículo 10'),
+      'Template "acceso" does not name "derecho de acceso"',
+    ],
+    [
+      'a template that does not cite its article',
+      (c: ContentSnapshot) => void (c.templates[0]!.body = 'en ejercicio del derecho de acceso'),
+      'Template "acceso" does not cite "artículo 10"',
+    ],
   ])('reports %s', (_case, breakIt, message) => {
     const content = valid();
     breakIt(content);
