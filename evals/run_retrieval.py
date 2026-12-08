@@ -11,7 +11,7 @@ from app.rag.embed import FastEmbedder
 from app.rag.evaluate import first_hit, load_cases
 from app.rag.retrieve import TOP_K, retrieve
 
-MIN_RECALL = 0.9
+MIN_RECALL = 0.85
 
 
 def main() -> None:

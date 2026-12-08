@@ -33,3 +33,37 @@ jobs:
       - run: uv run pytest
       - run: uv run python -m scripts.ingest && test -z "$(git status --porcelain -- ../corpus/processed)"
       - run: docker build --tag misdatos-api:ci .
+
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: misdatos
+          POSTGRES_PASSWORD: misdatos
+          POSTGRES_DB: misdatos
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U misdatos"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      MISDATOS_DATABASE_URL: postgresql://misdatos:misdatos@localhost:5432/misdatos
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FASTEMBED_CACHE_PATH }}
+          key: fastembed-${{ hashFiles('api/app/config.py', 'api/uv.lock') }}
+      - run: uv sync --frozen
+      - run: uv run python -m scripts.ingest --index
+      - run: PYTHONPATH=. uv run python ../evals/run_retrieval.py

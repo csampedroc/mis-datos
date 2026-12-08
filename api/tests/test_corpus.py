@@ -120,26 +120,31 @@ def test_amend_replaces_the_paragraph_and_records_the_reform() -> None:
     assert amended[1].valid_from == date(2026, 5, 22)
 
 
-def test_guide_chunks_split_by_section_and_inherit_status(tmp_path: Path) -> None:
+def test_guide_chunk_bridges_plain_words_to_its_law_article(tmp_path: Path) -> None:
     (tmp_path / "acceso.md").write_text(
-        "---\nid: acceso\ntitle: 'Derecho de acceso'\nstatus: draft\n---\n\n"
-        "## Plazo de respuesta\n\nQuince días.\n\n## Qué pedir\n\nTus datos.\n",
+        "---\nid: acceso\ntitle: 'Derecho de acceso'\narticle: 'Art. 13 LOPDP'\n"
+        "seo_title: 'Cómo pedir tus datos'\nsummary: 'Pide tus datos.'\n"
+        "when_to_use:\n  - 'Quieres saber qué datos tiene una empresa.'\nstatus: draft\n---\n\n"
+        "## Plazo de respuesta\n\nQuince días.\n",
         encoding="utf-8",
     )
 
     chunks = guide_chunks(tmp_path, "https://misdatos.ec/derechos/")
 
-    assert [(c.chunk_id, c.title, c.text) for c in chunks] == [
+    assert [(c.chunk_id, c.title, c.law_chunk_id, c.text) for c in chunks] == [
         (
-            "guide-acceso-plazo-de-respuesta",
-            "Derecho de acceso: Plazo de respuesta",
-            "## Plazo de respuesta\n\nQuince días.",
-        ),
-        ("guide-acceso-que-pedir", "Derecho de acceso: Qué pedir", "## Qué pedir\n\nTus datos."),
+            "guide-acceso",
+            "Derecho de acceso",
+            "lopdp-art-013",
+            "Cómo pedir tus datos\nPide tus datos.\nQuieres saber qué datos tiene una empresa.",
+        )
     ]
-    assert {(c.source, c.rights[0], c.review_status, c.url) for c in chunks} == {
-        ("guide", "acceso", "draft", "https://misdatos.ec/derechos/acceso"),
-    }
+    assert (chunks[0].source, chunks[0].rights, chunks[0].review_status, chunks[0].url) == (
+        "guide",
+        ["acceso"],
+        "draft",
+        "https://misdatos.ec/derechos/acceso",
+    )
 
 
 def test_write_processed_only_rewrites_changed_chunks(tmp_path: Path) -> None:
@@ -167,3 +172,4 @@ def test_corpus_has_every_expected_article_once() -> None:
     assert [c.chunk_id for c in amended] == ["lopdp-art-043"]
     assert "al CSIRT correspondiente" in amended[0].text
     assert {c.source for c in chunks} == {"lopdp", "reglamento", "guide"}
+    assert {c.law_chunk_id for c in chunks if c.law_chunk_id} <= set(ids)

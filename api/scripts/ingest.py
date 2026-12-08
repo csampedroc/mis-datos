@@ -6,7 +6,7 @@ from pathlib import Path
 import psycopg
 
 from app.config import Settings
-from app.corpus import CORPUS_DIR, load_chunks, write_processed
+from app.corpus import CORPUS_DIR, GUIDE, load_chunks, write_processed
 from app.rag.embed import FastEmbedder
 from app.rag.index import create_schema, index_chunks
 
@@ -17,7 +17,7 @@ def main() -> None:
     parser.add_argument("--index", action="store_true", help="also update the Postgres index")
     args = parser.parse_args()
     chunks = load_chunks(args.corpus)
-    laws = [c for c in chunks if c.source != "guide"]
+    laws = [c for c in chunks if c.source != GUIDE]
     result = write_processed(laws, args.corpus / "processed")
     print(
         f"{len(chunks)} chunks ({len(chunks) - len(laws)} from guides); "

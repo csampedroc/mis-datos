@@ -7,4 +7,4 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="MISDATOS_")
 
     database_url: str = "postgresql://misdatos@localhost:5432/misdatos"
-    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_model: str = "intfloat/multilingual-e5-large"

@@ -2,7 +2,6 @@
 
 import math
 import re
-import unicodedata
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -20,6 +19,9 @@ ARTICLE = re.compile(r"^Artículo (\d+)\.- (.+?)\.- ")
 ARTICLE_START = re.compile(r"^Artículo \d+\.- ")
 ENUMERATOR = re.compile(r"^(\d{1,2}|[a-zñ])[.)] ")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+GUIDE_ARTICLE = re.compile(r"Art\. (\d+) LOPDP")
+GUIDE = "guide"
+LOPDP = "lopdp"
 
 
 class Source(BaseModel):
@@ -58,6 +60,7 @@ class Chunk(BaseModel):
     url: str
     review_status: str
     text: str
+    law_chunk_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -178,39 +181,36 @@ def amend(chunks: list[Chunk], amendments: list[Amendment]) -> list[Chunk]:
 
 
 def guide_chunks(guides_dir: Path, url_base: str) -> list[Chunk]:
-    """One chunk per second-level section of each v0.1 rights guide."""
+    """One chunk per v0.1 guide: the plain-language summary, linked to its law article."""
     chunks: list[Chunk] = []
     for path in sorted(guides_dir.glob("*.md")):
-        page = path.read_text(encoding="utf-8")
-        match = FRONTMATTER.match(page)
+        match = FRONTMATTER.match(path.read_text(encoding="utf-8"))
         if match is None:
             raise ValueError(f"{path.name}: missing frontmatter")
         meta = yaml.safe_load(match[1])
-        body = page[match.end() :]
-        for section in re.split(r"^(?=## )", body, flags=re.MULTILINE):
-            if not section.startswith("## "):
-                continue
-            heading = section.splitlines()[0][3:].strip()
-            chunks.append(
-                Chunk(
-                    chunk_id=f"guide-{meta['id']}-{_slug(heading)}",
-                    source="guide",
-                    article=None,
-                    title=f"{meta['title']}: {heading}",
-                    rights=[meta["id"]],
-                    valid_from=None,
-                    amended_by=None,
-                    url=f"{url_base}{meta['id']}",
-                    review_status=meta["status"],
-                    text=section.strip(),
-                )
+        chunks.append(
+            Chunk(
+                chunk_id=f"{GUIDE}-{meta['id']}",
+                source=GUIDE,
+                article=None,
+                title=meta["title"],
+                rights=[meta["id"]],
+                valid_from=None,
+                amended_by=None,
+                url=f"{url_base}{meta['id']}",
+                review_status=meta["status"],
+                text="\n".join([meta["seo_title"], meta["summary"], *meta["when_to_use"]]),
+                law_chunk_id=_law_chunk_id(path.name, meta["article"]),
             )
+        )
     return chunks
 
 
-def _slug(text: str) -> str:
-    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
+def _law_chunk_id(guide: str, citation: str) -> str:
+    match = GUIDE_ARTICLE.fullmatch(citation)
+    if match is None:
+        raise ValueError(f"{guide}: article {citation!r} is not a LOPDP article")
+    return article_id(LOPDP, int(match[1]))
 
 
 def load_chunks(corpus_dir: Path) -> list[Chunk]:

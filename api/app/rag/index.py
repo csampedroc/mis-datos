@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS chunks (
   url text NOT NULL,
   review_status text NOT NULL,
   text text NOT NULL,
+  law_chunk_id text,
   fingerprint text NOT NULL,
   tsv tsvector GENERATED ALWAYS AS
     (to_tsvector('es_unaccent'::regconfig, title || ' ' || text)) STORED,
