@@ -10,12 +10,15 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings
+from app.limits import RateLimiter
 from app.llm.base import LLMProvider
 from app.rag.embed import Embedder, FastEmbedder
 from app.triage import FALLBACK, triage
 
 MAX_DESCRIPTION = 1500
 MS_PER_SECOND = 1000
+CLIENT_IP_HEADER = "CF-Connecting-IP"
+UNKNOWN_CLIENT = "unknown"
 logger = logging.getLogger("misdatos")
 
 
@@ -42,6 +45,7 @@ def create_app(
 ) -> FastAPI:
     config = settings or Settings()
     app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
+    limiter = RateLimiter()
 
     @cache
     def loaded_embedder() -> Embedder:
@@ -62,7 +66,10 @@ def create_app(
         return JSONResponse({"status": "unavailable"}, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
 
     @app.post("/v1/triage")
-    def triage_case(request: TriageRequest) -> JSONResponse:
+    def triage_case(request: TriageRequest, http: Request) -> JSONResponse:
+        peer = http.client.host if http.client else UNKNOWN_CLIENT
+        if not limiter.allow(http.headers.get(CLIENT_IP_HEADER, peer)):
+            return JSONResponse(FALLBACK, status_code=HTTPStatus.TOO_MANY_REQUESTS)
         started = time.perf_counter()
         body: dict[str, object] = FALLBACK
         try:

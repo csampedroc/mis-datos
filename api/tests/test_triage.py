@@ -1,5 +1,6 @@
 import logging
 import math
+from http import HTTPStatus
 from typing import Any
 
 import psycopg
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.corpus import GUIDE
+from app.limits import SHORT_LIMIT
 from app.main import MAX_DESCRIPTION, create_app
 from app.privacy.redact import CEDULA
 from app.rag.index import create_schema, index_chunks
@@ -43,15 +45,15 @@ def database_url(blank_db_url: str) -> str:
     return blank_db_url
 
 
-def post(
-    database_url: str,
-    provider: FakeProvider,
-    body: dict[str, Any],
-    min_similarity: float = EVERYTHING_RELEVANT,
-) -> Any:
-    settings = Settings(database_url=database_url, min_similarity=min_similarity)
-    app = create_app(settings, provider=provider, embedder=HashEmbedder())
-    return TestClient(app).post("/v1/triage", json=body)
+def client(database_url: str, provider: FakeProvider, **overrides: Any) -> TestClient:
+    settings = Settings(
+        database_url=database_url, **{"min_similarity": EVERYTHING_RELEVANT} | overrides
+    )
+    return TestClient(create_app(settings, provider=provider, embedder=HashEmbedder()))
+
+
+def post(database_url: str, provider: FakeProvider, body: dict[str, Any], **overrides: Any) -> Any:
+    return client(database_url, provider, **overrides).post("/v1/triage", json=body)
 
 
 @pytest.mark.integration
@@ -73,26 +75,37 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
 
 @pytest.mark.integration
 @pytest.mark.parametrize(
-    ("reply", "min_similarity", "expected_kind", "llm_calls"),
+    ("reply", "overrides", "expected_kind", "llm_calls"),
     [
-        (VALID | {"citations": ["lopdp-art-099"]}, EVERYTHING_RELEVANT, FALLBACK["kind"], 1),
-        (VALID, NOTHING_RELEVANT, OUT_OF_SCOPE, 0),
+        (VALID | {"citations": ["lopdp-art-099"]}, {}, FALLBACK["kind"], 1),
+        (VALID, {"min_similarity": NOTHING_RELEVANT}, OUT_OF_SCOPE, 0),
     ],
     ids=["rejected-answer", "nothing-relevant-skips-the-model"],
 )
 def test_triage_falls_back_or_skips_the_model(
     database_url: str,
     reply: dict[str, Any],
-    min_similarity: float,
+    overrides: dict[str, Any],
     expected_kind: str,
     llm_calls: int,
 ) -> None:
     provider = FakeProvider(reply)
 
-    body = post(database_url, provider, {"description": DESCRIPTION}, min_similarity).json()
+    body = post(database_url, provider, {"description": DESCRIPTION}, **overrides).json()
 
     assert body["kind"] == expected_kind
     assert len(provider.calls) == llm_calls
+
+
+@pytest.mark.integration
+def test_a_client_over_the_rate_limit_gets_a_fallback(database_url: str) -> None:
+    api = client(database_url, FakeProvider(*[VALID] * SHORT_LIMIT))
+    for _ in range(SHORT_LIMIT):
+        api.post("/v1/triage", json={"description": DESCRIPTION})
+
+    response = api.post("/v1/triage", json={"description": DESCRIPTION})
+
+    assert (response.status_code, response.json()) == (HTTPStatus.TOO_MANY_REQUESTS, FALLBACK)
 
 
 @pytest.mark.integration
