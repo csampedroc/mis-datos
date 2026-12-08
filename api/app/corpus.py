@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "corpus"
 MAX_WORDS = 600
 """About 800 tokens of Spanish legal text."""
+PART_SEPARATOR = "-p"
 
 ARTICLE = re.compile(r"^Artículo (\d+)\.- (.+?)\.- ")
 ARTICLE_START = re.compile(r"^Artículo \d+\.- ")
@@ -136,7 +137,7 @@ def _article_chunks(source: Source, article: list[str]) -> list[Chunk]:
     return [
         base.model_copy(
             update={
-                "chunk_id": f"{base.chunk_id}-p{i}",
+                "chunk_id": f"{base.chunk_id}{PART_SEPARATOR}{i}",
                 "text": "\n".join(part if i == 1 else [heading, *part]),
             }
         )

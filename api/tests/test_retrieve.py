@@ -6,6 +6,7 @@ import pytest
 
 from app.corpus import Chunk
 from app.rag.embed import prefixed
+from app.rag.evaluate import first_hit
 from app.rag.index import create_schema, index_chunks
 from app.rag.retrieve import MAX_PER_GUIDE, RRF_K, diversify, lexical, retrieve, rrf
 from tests.fakes import HashEmbedder
@@ -120,3 +121,18 @@ def test_index_skips_unchanged_chunks_and_drops_removed_ones(conn: psycopg.Conne
     assert (first.embedded, first.unchanged, first.removed) == (1, len(TOY) - 2, 1)
     assert (second.embedded, second.unchanged, second.removed) == (0, len(TOY) - 1, 0)
     assert lexical(conn, "reformado", 20) == ["lopdp-art-015"]
+
+
+@pytest.mark.parametrize(
+    ("ranked", "expected"),
+    [
+        (["lopdp-art-013", "lopdp-art-016"], 1),
+        (["guide-acceso-a", "lopdp-art-004-p2"], 2),
+        (["lopdp-art-0130", "lopdp-art-016"], None),
+    ],
+    ids=["first", "split-article-part", "prefix-is-not-a-part"],
+)
+def test_first_hit_ranks_any_part_of_an_expected_article(
+    ranked: list[str], expected: int | None
+) -> None:
+    assert first_hit(ranked, ["lopdp-art-013", "lopdp-art-004"]) == expected
