@@ -1,0 +1,92 @@
+import { redact } from './redact';
+import { RIGHT_IDS, type RightId } from './rights';
+
+export const API_TIMEOUT_MS = 25_000;
+export const MAX_DESCRIPTION = 1500;
+export const FALLBACK_REASONS = ['timeout', 'budget', 'limit', 'validation', 'error'] as const;
+export const ANSWER_KINDS = ['right', 'unclear', 'out_of_scope'] as const;
+export const TRIAGE_PATH = '/v1/triage';
+const SAFE_LINK = /^https:\/\//;
+
+export type FallbackReason = (typeof FALLBACK_REASONS)[number];
+export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
+
+export interface Citation {
+  chunk_id: string;
+  article: string | null;
+  title: string;
+  url: string;
+  excerpt: string;
+}
+
+export interface Answer {
+  kind: (typeof ANSWER_KINDS)[number];
+  right_id: RightId | null;
+  explanation: string | null;
+  citations: Citation[];
+  suggested_request: string | null;
+  clarifying_question: string | null;
+  out_of_scope_hint: string | null;
+}
+
+export type TriageResult = Answer | { kind: 'fallback'; reason: FallbackReason };
+
+interface Options {
+  apiUrl: string;
+  fetcher?: Fetcher;
+  timeoutMs?: number;
+}
+
+const fallback = (reason: FallbackReason): TriageResult => ({ kind: 'fallback', reason });
+
+function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
+  return values.includes(value as T);
+}
+
+function isCitation(value: unknown): value is Citation {
+  const citation = value as Partial<Citation> | null;
+  return (
+    typeof citation?.chunk_id === 'string' &&
+    typeof citation.title === 'string' &&
+    typeof citation.excerpt === 'string' &&
+    (citation.article === null || typeof citation.article === 'string') &&
+    typeof citation.url === 'string' &&
+    SAFE_LINK.test(citation.url)
+  );
+}
+
+function toResult(body: unknown): TriageResult {
+  const reply = body as Omit<Partial<Answer>, 'kind' | 'citations'> & {
+    kind?: unknown;
+    reason?: unknown;
+    citations?: unknown;
+  };
+  if (reply?.kind === 'fallback')
+    return fallback(isOneOf(FALLBACK_REASONS, reply.reason) ? reply.reason : 'error');
+  if (!isOneOf(ANSWER_KINDS, reply?.kind) || !Array.isArray(reply.citations))
+    return fallback('error');
+  if (!reply.citations.every(isCitation)) return fallback('error');
+  const backed = isOneOf(RIGHT_IDS, reply.right_id) && reply.citations.length > 0;
+  if (reply.kind === 'right' && !backed) return fallback('error');
+  return reply as Answer;
+}
+
+/** Ask the API about a description, sending only its redacted text; any failure is a fallback. */
+export async function requestTriage(
+  description: string,
+  { apiUrl, fetcher = fetch, timeoutMs = API_TIMEOUT_MS }: Options,
+): Promise<TriageResult> {
+  try {
+    const response = await fetcher(new URL(TRIAGE_PATH, apiUrl).href, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: redact(description), client_redacted: true }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return toResult(await response.json());
+  } catch (error) {
+    return fallback(
+      error instanceof DOMException && error.name === 'TimeoutError' ? 'timeout' : 'error',
+    );
+  }
+}
