@@ -5,15 +5,20 @@ import { loadContent } from '../../lib/content';
 import { rightNames } from '../../lib/right-names';
 
 export async function getStaticPaths() {
-  const { rights, templates } = await loadContent();
+  const { rights, templates, deadlines } = await loadContent();
+  const rule = deadlines.find((d) => d.id === 'clarification_10')!.data;
+  const clarificationNotice = `${rule.company_note} ${rule.note} (${rule.source}).`;
   const names = rightNames(rights.map((r) => r.data));
   return rights.map((guide) => {
     const template = templates.find((t) => t.data.id === guide.data.id)!;
-    return { params: { id: guide.data.id }, props: { guide: guide.data, template, names } };
+    return {
+      params: { id: guide.data.id },
+      props: { guide: guide.data, template, names, clarificationNotice },
+    };
   });
 }
 
-const { guide, template, names } = Astro.props;
+const { guide, template, names, clarificationNotice } = Astro.props;
 const draft = guide.status === 'draft' || template.data.status === 'draft';
 ---
 
@@ -35,5 +40,6 @@ const draft = guide.status === 'draft' || template.data.status === 'draft';
     template={template.body ?? ''}
     subject={template.data.subject}
     defaultRequest={template.data.default_request}
+    clarificationNotice={clarificationNotice}
   />
 </Base>

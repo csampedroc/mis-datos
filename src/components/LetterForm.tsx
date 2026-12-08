@@ -24,6 +24,8 @@ interface Props {
   template: string;
   subject: string;
   defaultRequest: string;
+  /** Reglamento art. 14 notice shown after generating a letter to a company. */
+  clarificationNotice?: string;
 }
 
 const emptyForm = (defaultRequest: string, rightId?: RightId) => ({
@@ -81,6 +83,7 @@ export default function LetterForm({
   template,
   subject,
   defaultRequest,
+  clarificationNotice,
 }: Props) {
   const [form, setForm] = useState(() => emptyForm(defaultRequest, rightId));
   const [signature, setSignature] = useState<string | null>(null);
@@ -390,6 +393,10 @@ export default function LetterForm({
               </label>
             </li>
           </ul>
+          <h2>Si la empresa te pide aclarar</h2>
+          <p>
+            {clarificationNotice} <a href="/plazos#aclaracion">Calcula tu plazo para responder</a>.
+          </p>
         </div>
       )}
 

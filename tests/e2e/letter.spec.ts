@@ -31,6 +31,13 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   await expect(
     page.getByRole('link', { name: 'calcula hasta cuándo debe responder' }),
   ).toHaveAttribute('href', /^\/plazos\?derecho=eliminacion&fecha=\d{4}-\d{2}-\d{2}$/);
+  await expect(
+    page.getByText(/una sola vez, dentro de un término de 5 días.*Tienes un término de 10 días/),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Calcula tu plazo para responder' })).toHaveAttribute(
+    'href',
+    '/plazos#aclaracion',
+  );
   noCspViolations();
 });
 

@@ -74,6 +74,7 @@ const deadlines = defineCollection({
     rights: z.array(z.enum(RIGHT_IDS)).default([]),
     source: z.string(),
     note: z.string().optional(),
+    company_note: z.string().optional(),
   }),
 });
 
