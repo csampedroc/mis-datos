@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 license = "AGPL-3.0-only"
 dependencies = [
     "fastapi>=0.165.2",
+    "fastembed>=0.9.1",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
