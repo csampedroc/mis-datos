@@ -1,6 +1,8 @@
 import { RIGHT_IDS } from './rights';
+import { ANSWER_KINDS, FALLBACK_REASONS } from './triage';
 
 const LETTER_OUTPUTS = ['pdf', 'text', 'share', 'mailto'] as const;
+export const NO_RIGHT = 'none';
 
 /** Closed list: each event names its allowed properties and the only values they may take. */
 const EVENTS = {
@@ -10,6 +12,11 @@ const EVENTS = {
   ics_downloaded: {},
   watermark_applied: {},
   escalation_viewed: {},
+  ai_submitted: {},
+  ai_result: { kind: ANSWER_KINDS, right_id: [...RIGHT_IDS, NO_RIGHT] },
+  ai_fallback: { reason: FALLBACK_REASONS },
+  ai_to_generator: { right_id: RIGHT_IDS },
+  ai_feedback: { answer: ['yes', 'no'] },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
 
 type Events = typeof EVENTS;

@@ -1,6 +1,6 @@
 import { isValidCedula } from './cedula';
 
-const LABELS = {
+export const LABELS = {
   cedula: '[CÉDULA]',
   ruc: '[RUC]',
   email: '[CORREO]',

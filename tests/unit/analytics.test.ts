@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sanitizeEvent, track } from '../../src/lib/analytics';
+import { NO_RIGHT, sanitizeEvent, track } from '../../src/lib/analytics';
 
 describe('sanitizeEvent', () => {
   it.each([
     ['assistant_result', { right: 'acceso' }, { right: 'acceso' }],
     ['letter_generated', { right: 'spdp', output: 'pdf' }, { right: 'spdp', output: 'pdf' }],
     ['deadline_calculated', {}, {}],
+    [
+      'ai_result',
+      { kind: 'out_of_scope', right_id: NO_RIGHT },
+      { kind: 'out_of_scope', right_id: NO_RIGHT },
+    ],
   ])('keeps allowed values for %s', (event, props, expected) => {
     expect(sanitizeEvent(event, props)).toEqual({ event, props: expected });
   });
