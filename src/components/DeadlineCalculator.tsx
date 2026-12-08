@@ -106,8 +106,7 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
         <button type="submit">Calcular</button>
       ) : (
         <p class="notice notice-draft" role="note">
-          El plazo de este derecho depende de las condiciones del artículo y está pendiente de
-          revisión.
+          El artículo que regula este derecho no fija un plazo de respuesta.
         </p>
       )}
 

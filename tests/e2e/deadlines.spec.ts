@@ -53,3 +53,11 @@ test('calculates the term to answer a clarification request', async ({ page }) =
   expect(body).toContain('DTSTART;VALUE=DATE:20270111');
   noCspViolations();
 });
+
+test('says the article sets no deadline for suspension', async ({ page }) => {
+  await page.goto('/plazos?derecho=suspension');
+  await expect(
+    page.getByText('El artículo que regula este derecho no fija un plazo de respuesta.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Calcular', exact: true })).toHaveCount(0);
+});
