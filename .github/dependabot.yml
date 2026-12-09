@@ -19,3 +19,7 @@ updates:
     directory: /ops
     schedule:
       interval: weekly
+  - package-ecosystem: uv
+    directory: /api
+    schedule:
+      interval: weekly
