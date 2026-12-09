@@ -1,0 +1,18 @@
+services:
+  index:
+    image: ${API_IMAGE:-ghcr.io/csampedroc/misdatos-api:latest}
+    build: !reset null
+
+  api:
+    image: ${API_IMAGE:-ghcr.io/csampedroc/misdatos-api:latest}
+    build: !reset null
+    ports: !reset []
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}
+    depends_on:
+      - api
+    restart: unless-stopped
