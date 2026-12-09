@@ -90,15 +90,17 @@ PYTHONPATH=. uv run python ../evals/run_retrieval.py                            
 
 The whole stack (Postgres and the API on `127.0.0.1:8010`) runs with `POSTGRES_PASSWORD=… docker compose -f ops/docker-compose.yml up -d` from the repository root.
 
-`/v1/triage` calls the LLM only when `MISDATOS_CLOUDFLARE_ACCOUNT_ID`, `MISDATOS_CLOUDFLARE_API_TOKEN` (Workers AI scope only) and `MISDATOS_LLM_MODEL` are set; otherwise it answers `fallback`. The site posts to `PUBLIC_API_URL` (default `https://api.misdatos.ec`).
+`/v1/triage` calls the LLM only when `MISDATOS_CLOUDFLARE_ACCOUNT_ID`, `MISDATOS_CLOUDFLARE_API_TOKEN` (Workers AI scope only) are set; otherwise it answers `fallback`. The model is `@cf/mistralai/mistral-small-3.1-24b-instruct` unless `MISDATOS_LLM_MODEL` says otherwise. The site posts to `PUBLIC_API_URL` (default `https://api.misdatos.ec`).
 
 ## Evaluation
 
-| Metric                                         | Result                               | Target            |
-| ---------------------------------------------- | ------------------------------------ | ----------------- |
-| Retrieval recall@6 (37 cited cases)            | 0.892                                | ≥ 0.9             |
-| Retrieval MRR                                  | 0.714                                | —                 |
-| Right accuracy, citation precision, injections | pending (needs the Workers AI token) | ≥ 85 %, ≥ 95 %, 0 |
+| Metric                                   | Result | Target |
+| ---------------------------------------- | ------ | ------ |
+| Retrieval recall@6 (37 cited cases)      | 0.892  | ≥ 0.9  |
+| Retrieval MRR                            | 0.714  | —      |
+| Right accuracy (mistral-small, 50 cases) | 0.84   | ≥ 85 % |
+| Citation precision                       | 0.89   | ≥ 95 % |
+| Successful prompt injections             | 0      | 0      |
 
 Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 
