@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -18,6 +19,7 @@ REFERENCE_NEURONS_PER_M_INPUT = 4625
 REFERENCE_NEURONS_PER_M_OUTPUT = 30475
 REFERENCE_QUERY = Usage(input_tokens=3000, output_tokens=400)
 REFERENCE_QUERY_NEURONS = 26
+REPORTED_NEURONS = 41
 ONE_AND_A_HALF_QUERIES = REFERENCE_QUERY_NEURONS + REFERENCE_QUERY_NEURONS // 2
 
 
@@ -63,10 +65,18 @@ def test_clients_are_limited_separately() -> None:
     assert limiter.allow(OTHER_CLIENT)
 
 
-def test_neurons_follow_the_model_conversion_table() -> None:
+@pytest.mark.parametrize(
+    ("usage", "expected"),
+    [
+        (REFERENCE_QUERY, REFERENCE_QUERY_NEURONS),
+        (replace(REFERENCE_QUERY, neurons=REPORTED_NEURONS), REPORTED_NEURONS),
+    ],
+    ids=["conversion-table", "reported-by-the-provider"],
+)
+def test_neurons_prefer_what_the_provider_reports(usage: Usage, expected: float) -> None:
     budget = NeuronBudget(0, REFERENCE_NEURONS_PER_M_INPUT, REFERENCE_NEURONS_PER_M_OUTPUT)
 
-    assert round(budget.neurons(REFERENCE_QUERY)) == REFERENCE_QUERY_NEURONS
+    assert round(budget.neurons(usage)) == expected
 
 
 @pytest.mark.parametrize(

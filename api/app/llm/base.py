@@ -10,6 +10,25 @@ from pydantic import BaseModel
 class Usage:
     input_tokens: int
     output_tokens: int
+    neurons: float | None = None
+
+    def __add__(self, other: "Usage") -> "Usage":
+        neurons = (
+            None if self.neurons is None or other.neurons is None else self.neurons + other.neurons
+        )
+        return Usage(
+            self.input_tokens + other.input_tokens,
+            self.output_tokens + other.output_tokens,
+            neurons,
+        )
+
+
+class MalformedReply(ValueError):
+    """A reply that is not a JSON object, carrying what it still cost."""
+
+    def __init__(self, usage: Usage) -> None:
+        super().__init__("the model reply is not a JSON object")
+        self.usage = usage
 
 
 class LLMProvider(Protocol):

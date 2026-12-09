@@ -7,7 +7,7 @@ import httpx
 from pydantic import BaseModel
 
 from app.config import Settings
-from app.llm.base import Usage
+from app.llm.base import MalformedReply, Usage
 
 RUN_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 MAX_OUTPUT_TOKENS = 1024
@@ -37,7 +37,7 @@ class CloudflareWorkersAIProvider:
     def generate_structured(
         self, system: str, user: str, schema: type[BaseModel]
     ) -> tuple[dict[str, Any], Usage]:
-        """The parsed reply; raises ValueError when it is not a JSON object."""
+        """The parsed reply and its usage; MalformedReply when it is not a JSON object."""
         body = {
             "messages": [
                 {"role": "system", "content": system},
@@ -52,12 +52,20 @@ class CloudflareWorkersAIProvider:
         )
         response.raise_for_status()
         result = response.json()["result"]
+        reported = result.get("usage", {})
+        usage = Usage(
+            reported.get("prompt_tokens", 0),
+            reported.get("completion_tokens", 0),
+            reported.get("neurons"),
+        )
         content = _content(result)
-        data = json.loads(content) if isinstance(content, str) else content
+        try:
+            data = json.loads(content) if isinstance(content, str) else content
+        except json.JSONDecodeError as error:
+            raise MalformedReply(usage) from error
         if not isinstance(data, dict):
-            raise ValueError("the model reply is not a JSON object")
-        usage = result.get("usage", {})
-        return data, Usage(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+            raise MalformedReply(usage)
+        return data, usage
 
 
 def configured_provider(settings: Settings) -> CloudflareWorkersAIProvider | None:

@@ -66,6 +66,9 @@ class NeuronBudget:
         self._lock = threading.Lock()
 
     def neurons(self, usage: Usage) -> float:
+        """What the provider reported, else the model's conversion table."""
+        if usage.neurons is not None:
+            return usage.neurons
         return (
             usage.input_tokens * self._per_m_input + usage.output_tokens * self._per_m_output
         ) / TOKENS_PER_MILLION
