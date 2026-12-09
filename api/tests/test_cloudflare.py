@@ -68,8 +68,9 @@ def test_a_reply_that_is_not_a_json_object_raises_with_what_it_cost(content: str
         (None, True),
         ("cloudflare_account_id", False),
         ("cloudflare_api_token", False),
-        ("llm_model", False),
+        ("llm_model", True),
     ],
+    ids=["configured", "no-account", "no-token", "default-model"],
 )
 def test_the_provider_exists_only_when_fully_configured(
     missing: str | None, configured: bool

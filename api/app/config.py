@@ -13,9 +13,9 @@ class Settings(BaseSettings):
     site_origin: str = "https://misdatos.ec"
     preview_origin_pattern: str = r"https://[a-z0-9-]+\.misdatos\.pages\.dev"
     daily_neuron_budget: int = 9000
-    neurons_per_m_input: float = 4625
-    neurons_per_m_output: float = 30475
+    neurons_per_m_input: float = 31876
+    neurons_per_m_output: float = 50488
     cloudflare_account_id: str | None = None
     cloudflare_api_token: SecretStr | None = None
-    llm_model: str | None = None
+    llm_model: str = "@cf/mistralai/mistral-small-3.1-24b-instruct"
     llm_timeout_seconds: float = 8.0
