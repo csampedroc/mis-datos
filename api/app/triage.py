@@ -6,7 +6,7 @@ import psycopg
 from pydantic import BaseModel
 
 from app.limits import NeuronBudget
-from app.llm.base import LLMProvider
+from app.llm.base import AllowanceExhausted, LLMProvider
 from app.metrics import (
     CITATION_REJECTIONS,
     EMBEDDING,
@@ -95,7 +95,10 @@ def triage(
         return fallback(BUDGET)
     chunks = {h.chunk.chunk_id: h.chunk for h in hits}
     with TRIAGE_LATENCY.labels(LLM).time():
-        result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
+        try:
+            result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
+        except AllowanceExhausted:
+            return fallback(BUDGET)
     budget.spend(usage)
     LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
     LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)

@@ -6,8 +6,12 @@ import httpx
 import pytest
 
 from app.config import Settings
-from app.llm.base import MalformedReply, Usage
-from app.llm.cloudflare import CloudflareWorkersAIProvider, configured_provider
+from app.llm.base import AllowanceExhausted, MalformedReply, Usage
+from app.llm.cloudflare import (
+    ALLOWANCE_EXHAUSTED_CODE,
+    CloudflareWorkersAIProvider,
+    configured_provider,
+)
 from app.rag.schema import TriageResult
 
 ACCOUNT = "account-id"
@@ -18,13 +22,22 @@ ANSWER = {"kind": "unclear", "explanation": "¿Qué pasó?", "citations": []}
 PROMPT_TOKENS = 1200
 COMPLETION_TOKENS = 150
 NEURONS = 12.5
+RATE_LIMITED_CODE = 3040
 USAGE = {"prompt_tokens": PROMPT_TOKENS, "completion_tokens": COMPLETION_TOKENS, "neurons": NEURONS}
 
 
-def provider(result: dict[str, Any], seen: list[httpx.Request]) -> CloudflareWorkersAIProvider:
+def provider(
+    result: dict[str, Any],
+    seen: list[httpx.Request],
+    status: HTTPStatus = HTTPStatus.OK,
+    error_code: int | None = None,
+) -> CloudflareWorkersAIProvider:
+    errors = [] if error_code is None else [{"code": error_code, "message": "refused"}]
+
     def reply(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(HTTPStatus.OK, json={"success": True, "result": result})
+        body = {"success": status == HTTPStatus.OK, "result": result, "errors": errors}
+        return httpx.Response(status, json=body)
 
     client = httpx.Client(transport=httpx.MockTransport(reply))
     return CloudflareWorkersAIProvider(ACCOUNT, BEARER, MODEL, TIMEOUT_SECONDS, client=client)
@@ -84,3 +97,17 @@ def test_the_provider_exists_only_when_fully_configured(
     settings = Settings(**present)
 
     assert isinstance(configured_provider(settings), CloudflareWorkersAIProvider) is configured
+
+
+@pytest.mark.parametrize(
+    ("error_code", "raised"),
+    [(ALLOWANCE_EXHAUSTED_CODE, AllowanceExhausted), (RATE_LIMITED_CODE, httpx.HTTPStatusError)],
+    ids=["daily-allowance-spent", "other-throttling"],
+)
+def test_only_a_spent_daily_allowance_is_told_apart(
+    error_code: int, raised: type[Exception]
+) -> None:
+    refused = provider({}, [], HTTPStatus.TOO_MANY_REQUESTS, error_code)
+
+    with pytest.raises(raised):
+        refused.generate_structured("system", "user", TriageResult)
