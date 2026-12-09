@@ -40,5 +40,11 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@10.15.0"
+  "packageManager": "pnpm@10.15.0",
+  "pnpm": {
+    "overrides": {
+      "glob@11": "^14.0.8",
+      "minimatch@10": "^11.0.11"
+    }
+  }
 }
