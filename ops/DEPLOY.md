@@ -7,7 +7,7 @@ The site runs on Cloudflare Pages. The API, Postgres and `cloudflared` run with 
 1. The `misdatos.ec` zone is Active in the project account.
 2. Zero Trust → Networks → Tunnels: create a tunnel named `misdatosec` (connector: Docker) and copy its token.
 3. In the tunnel, add a route (published application) `api.misdatos.ec` → service URL `http://api:8000`.
-4. Workers & Pages → Pages: connect the GitHub repository as project `misdatos`, so previews match `MISDATOS_PREVIEW_ORIGIN_PATTERN`. Build command `pnpm build`, output `dist`, variable `NODE_VERSION=24`. Add the custom domains `misdatos.ec` and `www.misdatos.ec`.
+4. Workers & Pages → Pages: create the project `misdatos` (direct upload), so previews match `MISDATOS_PREVIEW_ORIGIN_PATTERN`, and add the custom domains `misdatos.ec` and `www.misdatos.ec`. The CI workflow builds the site and deploys it with Wrangler: give the repository the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit only).
 5. The Workers AI token keeps only the Workers AI scope.
 
 ## VM
