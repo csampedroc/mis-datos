@@ -19,6 +19,7 @@ Civic tool to exercise personal data rights under Ecuador's LOPDP. Code standard
 - LLM eval (from `api/`, needs the Cloudflare variables and an indexed database): `PYTHONPATH=. uv run python ../evals/run_e2e.py --model <id>`; it spends neurons (about 3 500 for 50 cases with mistral-small) and exits non-zero if a prompt injection succeeds.
 - Site ↔ API: `PUBLIC_API_URL` (default `https://api.misdatos.ec`, in `src/lib/api-url.ts`) sets where `/cuentame` posts and the CSP `connect-src`; the API allows CORS only from `MISDATOS_SITE_ORIGIN` and `MISDATOS_PREVIEW_ORIGIN_PATTERN` (Cloudflare Pages previews). E2E mocks the API with Playwright routes.
 - Metrics: Prometheus at `/metrics`, answered only without `CF-Connecting-IP` (inside the Docker network, never through the tunnel); labels are closed lists, never case content. Grafana dashboard: `ops/grafana/misdatos-triage.json` (pick the Prometheus data source on import).
+- Docker: the API image is built with the named contexts `corpus` and `rights` (`--build-context corpus=../corpus --build-context rights=../src/content/rights` from `api/`); in Compose a one-shot `index` service runs the ingest before `api`, and the embedding model lives in the `models` volume.
 - Local ports: 8000 belongs to another project; the API publishes `127.0.0.1:8010`, E2E serves on 4329.
 
 ## Domain rules

@@ -32,7 +32,9 @@ jobs:
       - run: uv run mypy app scripts tests
       - run: uv run pytest
       - run: uv run python -m scripts.ingest && test -z "$(git status --porcelain -- ../corpus/processed)"
-      - run: docker build --tag misdatos-api:ci .
+      - run: >-
+          docker build --tag misdatos-api:ci
+          --build-context corpus=../corpus --build-context rights=../src/content/rights .
 
   retrieval:
     runs-on: ubuntu-latest
