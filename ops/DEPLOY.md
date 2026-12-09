@@ -1,0 +1,51 @@
+# Deploy
+
+The site runs on Cloudflare Pages. The API, Postgres and `cloudflared` run with Docker Compose on an Oracle Cloud Always Free ARM64 VM. The VM opens no inbound ports: the tunnel connects out to Cloudflare.
+
+## Cloudflare
+
+1. The `misdatos.ec` zone is Active in the project account.
+2. Zero Trust → Networks → Tunnels: create a tunnel named `misdatosec` (connector: Docker) and copy its token.
+3. In the tunnel, add a route (published application) `api.misdatos.ec` → service URL `http://api:8000`.
+4. Workers & Pages → Pages: connect the GitHub repository as project `misdatos`, so previews match `MISDATOS_PREVIEW_ORIGIN_PATTERN`. Build command `pnpm build`, output `dist`, variable `NODE_VERSION=24`. Add the custom domains `misdatos.ec` and `www.misdatos.ec`.
+5. The Workers AI token keeps only the Workers AI scope.
+
+## VM
+
+1. Create an Ampere A1 instance (2 OCPU, 12 GB, Ubuntu ARM64) and keep only SSH open in its security list.
+2. Install Docker Engine with the Compose plugin and add the deploy user to the `docker` group.
+3. Copy `ops/docker-compose.yml` and `ops/docker-compose.prod.yml` to `~/misdatos/`, and write `~/misdatos/.env` (mode 600):
+
+   ```
+   POSTGRES_PASSWORD=...
+   CLOUDFLARE_ACCOUNT_ID=...
+   CLOUDFLARE_API_TOKEN=...
+   TUNNEL_TOKEN=...
+   ```
+
+4. Start the stack:
+
+   ```
+   cd ~/misdatos
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+   ```
+
+   The `index` service runs the ingest before `api` starts. The first run downloads the embedding model into the `models` volume. Later runs embed only changed chunks.
+
+## GitHub
+
+`.github/workflows/deploy.yml` runs after the API workflow passes on `main`, or by hand. It pushes the `linux/amd64` and `linux/arm64` image to `ghcr.io/<owner>/misdatos-api`, copies the compose files to the VM and restarts the stack.
+
+1. After the first push, make the `misdatos-api` package public, so the VM pulls it without credentials.
+2. Create the environment `production` with these secrets:
+   - `DEPLOY_HOST`: the VM's public IP.
+   - `DEPLOY_USER`: the deploy user.
+   - `DEPLOY_SSH_KEY`: a private ed25519 key used only for deploys; its public key goes in the deploy user's `authorized_keys`.
+   - `DEPLOY_KNOWN_HOSTS`: the output of `ssh-keyscan <host>`.
+
+## Check
+
+- `curl https://api.misdatos.ec/v1/ready` answers `{"status":"ready"}`.
+- `curl https://api.misdatos.ec/metrics` is refused: metrics are answered only inside the Docker network.
+- `/cuentame` on `https://misdatos.ec` gets an answer.
