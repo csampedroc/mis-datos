@@ -1,17 +1,29 @@
 """Cloudflare Workers AI over its REST API, asking for JSON that follows the schema."""
 
 import json
+from http import HTTPStatus
 from typing import Any
 
 import httpx
 from pydantic import BaseModel
 
 from app.config import Settings
-from app.llm.base import MalformedReply, Usage
+from app.llm.base import AllowanceExhausted, MalformedReply, Usage
 
 RUN_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 MAX_OUTPUT_TOKENS = 1024
 TEMPERATURE = 0.2
+ALLOWANCE_EXHAUSTED_CODE = 4006
+
+
+def _allowance_exhausted(response: httpx.Response) -> bool:
+    if response.status_code != HTTPStatus.TOO_MANY_REQUESTS:
+        return False
+    try:
+        errors = response.json().get("errors") or []
+    except ValueError:
+        return False
+    return any(e.get("code") == ALLOWANCE_EXHAUSTED_CODE for e in errors)
 
 
 def _content(result: dict[str, Any]) -> Any:
@@ -50,6 +62,8 @@ class CloudflareWorkersAIProvider:
         response = self._client.post(
             self._url, headers=self._headers, json=body, timeout=self._timeout
         )
+        if _allowance_exhausted(response):
+            raise AllowanceExhausted
         response.raise_for_status()
         result = response.json()["result"]
         reported = result.get("usage", {})

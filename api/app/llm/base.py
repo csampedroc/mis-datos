@@ -31,6 +31,10 @@ class MalformedReply(ValueError):
         self.usage = usage
 
 
+class AllowanceExhausted(Exception):
+    """The provider refuses every call until its daily allowance resets."""
+
+
 class LLMProvider(Protocol):
     def generate_structured(
         self, system: str, user: str, schema: type[BaseModel]

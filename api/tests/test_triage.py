@@ -11,6 +11,7 @@ from prometheus_client import REGISTRY
 from app.config import Settings
 from app.corpus import GUIDE
 from app.limits import SHORT_LIMIT
+from app.llm.base import AllowanceExhausted
 from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
 from app.metrics import STAGES
 from app.privacy.redact import CEDULA
@@ -83,6 +84,7 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
         (VALID, DESCRIPTION, {"min_similarity": NOTHING_RELEVANT}, {"kind": OUT_OF_SCOPE}, 0),
         (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, fallback(BUDGET), 0),
         (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 1),
+        (AllowanceExhausted(), DESCRIPTION, {}, fallback(BUDGET), 1),
         (VALID, "x" * (MAX_DESCRIPTION + 1), {}, fallback(VALIDATION), 0),
     ],
     ids=[
@@ -90,6 +92,7 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
         "nothing-relevant-skips-the-model",
         "budget-spent",
         "provider-error",
+        "provider-allowance-spent",
         "too-long",
     ],
 )
