@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from app.config import Settings
-from app.llm.base import Usage
+from app.llm.base import MalformedReply, Usage
 from app.llm.cloudflare import CloudflareWorkersAIProvider, configured_provider
 from app.rag.schema import TriageResult
 
@@ -17,7 +17,8 @@ TIMEOUT_SECONDS = 8.0
 ANSWER = {"kind": "unclear", "explanation": "¿Qué pasó?", "citations": []}
 PROMPT_TOKENS = 1200
 COMPLETION_TOKENS = 150
-USAGE = {"prompt_tokens": PROMPT_TOKENS, "completion_tokens": COMPLETION_TOKENS}
+NEURONS = 12.5
+USAGE = {"prompt_tokens": PROMPT_TOKENS, "completion_tokens": COMPLETION_TOKENS, "neurons": NEURONS}
 
 
 def provider(result: dict[str, Any], seen: list[httpx.Request]) -> CloudflareWorkersAIProvider:
@@ -43,7 +44,7 @@ def test_the_reply_is_parsed_with_its_token_usage(result: dict[str, Any]) -> Non
 
     data, usage = provider(result, seen).generate_structured("system", "user", TriageResult)
 
-    assert (data, usage) == (ANSWER, Usage(PROMPT_TOKENS, COMPLETION_TOKENS))
+    assert (data, usage) == (ANSWER, Usage(PROMPT_TOKENS, COMPLETION_TOKENS, NEURONS))
     sent = json.loads(seen[0].content)
     assert seen[0].url.path.endswith(f"/accounts/{ACCOUNT}/ai/run/{MODEL}")
     assert seen[0].headers["Authorization"] == f"Bearer {BEARER}"
@@ -52,9 +53,13 @@ def test_the_reply_is_parsed_with_its_token_usage(result: dict[str, Any]) -> Non
 
 
 @pytest.mark.parametrize("content", ["Claro, aquí va:", "[1, 2]"], ids=["prose", "json-list"])
-def test_a_reply_that_is_not_a_json_object_raises_a_value_error(content: str) -> None:
-    with pytest.raises(ValueError):
-        provider({"response": content}, []).generate_structured("system", "user", TriageResult)
+def test_a_reply_that_is_not_a_json_object_raises_with_what_it_cost(content: str) -> None:
+    with pytest.raises(MalformedReply) as raised:
+        provider({"response": content, "usage": USAGE}, []).generate_structured(
+            "system", "user", TriageResult
+        )
+
+    assert raised.value.usage == Usage(PROMPT_TOKENS, COMPLETION_TOKENS, NEURONS)
 
 
 @pytest.mark.parametrize(

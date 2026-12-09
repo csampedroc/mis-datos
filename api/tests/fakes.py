@@ -55,11 +55,15 @@ def chunk(
     )
 
 
+NO_USAGE = Usage(input_tokens=0, output_tokens=0)
+
+
 class FakeProvider:
     """Replays scripted replies in order and records every prompt it receives."""
 
-    def __init__(self, *replies: dict[str, Any] | Exception) -> None:
+    def __init__(self, *replies: dict[str, Any] | Exception, usage: Usage = NO_USAGE) -> None:
         self.replies = list(replies)
+        self.usage = usage
         self.calls: list[tuple[str, str]] = []
 
     def generate_structured(
@@ -69,4 +73,4 @@ class FakeProvider:
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
-        return reply, Usage(input_tokens=0, output_tokens=0)
+        return reply, self.usage

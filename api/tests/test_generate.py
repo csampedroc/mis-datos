@@ -3,8 +3,9 @@ from typing import Any
 import pytest
 
 from app.corpus import GUIDE
+from app.llm.base import MalformedReply, Usage
 from app.privacy.redact import CEDULA, EMAIL
-from app.rag.generate import generate
+from app.rag.generate import SCHEMA_ATTEMPTS, generate
 from app.rag.prompt import user_message
 from app.rag.schema import MAX_EXPLANATION, RIGHT, UNCLEAR, TriageResult
 from app.rag.validate import validate
@@ -30,6 +31,8 @@ def reply(**changes: Any) -> dict[str, Any]:
 
 
 BROKEN = {"kind": "maybe"}
+ATTEMPT_NEURONS = 9.5
+ATTEMPT = Usage(input_tokens=1000, output_tokens=100, neurons=ATTEMPT_NEURONS)
 UNCITED_RIGHT = reply(citations=[])
 LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
 
@@ -39,7 +42,7 @@ LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
     [
         ([reply()], reply()),
         ([BROKEN, reply()], reply()),
-        ([ValueError("not json"), reply()], reply()),
+        ([MalformedReply(ATTEMPT), reply()], reply()),
         ([BROKEN, BROKEN], None),
         ([UNCITED_RIGHT, UNCITED_RIGHT], None),
         ([LONG_HINT, LONG_HINT], None),
@@ -143,4 +146,19 @@ def test_personal_data_in_the_reply_is_redacted() -> None:
     assert (result.explanation, result.suggested_request) == (
         f"Tu cédula {CEDULA} basta.",
         f"Escríbanme a {EMAIL}",
+    )
+
+
+@pytest.mark.parametrize(
+    "first", [BROKEN, MalformedReply(ATTEMPT)], ids=["breaks-the-schema", "not-a-json-object"]
+)
+def test_a_retry_spends_the_tokens_and_neurons_of_both_attempts(
+    first: dict[str, Any] | Exception,
+) -> None:
+    _result, usage = generate(FakeProvider(first, reply(), usage=ATTEMPT), "system", "user")
+
+    assert usage == Usage(
+        SCHEMA_ATTEMPTS * ATTEMPT.input_tokens,
+        SCHEMA_ATTEMPTS * ATTEMPT.output_tokens,
+        SCHEMA_ATTEMPTS * ATTEMPT_NEURONS,
     )
