@@ -31,15 +31,17 @@ import Base from '../layouts/Base.astro';
       otras personas. Nada de lo que escribes en las cartas (nombre, cédula, firma) se envía.
     </li>
     <li>
-      <strong>A quién:</strong> a nuestro servidor (<code>api.misdatos.ec</code>), que vuelve a
-      reemplazar los datos personales por si algo se escapó, y a Cloudflare Workers AI, el proveedor
-      del modelo de lenguaje que redacta la orientación. Según{' '}
+      <strong>A quién:</strong> a nuestro servidor, que vuelve a quitar los datos personales por si
+      algo se escapó, y a Cloudflare, la empresa que nos presta el modelo de inteligencia artificial
+      que redacta la orientación.
+    </li>
+    <li>
+      <strong>Qué hace Cloudflare con él:</strong> según{' '}
       <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">
         sus condiciones de uso de datos
       </a>
-      , Cloudflare no usa ese contenido para entrenar modelos y no conserva lo que se envía ni lo
-      que responde después de procesar la consulta, salvo que una obligación legal lo exija; guarda
-      solo datos de operación como la hora, el número de tokens y la latencia.
+      , no lo usa para entrenar modelos y no guarda lo que se envía ni lo que responde, salvo que
+      una ley lo exija. Solo guarda datos de uso, como la hora de la consulta.
     </li>
     <li>
       <strong>Qué no guardamos y por qué:</strong> no guardamos tu descripción ni la respuesta: ni
@@ -75,7 +77,7 @@ import Base from '../layouts/Base.astro';
   <h2>Sin terceros</h2>
   <p>
     Todo el sitio se sirve desde nuestro dominio, sin fuentes ni librerías de otros servidores,
-    salvo la analítica. El asistente con IA habla con nuestra API y, a través de ella, con
-    Cloudflare Workers AI, como se explica arriba.
+    salvo la analítica. El asistente con IA habla con nuestro servidor y, a través de él, con
+    Cloudflare, como se explica arriba.
   </p>
 </Base>
