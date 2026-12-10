@@ -21,9 +21,18 @@ Model comparison from the tuning experiments (same design, prototype implementat
 | `paraphrase-multilingual-MiniLM-L12-v2` | 0.757    | 0.553 |
 | `intfloat/multilingual-e5-small`        | 0.676    | 0.347 |
 
-The target is recall@6 ≥ 0.9; CI fails below 0.85. This runner measures the original query only; the API also rewrites the query in the law's vocabulary (see below).
+The target is recall@6 ≥ 0.9; CI fails below 0.85 and measures the original query only, without spending neurons. `--rewrite` adds the LLM query rewrite as the API does it, which is what production retrieves.
 
 On `evals/holdout.yaml` (18 cited cases written after the query rewrite was designed), the original query alone reaches recall@6 0.833 and MRR 0.552 (2026-12-10). Misses: `holdout-acceso-aseguradora`, `holdout-rectificacion-coloquial-telefono-viejo`, `holdout-portabilidad-app-ejercicio`.
+
+With `--rewrite` (2026-12-10, mistral-small, one run; the rewrite is not deterministic):
+
+| Cases               | Original query only | With rewrite (production) |
+| ------------------- | ------------------- | ------------------------- |
+| `cases.yaml` (37)   | 0.892 / MRR 0.714   | 1.000 / MRR 0.782         |
+| `holdout.yaml` (18) | 0.833 / MRR 0.552   | 0.944 / MRR 0.736         |
+
+Production retrieval meets the 0.9 target on both sets. The only remaining miss is `holdout-acceso-aseguradora`.
 
 ## End to end (`run_e2e.py`, with the LLM)
 
