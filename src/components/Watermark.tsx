@@ -1,21 +1,22 @@
-import { degreesToRadians } from 'pdf-lib';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
 import { todayIso } from '../lib/dates';
 import {
   defaultWatermarkText,
-  jpegToPdf,
   tilePositions,
   WATERMARK_ANGLE,
   WATERMARK_OPACITY,
   WATERMARK_COLOR,
+  WATERMARK_TEXT_MAX,
   watermarkMetrics,
-  watermarkPdf,
 } from '../lib/watermark';
 import { downloadBlob, MIME } from './files';
 
 type Source = { kind: 'image'; image: HTMLImageElement } | { kind: 'pdf'; bytes: ArrayBuffer };
 
+const loadPdf = () => import('../lib/pdf');
+const DEGREES_PER_HALF_TURN = 180;
+const RADIANS_PER_DEGREE = Math.PI / DEGREES_PER_HALF_TURN;
 const JPEG_QUALITY = 0.92;
 const IMAGE_TYPES: readonly string[] = [MIME.jpeg, MIME.png];
 const CHANNEL_MAX = 255;
@@ -35,15 +36,22 @@ function drawImageWithMark(canvas: HTMLCanvasElement, image: HTMLImageElement, t
   for (const [x, y] of tilePositions(width, height, step)) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(degreesToRadians(WATERMARK_ANGLE));
+    ctx.rotate(WATERMARK_ANGLE * RADIANS_PER_DEGREE);
     ctx.fillText(text, 0, 0);
     ctx.restore();
   }
 }
 
-export default function Watermark() {
+interface Props {
+  /** Company of the letter on the same page; its text is then fixed. */
+  letterCompany?: string;
+}
+
+export default function Watermark({ letterCompany }: Props) {
   const [source, setSource] = useState<Source | null>(null);
-  const [company, setCompany] = useState('');
+  const [typedCompany, setCompany] = useState('');
+  const fromLetter = letterCompany !== undefined;
+  const company = letterCompany ?? typedCompany;
   const [text, setText] = useState('');
   const [edited, setEdited] = useState(false);
   const [pdfPreview, setPdfPreview] = useState('');
@@ -60,7 +68,8 @@ export default function Watermark() {
       drawImageWithMark(canvasRef.current, source.image, text);
     if (source?.kind !== 'pdf') return;
     let url = '';
-    watermarkPdf(source.bytes, text)
+    loadPdf()
+      .then(({ watermarkPdf }) => watermarkPdf(source.bytes, text))
       .then((bytes) =>
         setPdfPreview(
           (url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: MIME.pdf }))),
@@ -105,6 +114,7 @@ export default function Watermark() {
     );
 
   const savePdf = async () => {
+    const { jpegToPdf, watermarkPdf } = await loadPdf();
     if (source?.kind === 'pdf') {
       downloadBlob(
         new Blob([(await watermarkPdf(source.bytes, text)) as BlobPart], {
@@ -139,26 +149,33 @@ export default function Watermark() {
           aria-describedby="w-file-hint"
         />
       </div>
-      <div class="field">
-        <label for="w-company">Empresa a la que la envías</label>
-        <input
-          id="w-company"
-          type="text"
-          autocomplete="off"
-          value={company}
-          onInput={(e) => setCompany(e.currentTarget.value)}
-        />
-      </div>
-      <div class="field">
-        <label for="w-text">Texto de la marca de agua</label>
-        <input
-          id="w-text"
-          type="text"
-          autocomplete="off"
-          value={text}
-          onInput={(e) => (setEdited(true), setText(e.currentTarget.value))}
-        />
-      </div>
+      {fromLetter ? (
+        <p class="hint" data-testid="watermark-text">{`La marca dirá: «${text}».`}</p>
+      ) : (
+        <>
+          <div class="field">
+            <label for="w-company">Empresa a la que la envías</label>
+            <input
+              id="w-company"
+              type="text"
+              autocomplete="off"
+              value={typedCompany}
+              onInput={(e) => setCompany(e.currentTarget.value)}
+            />
+          </div>
+          <div class="field">
+            <label for="w-text">Texto de la marca de agua</label>
+            <input
+              id="w-text"
+              type="text"
+              autocomplete="off"
+              maxLength={WATERMARK_TEXT_MAX}
+              value={text}
+              onInput={(e) => (setEdited(true), setText(e.currentTarget.value))}
+            />
+          </div>
+        </>
+      )}
       {error && (
         <p class="error" role="alert">
           {error}
@@ -182,7 +199,7 @@ export default function Watermark() {
         <div class="actions">
           {source.kind === 'image' && (
             <button type="button" onClick={saveJpg}>
-              Descargar JPG
+              Descargar la cédula en JPG
             </button>
           )}
           <button
@@ -190,10 +207,10 @@ export default function Watermark() {
             class={source.kind === 'image' ? 'secondary' : ''}
             onClick={savePdf}
           >
-            Descargar PDF
+            Descargar la cédula en PDF
           </button>
           <button type="button" class="secondary" onClick={clearAll}>
-            Borrar todo
+            {fromLetter ? 'Quitar la cédula' : 'Borrar todo'}
           </button>
         </div>
       )}

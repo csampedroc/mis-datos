@@ -615,8 +615,7 @@ fieldset {
   border-radius: var(--radius-paper);
 }
 
-.inline-link,
-.link-button {
+.inline-link {
   display: inline-flex;
   align-items: center;
   min-height: var(--min-target);
@@ -631,14 +630,7 @@ fieldset {
   white-space: nowrap;
 }
 
-.link-button {
-  padding: 0;
-  font-size: inherit;
-  font-weight: 400;
-}
-
-.inline-link:hover,
-.link-button:hover {
+.inline-link:hover {
   background: none;
   color: var(--color-primary-dark);
 }
@@ -695,7 +687,7 @@ fieldset {
   font: 600 1.6rem var(--font-hand);
 }
 
-:is(.more-outputs, .fold) summary {
+.fold summary {
   cursor: pointer;
   color: var(--color-primary);
   font-weight: 700;
@@ -703,9 +695,12 @@ fieldset {
 }
 
 .output-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   list-style: none;
   padding: 0;
-  margin: 0.25rem 0;
+  margin: 0.25rem 0 0.75rem;
 }
 
 @media (max-width: 40rem) {

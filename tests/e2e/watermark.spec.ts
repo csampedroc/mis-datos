@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-import { downloadText, watchCsp } from './helpers';
+import { WATERMARK_TEXT_MAX } from '../../src/lib/watermark';
+import { downloadText, fillLetter, watchCsp } from './helpers';
 
 for (const file of ['cedula.jpg', 'cedula.png']) {
   test(`watermarks a ${file} and downloads JPG and PDF`, async ({ page }) => {
@@ -14,11 +15,11 @@ for (const file of ['cedula.jpg', 'cedula.png']) {
     await expect(page.getByRole('img', { name: /Vista previa/ })).toBeVisible();
 
     const jpg = await downloadText(page, () =>
-      page.getByRole('button', { name: 'Descargar JPG' }).click(),
+      page.getByRole('button', { name: 'Descargar la cédula en JPG' }).click(),
     );
     expect(jpg.download.suggestedFilename()).toBe('cedula-marca-de-agua.jpg');
     const pdf = await downloadText(page, () =>
-      page.getByRole('button', { name: 'Descargar PDF' }).click(),
+      page.getByRole('button', { name: 'Descargar la cédula en PDF' }).click(),
     );
     expect(pdf.body.startsWith('%PDF-')).toBe(true);
 
@@ -40,9 +41,36 @@ test('watermarks the first page of a PDF', async ({ page }) => {
     buffer: Buffer.from(await source.save()),
   });
   const { body } = await downloadText(page, () =>
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+    page.getByRole('button', { name: 'Descargar la cédula en PDF' }).click(),
   );
   const out = await PDFDocument.load(Buffer.from(body, 'latin1'));
   expect(out.getPageCount()).toBe(1);
-  await expect(page.getByRole('button', { name: 'Descargar JPG' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Descargar la cédula en JPG' })).toHaveCount(0);
+});
+
+test('the watermark text takes no more characters than the limit', async ({ page }) => {
+  await page.goto('/cedula');
+  const text = page.getByLabel('Texto de la marca de agua');
+  await text.fill('x'.repeat(WATERMARK_TEXT_MAX + 1));
+  await expect(text).toHaveValue('x'.repeat(WATERMARK_TEXT_MAX));
+});
+
+test('the letter page prepares the cedula copy for the company in the letter', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, {
+    name: 'Ana Pérez',
+    cedula: '1710034065',
+    company: 'Acme',
+    text: 'quito',
+  });
+  await expect(page.getByRole('heading', { name: 'Prepara la copia de tu cédula' })).toBeVisible();
+  await expect(page.getByTestId('watermark-text')).toHaveText(
+    /Solo para solicitud LOPDP a Acme — /,
+  );
+  await expect(page.getByLabel('Texto de la marca de agua')).toHaveCount(0);
+  await page.getByLabel('Foto o PDF de tu cédula').setInputFiles('tests/e2e/fixtures/cedula.jpg');
+  const pdf = await downloadText(page, () =>
+    page.getByRole('button', { name: 'Descargar la cédula en PDF' }).click(),
+  );
+  expect(pdf.body.startsWith('%PDF-')).toBe(true);
 });
