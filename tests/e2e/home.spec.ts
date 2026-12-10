@@ -20,3 +20,12 @@ test('the main button asks what to request in the assistant', async ({ page }) =
   await page.getByRole('link', { name: 'Elige qué quieres pedir' }).click();
   await expect(page).toHaveURL('/asistente');
 });
+
+test('the secondary link says an AI assistant reads the case', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Cuéntale tu caso a nuestro asistente con IA' }).click();
+  await expect(page).toHaveURL('/cuentame');
+  await expect(
+    page.getByText(/Un asistente con inteligencia artificial lee tu caso/),
+  ).toBeVisible();
+});
