@@ -11,9 +11,18 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Landing layouts use the wide column; reading pages keep the text measure. */
   wide?: boolean;
+  /** Preload the handwriting font when a hand note sits above the fold. */
+  handwriting?: boolean;
 }
 
-const { title, description, notice = 'legal', jsonLd, wide = false } = Astro.props;
+const {
+  title,
+  description,
+  notice = 'legal',
+  jsonLd,
+  wide = false,
+  handwriting = false,
+} = Astro.props;
 const brand = '¿Y mis datos?';
 const themeColor = '#f6f1e7';
 const navLinks = [
@@ -46,6 +55,9 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
       type="font/woff2"
       crossorigin
     />
+    {handwriting && (
+      <link rel="preload" href="/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin />
+    )}
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -74,6 +86,9 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
       Saltar al contenido
     </a>
     <header class="site-header">
+      <script is:inline>
+        document.currentScript.parentElement.classList.add('collapsible');
+      </script>
       <div class="bar">
         <a class="brand" href="/" translate="no">
           ¿Y mis datos<span>?</span>
@@ -112,7 +127,6 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
       const header = document.querySelector('.site-header');
       const toggle = header?.querySelector('.menu-toggle');
-      header?.classList.add('collapsible');
       toggle?.addEventListener('click', () => {
         const open = toggle.getAttribute('aria-expanded') !== 'true';
         toggle.setAttribute('aria-expanded', String(open));
