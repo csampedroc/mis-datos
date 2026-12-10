@@ -101,6 +101,9 @@ function validate(form: FormState, variant: Props['variant']): Errors {
   required('city', 'Escribe tu ciudad.');
   required('date', 'Elige la fecha.');
   const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
+  if (form.notification_address.includes('@') && !isEmail(form.notification_address)) {
+    errors.notification_address = 'Revisa el correo para notificaciones.';
+  }
   if (variant === 'company') {
     if (form.company_email && !isEmail(form.company_email)) {
       errors.company_email = 'Revisa el correo de la empresa.';

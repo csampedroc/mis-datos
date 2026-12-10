@@ -28,6 +28,7 @@ export default function SignaturePad({ onChange }: Props) {
   };
 
   const start = (event: PointerEvent) => {
+    if (used) return;
     drawing.current = true;
     canvasRef.current!.setPointerCapture(event.pointerId);
     const ctx = canvasRef.current!.getContext('2d')!;
@@ -76,7 +77,7 @@ export default function SignaturePad({ onChange }: Props) {
         <button type="button" class="secondary" onClick={clear}>
           Borrar
         </button>
-        <button type="button" onClick={use} disabled={!hasInk}>
+        <button type="button" onClick={use} disabled={!hasInk || used}>
           Usar
         </button>
       </div>
