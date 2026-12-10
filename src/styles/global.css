@@ -518,8 +518,8 @@ fieldset {
 }
 
 .sheet .blank:not(:placeholder-shown) {
-  background: transparent;
-  border-bottom: 2px solid var(--color-text);
+  background: color-mix(in srgb, var(--color-sun) 14%, var(--color-bg));
+  border-bottom: 2px solid var(--color-field);
 }
 
 .sheet .blank[aria-invalid='true'] {

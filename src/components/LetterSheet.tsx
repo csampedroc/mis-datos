@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { formatLongDate } from '../lib/dates';
+import { CEDULA_LENGTH } from '../lib/cedula';
 import { SHEET_BLANKS } from '../lib/letter';
 import { templateParts } from '../lib/template';
 import type { Errors, FormState } from './LetterForm';
@@ -44,7 +44,6 @@ function blanksLeft(form: FormState): string {
 export default function LetterSheet({ template, form, errors, onChange, signaturePad }: Props) {
   const [describing, setDescribing] = useState(false);
   const [editingRequest, setEditingRequest] = useState(false);
-  const [editingDate, setEditingDate] = useState(false);
   const [signing, setSigning] = useState(false);
   const isCedula = form.id_type === 'cedula';
   const value = (event: Event) => (event.currentTarget as HTMLInputElement).value;
@@ -82,7 +81,10 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
           key,
           isCedula ? 'Número de cédula' : 'Número de pasaporte',
           isCedula ? '10 dígitos' : 'número',
-          { inputMode: isCedula ? 'numeric' : 'text' },
+          {
+            inputMode: isCedula ? 'numeric' : 'text',
+            maxLength: isCedula ? CEDULA_LENGTH : undefined,
+          },
         )}{' '}
         <button
           type="button"
@@ -96,17 +98,6 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
       input(key, LABELS[key], PLACEHOLDERS[key])
     );
 
-  const done = (label: string, close: () => void) => (
-    <button
-      type="button"
-      class="inline-link"
-      aria-label={`Listo: ${label.toLowerCase()}`}
-      onClick={close}
-    >
-      listo
-    </button>
-  );
-
   const request = () => (
     <>
       {editingRequest ? (
@@ -115,7 +106,9 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
           class="sheet-request"
           aria-label={REQUEST_LABEL}
           value={form.request}
+          autoFocus
           onInput={(event) => onChange({ request: value(event) })}
+          onBlur={() => setEditingRequest(false)}
           aria-invalid={errors.request ? 'true' : undefined}
           aria-describedby={errors.request ? 'e-request' : undefined}
         />
@@ -127,7 +120,6 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
           </button>
         </span>
       )}
-      {editingRequest && done(REQUEST_LABEL, () => setEditingRequest(false))}
       {errorFor('request')}
       {!describing && (
         <button type="button" class="add-chip" onClick={() => setDescribing(true)}>
@@ -140,34 +132,21 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
     </>
   );
 
-  const date = () =>
-    editingDate ? (
-      <>
-        <input
-          id="f-date"
-          class="blank"
-          type="date"
-          aria-label={DATE_LABEL}
-          value={form.date}
-          onInput={(event) => onChange({ date: value(event) })}
-          aria-invalid={errors.date ? 'true' : undefined}
-        />{' '}
-        {done(DATE_LABEL, () => setEditingDate(false))}
-        {errorFor('date')}
-      </>
-    ) : (
-      <>
-        {form.date && formatLongDate(form.date)}{' '}
-        <button
-          type="button"
-          class="inline-link"
-          aria-label="Cambiar la fecha"
-          onClick={() => setEditingDate(true)}
-        >
-          cambiar
-        </button>
-      </>
-    );
+  const date = () => (
+    <>
+      <input
+        id="f-date"
+        class="blank"
+        type="date"
+        aria-label={DATE_LABEL}
+        value={form.date}
+        onInput={(event) => onChange({ date: value(event) })}
+        aria-invalid={errors.date ? 'true' : undefined}
+        aria-describedby={errors.date ? 'e-date' : undefined}
+      />
+      {errorFor('date')}
+    </>
+  );
 
   const seen = new Set<string>();
   const part = (key: string) => {

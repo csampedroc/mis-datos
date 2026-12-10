@@ -1,6 +1,7 @@
 export type IdType = 'cedula' | 'passport';
 
-const CEDULA = /^\d{10}$/;
+export const CEDULA_LENGTH = 10;
+const CEDULA = new RegExp(`^\\d{${CEDULA_LENGTH}}$`);
 const COEFFICIENTS = [2, 1, 2, 1, 2, 1, 2, 1, 2];
 const PROVINCE_DIGITS = 2;
 const LAST_PROVINCE = 24;
