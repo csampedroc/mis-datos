@@ -29,3 +29,9 @@ test('the secondary link says an AI assistant reads the case', async ({ page }) 
     page.getByText(/Un asistente con inteligencia artificial lee tu caso/),
   ).toBeVisible();
 });
+
+test('the home promises the time a real letter takes', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Tu carta a la empresa que usa tus datos, en un minuto/);
+  await expect(page.getByText('Escribe tu solicitud a la empresa en un minuto')).toBeVisible();
+});
