@@ -1,51 +1,459 @@
 ---
 import Base from '../layouts/Base.astro';
+import Notices from '../components/Notices.astro';
+
+const situations = [
+  {
+    quote:
+      'Pana, una empresa me escribe al WhatsApp a cada rato ofreciendo créditos. Ya me tienen harto.',
+    action: 'Pide que dejen de usar tus datos',
+    href: '/solicitud/oposicion',
+  },
+  {
+    quote: 'Una empresa publicó una foto mía en su página sin mi permiso.',
+    action: 'Pide que la borren',
+    href: '/solicitud/eliminacion',
+  },
+  {
+    quote: 'Oiga, la clínica dizque tiene mi historial guardado. ¿Puedo saber qué tienen de mí?',
+    action: 'Pide saber qué datos tienen',
+    href: '/solicitud/acceso',
+  },
+  {
+    quote: 'Mijo, ya pagué la deuda, pero en la cooperativa sigo apareciendo como moroso.',
+    action: 'Pide que corrijan el registro',
+    href: '/derechos/rectificacion',
+  },
+];
+
+const spam = [
+  { text: 'Estimado cliente, tiene un crédito PREAPROBADO de $3.000. Responda SÍ', time: '9:12' },
+  { text: '¿Sigue interesado? Últimas horas', time: '13:40' },
+  { text: 'Le llamamos y no contestó 😊', time: '18:05' },
+];
+
+const letterDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long' }).format(new Date());
+const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
 ---
 
 <Base
   title="Pide tus datos en 3 minutos"
   description="Ejerce tus derechos de protección de datos personales en Ecuador: genera tu solicitud a una empresa, calcula el plazo y aprende a reclamar ante la SPDP."
-  notice="legal"
+  notice="none"
+  wide
 >
-  <h1>Pide tus datos en 3 minutos.</h1>
-  <p>
-    La Ley Orgánica de Protección de Datos Personales (LOPDP) te da derechos frente a las empresas
-    que tienen tus datos. Esta herramienta te ayuda a usarlos, gratis y sin que tus datos salgan de
-    tu celular o computadora.
-  </p>
-  <div class="actions">
-    <a class="button" href="/cuentame">
-      Cuéntalo con tus palabras
-    </a>
-    <a class="button button-secondary" href="/asistente">
-      Responde unas preguntas
-    </a>
-    <a class="button button-secondary" href="/derechos">
-      Ver tus derechos
-    </a>
-  </div>
+  <section class="hero">
+    <div>
+      <h1>
+        Las empresas tienen tus datos.{' '}
+        <span class="mark">
+          Tú decides
+          <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 14c40-7 90-10 194-6"></path>
+          </svg>
+        </span>{' '}
+        qué hacen con ellos.
+      </h1>
+      <p class="lead">
+        Escribe tu solicitud a la empresa en 3 minutos, con la ley de tu lado. Gratis y sin
+        registrarte.
+      </p>
+      <a class="button start" href="/asistente">
+        Empezar ahora
+        <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d={arrowPath}></path>
+        </svg>
+      </a>
+      <a class="alt" href="/cuentame">
+        Prefiero contar mi caso con mis palabras
+      </a>
+    </div>
+    <div
+      class="scene"
+      role="img"
+      aria-label="Una mujer mira su celular con desconfianza, rodeada de mensajes de una empresa, y pregunta: ¿Y mis datos? A su lado, su solicitud para que dejen de usar sus datos, lista para enviar."
+    >
+      <div class="disc"></div>
+      <img class="peep" src="/illustrations/peep.svg" alt="" width="750" height="1250" />
+      <p class="bubble">¿Y mis datos?</p>
+      <div class="chat">
+        <p class="from">+593 99 *** ****</p>
+        {spam.map(({ text, time }) => (
+          <p class="msg">
+            {text}
+            <span>{time}</span>
+          </p>
+        ))}
+      </div>
+      <p class="hand note-spam">nunca les di mi número…</p>
+      <div class="letter">
+        <p class="date">Quito, {letterDate}</p>
+        <p>
+          Señores
+          <br />
+          Créditos Ejemplo S.A.
+        </p>
+        <p>
+          Yo, <u>Ana Torres</u>, con cédula <u>17xxxxxxxx</u>, solicito que dejen de usar mis datos
+          personales para enviarme publicidad.
+        </p>
+        <p>Atentamente,</p>
+        <span class="stamp">Lista para enviar</span>
+      </div>
+      <p class="hand note-letter">mejor así ✓</p>
+    </div>
+  </section>
+
+  <h2>¿Te pasó algo de esto?</h2>
+  <ul class="situations">
+    {situations.map(({ quote, action, href }) => (
+      <li>
+        <a href={href}>
+          <span class="quote">{quote}</span>
+          <span class="action">
+            {action}
+            <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={arrowPath} />
+            </svg>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <a class="more" href="/derechos">
+    Ver todos tus derechos
+  </a>
 
   <h2>Pide · Espera · Reclama</h2>
-  <ol class="steps">
+  <ol class="flow">
     <li>
-      <strong>1. Pide.</strong> Genera tu solicitud a la empresa con su fundamento legal, en PDF o
-      para tu correo.
+      <strong>Pide.</strong> Genera tu solicitud a la empresa con su fundamento legal, en PDF o para
+      tu correo.
     </li>
     <li>
-      <strong>2. Espera.</strong> <a href="/plazos">Calcula</a> hasta cuándo debe responder y
-      añádelo a tu calendario.
+      <strong>Espera.</strong> <a href="/plazos">Calcula</a> hasta cuándo debe responder y añádelo a
+      tu calendario.
     </li>
     <li>
-      <strong>3. Reclama.</strong> Si no responde o se niega,{' '}
-      <a href="/reclamar">acude a la SPDP</a>.
+      <strong>Reclama.</strong> Si no responde o se niega, <a href="/reclamar">acude a la SPDP</a>.
     </li>
   </ol>
 
-  <h2>Tus datos no salen de tu dispositivo</h2>
-  <p>
-    Lo que escribes en los formularios se procesa solo en tu navegador: no lo enviamos a ningún
-    servidor ni lo guardamos. Si nos cuentas tu caso con tus palabras, solo enviamos esa
-    descripción, sin cédulas, correos ni teléfonos, y tampoco la guardamos.
-    <a href="/privacidad">Más sobre privacidad</a>.
-  </p>
+  <section class="privacy">
+    <h2>Tranqui, pana: no guardamos nada</h2>
+    <p>
+      Lo que escribes en los formularios se procesa solo en tu navegador: no lo enviamos a ningún
+      servidor ni lo guardamos. Si nos cuentas tu caso con tus palabras, solo enviamos esa
+      descripción, sin cédulas, correos ni teléfonos, y tampoco la guardamos.{' '}
+      <a href="/privacidad">Más sobre privacidad</a>.
+    </p>
+  </section>
+
+  <Notices />
 </Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    padding: 1.5rem 0 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6.2vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 0 0 1.25rem;
+  }
+
+  .mark {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .mark svg {
+    position: absolute;
+    left: -2%;
+    bottom: -0.18em;
+    width: 104%;
+    height: 0.42em;
+    fill: none;
+    stroke: var(--color-marker);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+    margin: 2.5rem 0 1.25rem;
+  }
+
+  .lead {
+    font-size: 1.375rem;
+    color: var(--color-muted);
+    max-width: 34ch;
+    margin: 0 0 2rem;
+  }
+
+  .start {
+    font-size: 1.25rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .arrow {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .alt {
+    display: block;
+    margin-top: 1.1rem;
+    font-size: 1.0625rem;
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 24rem;
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+
+  .disc {
+    position: absolute;
+    inset: 12% 4% 0 18%;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+  }
+
+  .peep {
+    position: absolute;
+    left: 18%;
+    bottom: 0;
+    width: 70%;
+    height: auto;
+  }
+
+  .bubble {
+    position: absolute;
+    right: 0;
+    top: 2%;
+    margin: 0;
+    background: var(--color-bg);
+    border: 3px solid var(--color-text);
+    border-radius: 22px;
+    padding: 0.55rem 1rem;
+    font: 800 clamp(1.2rem, 2.6vw, 1.6rem) / 1.1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .bubble::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    bottom: -14px;
+    width: 22px;
+    height: 22px;
+    background: var(--color-bg);
+    border-right: 3px solid var(--color-text);
+    border-bottom: 3px solid var(--color-text);
+    transform: rotate(45deg) skew(8deg, 8deg);
+  }
+
+  .chat {
+    position: absolute;
+    left: 0;
+    top: 26%;
+    width: 46%;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .from {
+    margin: 0 0 0.1rem 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+
+  .msg {
+    margin: 0;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-paper) var(--radius) var(--radius) var(--radius);
+    padding: 0.4rem 0.6rem 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    box-shadow: var(--shadow-paper);
+  }
+
+  .msg span {
+    display: block;
+    text-align: right;
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+
+  .hand {
+    display: none;
+    position: absolute;
+    margin: 0;
+    font: 600 1.5rem / 0.95 var(--font-hand);
+    color: var(--color-action);
+  }
+
+  .note-spam {
+    left: -19%;
+    top: 75%;
+    max-width: 6.5em;
+    transform: rotate(-4deg);
+  }
+
+  .note-letter {
+    right: 2%;
+    top: 44%;
+    transform: rotate(-6deg);
+  }
+
+  .letter {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 48%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-paper);
+    padding: 0.8rem 0.85rem 1.2rem;
+    transform: rotate(4deg);
+    box-shadow: var(--shadow-paper);
+    font: 400 0.6875rem / 1.35 var(--font-letter);
+  }
+
+  .letter p {
+    margin: 0 0 0.45rem;
+  }
+
+  .letter .date {
+    text-align: right;
+    color: var(--color-muted);
+  }
+
+  .letter u {
+    text-decoration-color: var(--color-marker);
+    text-decoration-thickness: 2px;
+  }
+
+  .stamp {
+    position: absolute;
+    right: -0.6rem;
+    bottom: -0.7rem;
+    background: var(--color-action);
+    color: var(--color-bg);
+    font: 800 0.6875rem / 1 var(--font-display);
+    padding: 0.35rem 0.5rem;
+    border-radius: 999px;
+    transform: rotate(-8deg);
+  }
+
+  .situations {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--color-text);
+  }
+
+  .situations a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .situations a::before {
+    content: '“';
+    grid-row: 1 / span 2;
+    font: 800 3.25rem / 0.8 var(--font-display);
+    color: var(--color-marker);
+  }
+
+  .quote {
+    font-size: 1.25rem;
+  }
+
+  .action {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  .situations a:hover .quote {
+    background: linear-gradient(transparent 60%, var(--color-sun) 60%);
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-weight: 700;
+  }
+
+  .flow,
+  .privacy {
+    max-width: var(--max-width);
+  }
+
+  .flow {
+    padding-left: 1.5rem;
+  }
+
+  .flow li {
+    margin-bottom: 0.75rem;
+  }
+
+  .flow li::marker {
+    font: 800 1.25rem var(--font-display);
+    color: var(--color-action);
+  }
+
+  .privacy {
+    margin-top: 3rem;
+    padding-left: 1rem;
+    border-left: 6px solid var(--color-primary);
+  }
+
+  .privacy h2 {
+    margin-top: 0;
+  }
+
+  @media (min-width: 54rem) {
+    .hero {
+      grid-template-columns: 1.05fr 0.95fr;
+      padding-top: 3rem;
+    }
+
+    .scene {
+      max-width: 30rem;
+    }
+
+    .chat {
+      left: -4%;
+    }
+
+    .letter {
+      right: -6%;
+    }
+
+    .hand {
+      display: block;
+    }
+  }
+</style>
