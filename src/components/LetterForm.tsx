@@ -143,6 +143,7 @@ export default function LetterForm({
   const [step, setStep] = useState(0);
   const [moves, setMoves] = useState(0);
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const stepBar = useRef<HTMLDivElement>(null);
   const analyticsRight = variant === 'spdp' ? 'spdp' : rightId!;
 
   useEffect(() => {
@@ -204,6 +205,10 @@ export default function LetterForm({
   useEffect(() => {
     if (moves > 0) stepHeading.current?.focus();
   }, [moves]);
+
+  useEffect(() => {
+    stepBar.current?.style.setProperty('--done', String((step + 1) / STEPS.length));
+  }, [step]);
 
   const next = () => {
     if (check(stepErrors(step))) goTo(step + 1);
@@ -443,7 +448,9 @@ export default function LetterForm({
       <h3 id="step-title" ref={stepHeading} tabIndex={-1}>
         {`Paso ${step + 1} de ${STEPS.length}: ${STEPS[step]!.title.toLowerCase()}`}
       </h3>
-      <progress value={step + 1} max={STEPS.length} aria-hidden="true" />
+      <div class="step-bar" ref={stepBar} aria-hidden="true">
+        <span />
+      </div>
       {[whatHappened, parties, company, review][step]}
       <div class="step-nav">
         {step > 0 && (

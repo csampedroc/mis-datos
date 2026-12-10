@@ -53,6 +53,10 @@
   --shadow-paper: 0 10px 20px -12px rgb(20 20 19 / 55%);
   --radius: 14px;
   --radius-paper: 4px;
+  --motion-fade: 250ms;
+  --motion-arrive: 300ms;
+  --motion-sweep: 1.2s;
+  --motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --min-target: 44px;
   --space: 1rem;
   --max-width: 44rem;
@@ -710,10 +714,74 @@ fieldset {
   margin: 0 0 1.25rem;
 }
 
-section > progress {
-  display: block;
-  width: 100%;
+.step-bar {
   height: 0.5rem;
   margin: 0 0 1.25rem;
-  accent-color: var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.step-bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transform-origin: left;
+  transform: scaleX(var(--done, 0));
+}
+
+.searching {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet .blank {
+    transition:
+      background-color var(--motion-fade) var(--motion-settle),
+      border-color var(--motion-fade) var(--motion-settle);
+  }
+
+  .step-bar span {
+    transition: transform var(--motion-arrive) var(--motion-settle);
+  }
+
+  .searching::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 30%;
+    height: 2px;
+    background: var(--color-primary);
+    animation: sweep var(--motion-sweep) ease-in-out infinite;
+  }
+
+  .arrives {
+    animation: appear var(--motion-arrive) var(--motion-settle) backwards;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }

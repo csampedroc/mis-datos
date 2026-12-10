@@ -10,13 +10,13 @@ const INLINE_STYLE = /<style[^>]*>([\s\S]*?)<\/style>/g;
 const STYLE_ATTRIBUTE = /<[^>]+\sstyle=/;
 const sha256 = (body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
 
-async function htmlFiles(dir) {
+async function filesEnding(dir, extension) {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
     entries.map((e) =>
       e.isDirectory()
-        ? htmlFiles(join(dir, e.name))
-        : e.name.endsWith('.html')
+        ? filesEnding(join(dir, e.name), extension)
+        : e.name.endsWith(extension)
           ? [join(dir, e.name)]
           : [],
     ),
@@ -47,12 +47,16 @@ function buildPolicy(scripts, styles, analyticsSrc, apiUrl) {
 
 const scripts = new Set();
 const styles = new Set();
-for (const file of await htmlFiles(DIST)) {
+for (const file of await filesEnding(DIST, '.html')) {
   const html = await readFile(file, 'utf8');
   if (STYLE_ATTRIBUTE.test(html))
     throw new Error(`${file} has a style attribute, which the CSP blocks`);
   for (const [, body] of html.matchAll(INLINE_SCRIPT)) scripts.add(sha256(body));
   for (const [, body] of html.matchAll(INLINE_STYLE)) styles.add(sha256(body));
+}
+for (const file of await filesEnding(DIST, '.svg')) {
+  const svg = await readFile(file, 'utf8');
+  for (const [, body] of svg.matchAll(INLINE_STYLE)) styles.add(sha256(body));
 }
 const headersFile = join(DIST, '_headers');
 const headers = await readFile(headersFile, 'utf8');
