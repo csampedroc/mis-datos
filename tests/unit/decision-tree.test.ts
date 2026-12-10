@@ -1,64 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { findTreeErrors, type TreeNode } from '../../src/lib/decision-tree';
+import { findTreeErrors, MAX_QUESTIONS, type TreeNode } from '../../src/lib/decision-tree';
 
-const result = (id: string): TreeNode => ({
-  id,
-  type: 'result',
-  right: 'acceso',
-  escalate: false,
-  explanation: 'x',
-});
+const FORM = { label: 'form', right: 'acceso' } as const;
+const PAGE = { label: 'page', href: '/reclamar' };
 const question = (id: string, ...next: string[]): TreeNode => ({
   id,
-  type: 'question',
   text: id,
-  options: next.map((n) => ({ label: n, next: n })),
+  options: [FORM, PAGE, ...next.map((n) => ({ label: n, next: n }))],
 });
+const chain = (length: number): TreeNode[] =>
+  Array.from({ length }, (_, i) =>
+    question(i === 0 ? 'start' : `q${i}`, ...(i + 1 < length ? [`q${i + 1}`] : [])),
+  );
 
 describe('findTreeErrors', () => {
-  it('accepts a tree whose paths all end in results', () => {
-    expect(
-      findTreeErrors([
-        question('start', 'a', 'r1'),
-        question('a', 'r1', 'r2'),
-        result('r1'),
-        result('r2'),
-      ]),
-    ).toEqual([]);
+  it('accepts a tree whose paths all leave within the question limit', () => {
+    expect(findTreeErrors(chain(MAX_QUESTIONS))).toEqual([]);
   });
 
   it.each([
-    ['missing start', [result('r1')], 'Missing "start" node'],
-    ['unknown target', [question('start', 'r1', 'nope'), result('r1')], 'Unknown node "nope"'],
-    [
-      'cycle',
-      [question('start', 'a', 'r1'), question('a', 'start', 'r1'), result('r1')],
-      'Cycle at "start"',
-    ],
-    [
-      'too many questions',
-      [
-        question('start', 'q2', 'r'),
-        question('q2', 'q3', 'r'),
-        question('q3', 'q4', 'r'),
-        question('q4', 'q5', 'r'),
-        question('q5', 'r', 'r'),
-        result('r'),
-      ],
-      'More than 4 questions',
-    ],
-    [
-      'unreachable node',
-      [question('start', 'r1', 'r1'), result('r1'), result('r2')],
-      'Unreachable node "r2"',
-    ],
-    ['single option', [question('start', 'r1'), result('r1')], 'needs at least 2 options'],
-    [
-      'duplicate id',
-      [question('start', 'r1', 'r1'), result('r1'), result('r1')],
-      'Duplicate node ids',
-    ],
+    ['missing start', [question('a')], 'Missing "start" node'],
+    ['unknown target', [question('start', 'nope')], 'Unknown node "nope"'],
+    ['cycle', [question('start', 'a'), question('a', 'start')], 'Cycle at "start"'],
+    ['too many questions', chain(MAX_QUESTIONS + 1), `More than ${MAX_QUESTIONS} questions`],
+    ['unreachable node', [question('start'), question('lost')], 'Unreachable node "lost"'],
+    ['single option', [{ id: 'start', text: 's', options: [FORM] }], 'needs at least 2 options'],
+    ['duplicate id', [question('start'), question('start')], 'Duplicate node ids'],
   ])('reports %s', (_case, nodes, message) => {
-    expect(findTreeErrors(nodes).join('\n')).toContain(message);
+    expect(findTreeErrors(nodes as TreeNode[]).join('\n')).toContain(message);
   });
 });
