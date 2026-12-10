@@ -11,7 +11,7 @@ test('the mobile menu button shows and hides the navigation', async ({ page, isM
   await expect(nav).toBeHidden();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(nav.getByRole('link', { name: 'Plazos' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Reclamar' })).toBeVisible();
   await toggle.click();
   await expect(nav).toBeHidden();
 });
