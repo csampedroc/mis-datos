@@ -97,8 +97,8 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
       </div>
     </header>
     <main id="contenido" class:list={{ wide }}>
-      {notice !== 'none' && <Notices draft={notice === 'draft'} />}
       <slot />
+      {notice !== 'none' && <Notices draft={notice === 'draft'} />}
     </main>
     <footer class="site-footer">
       <nav aria-label="Pie de página">
