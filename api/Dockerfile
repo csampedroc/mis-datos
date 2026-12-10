@@ -1,6 +1,6 @@
 FROM ghcr.io/astral-sh/uv:0.11.8 AS uv
 
-FROM python:3.12-slim-bookworm
+FROM python:3.13-slim-bookworm
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH \
     FASTEMBED_CACHE_PATH=/models HF_HOME=/models/huggingface
