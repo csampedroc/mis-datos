@@ -35,11 +35,6 @@ export async function fillLetter(
   await page.getByLabel('Ciudad').fill(values.text);
 }
 
-/** Opens the folded outputs (copy, share, mail) under the primary download. */
-export async function showOtherOutputs(page: Page) {
-  await page.getByText('Otras formas de enviarla').click();
-}
-
 /** Answers the /reclamar helper that writes the texts for the SPDP online form. */
 export async function fillFilingHelper(
   page: Page,

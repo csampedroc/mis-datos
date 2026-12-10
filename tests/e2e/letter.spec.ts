@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { downloadText, fillLetter, showOtherOutputs, waitForHydration, watchCsp } from './helpers';
+import { downloadText, fillLetter, waitForHydration, watchCsp } from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
@@ -57,7 +57,6 @@ test('mailto link carries recipient, subject and body', async ({ page }) => {
     company: 'Acme',
     text: 'Quito',
   });
-  await showOtherOutputs(page);
   await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
   const href = await page.getByRole('link', { name: 'Abrir mi correo' }).getAttribute('href');
   expect(href).toMatch(/^mailto:dpo%40acme\.ec\?subject=Solicitud%20de%20acceso/);
@@ -94,7 +93,6 @@ test('a failed generation announces the error and focuses the first missing fiel
     company: 'Acme S.A.',
     text: 'Quito',
   });
-  await showOtherOutputs(page);
   await page.getByRole('button', { name: 'Copiar texto' }).click();
   await expect(status).not.toContainText('Revisa los campos marcados.');
 });
@@ -110,4 +108,19 @@ test('the PDF library loads only once the person starts writing', async ({ page 
   const loaded = page.waitForRequest(PDF_CHUNK);
   await page.getByLabel('Nombres y apellidos completos').fill('Ana Pérez');
   await loaded;
+});
+
+test('the letter page shows its steps in the order they are done', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await waitForHydration(page);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Descarga la carta',
+    'Prepara la copia de tu cédula',
+    'Envíala a la empresa',
+  ]);
+  const clear = await page.getByRole('button', { name: 'Borrar todo' }).boundingBox();
+  const cedula = await page
+    .getByRole('heading', { name: 'Prepara la copia de tu cédula' })
+    .boundingBox();
+  expect(clear!.y).toBeLessThan(cedula!.y);
 });

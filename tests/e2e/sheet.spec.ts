@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CEDULA_LENGTH } from '../../src/lib/cedula';
 import { SHEET_BLANKS } from '../../src/lib/letter';
-import { fillLetter, showOtherOutputs, waitForHydration } from './helpers';
+import { fillLetter, waitForHydration } from './helpers';
 
 const ON_DEMAND = [
   ['Decir qué datos son', 'Descripción de los datos (opcional)'],
@@ -23,14 +23,6 @@ test('the letter counts the blanks left until it is complete', async ({ page }) 
     text: 'Quito',
   });
   await expect(page.getByText('Tu carta está completa')).toBeVisible();
-});
-
-test('the letter offers one primary output and folds the rest', async ({ page }) => {
-  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Copiar texto' })).toBeHidden();
-  await showOtherOutputs(page);
-  await expect(page.getByRole('button', { name: 'Copiar texto' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Abrir mi correo' })).toBeVisible();
 });
 
 for (const [button, label] of ON_DEMAND) {

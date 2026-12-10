@@ -1,11 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import {
-  defaultWatermarkText,
-  jpegToPdf,
-  tilePositions,
-  watermarkPdf,
-} from '../../src/lib/watermark';
+import { jpegToPdf, watermarkPdf } from '../../src/lib/pdf';
+import { defaultWatermarkText, tilePositions } from '../../src/lib/watermark';
 
 describe('defaultWatermarkText', () => {
   it.each([
