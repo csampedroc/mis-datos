@@ -35,24 +35,22 @@ const sorted = [...rights].sort(
     <a href="/asistente">El asistente te ayuda a elegir</a>.
   </p>
   <ul class="right-grid">
-    {
-      sorted.map(({ data }) => (
-        <li class="right-card">
-          <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
-          <p class="right-verb">{VERBS[data.id]}</p>
-          <h2>
-            <a class="right-guide" href={`/derechos/${data.id}`}>
-              {data.title}
-            </a>
-          </h2>
-          <p>
-            {data.summary} <span class="hint">({data.article})</span>
-          </p>
-          <a class="button button-secondary right-create" href={`/solicitud/${data.id}`}>
-            Crear la solicitud
+    {sorted.map(({ data }) => (
+      <li class="right-card">
+        <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
+        <p class="right-verb">{VERBS[data.id]}</p>
+        <h2>
+          <a class="right-guide" href={`/derechos/${data.id}`}>
+            {data.title}
           </a>
-        </li>
-      ))
-    }
+        </h2>
+        <p>
+          {data.summary} <span class="hint">({data.article})</span>
+        </p>
+        <a class="button button-secondary right-create" href={`/solicitud/${data.id}`}>
+          Crear la solicitud
+        </a>
+      </li>
+    ))}
   </ul>
 </Base>
