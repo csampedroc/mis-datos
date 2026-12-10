@@ -11,7 +11,7 @@
         "http://localhost:4330/plazos",
         "http://localhost:4330/reclamar"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "formFactor": "mobile", "chromeFlags": "--headless=new --no-sandbox" }
     },
     "assert": {
