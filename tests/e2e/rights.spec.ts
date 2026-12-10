@@ -14,7 +14,18 @@ test('each right card goes straight to its letter', async ({ page }) => {
   expect(targets).toEqual(RIGHT_IDS.map((id) => `/solicitud/${id}`));
 });
 
-test('tapping anywhere on a right card opens its guide', async ({ page }) => {
-  await page.getByText('Pide a una empresa que borre tus datos.').click({ force: true });
+test('each right shows the sentence its request will say', async ({ page }) => {
+  await expect(
+    page.getByText('Solicito que me informen qué datos personales míos tienen.'),
+  ).toBeVisible();
+});
+
+test('tapping anywhere on a right card opens its request', async ({ page }) => {
+  await page.getByText('Solicito que eliminen mis datos personales').click({ force: true });
+  await expect(page).toHaveURL(/\/solicitud\/eliminacion$/);
+});
+
+test('the name of a right opens its guide', async ({ page }) => {
+  await page.getByRole('link', { name: 'Derecho de eliminación' }).click();
   await expect(page).toHaveURL(/\/derechos\/eliminacion$/);
 });
