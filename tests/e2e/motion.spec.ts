@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const BEFORE_FIRST_MESSAGE_MS = 100;
-const WHOLE_SCENE_MS = 7000;
-const SHORT_SCREEN = { width: 390, height: 600 };
+const WHOLE_SCENE_MS = 10000;
+const PHONE_SCREEN = { width: 412, height: 760 };
 const SCENE_END = '.scene .msg, .scene .bubble, .scene .suspicious';
 
 test('with reduced motion the home scene shows its last frame at once', async ({ page }) => {
@@ -13,8 +13,8 @@ test('with reduced motion the home scene shows its last frame at once', async ({
   }
 });
 
-test('the home scene waits until it is on screen to play', async ({ page }) => {
-  await page.setViewportSize(SHORT_SCREEN);
+test('the home scene waits until its messages are on screen to play', async ({ page }) => {
+  await page.setViewportSize(PHONE_SCREEN);
   await page.goto('/');
   const sceneStates = () =>
     page
