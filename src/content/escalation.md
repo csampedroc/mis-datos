@@ -9,6 +9,8 @@ sources:
     url: 'https://www.gob.ec/sites/default/files/regulations/2025-11/Res.-No.-SPDP-SPDP-2024-0013-R-Reglamento-para-la-Presentacion-Recepcion-y-Tramite-de-Denuncias-y-Solicitudes.pdf'
   - title: Res. SPDP-SPDP-2024-0013-R, art. 19
     url: 'https://www.gob.ec/sites/default/files/regulations/2025-11/Res.-No.-SPDP-SPDP-2024-0013-R-Reglamento-para-la-Presentacion-Recepcion-y-Tramite-de-Denuncias-y-Solicitudes.pdf'
+  - title: Res. SPDP-SPD-2026-0038-R, art. 2
+    url: 'https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiMjAzMTY5YzAtNmRjNC00MjUyLWJlOWItMTFlZWJiOTM1MTFjLnBkZiJ9'
   - title: Firma electrónica del Registro Civil
     url: 'https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo'
   - title: Ficha del trámite en la SPDP
@@ -37,21 +39,17 @@ El trámite es **gratuito**.
 
 El escrito de esta página es para que reclames tú, como titular de los datos. Si presentas el reclamo en nombre de otra persona, como su apoderado, el escrito debe incluir también tus datos y una copia del poder.
 
-## Dos caminos
+## Dónde presentarlo
 
-### 1. Por correo, con firma electrónica
+Desde el 24 de septiembre de 2026, la SPDP recibe los reclamos **solo en su canal digital**: un formulario electrónico en su página web o en el Sistema Nacional de Registro de Datos Personales (Res. SPDP-SPD-2026-0038-R, art. 2). Ya no se reciben en papel. <!-- TODO-LEGAL: enlazar el formulario de solicitudes del canal digital; solo se localizó el de denuncias, https://servicios.spdp.gob.ec/denuncia -->
 
-Envía todo a `solicitudes@spdp.gob.ec` **con firma electrónica válida**. No se aceptan firmas escaneadas ni dibujadas.
+El escrito de esta página reúne lo que te pedirá el formulario: copia sus datos en él o súbelo firmado. Si necesitas ayuda para usar el canal digital, la SPDP puede dártela en persona o a distancia.
 
-- Esfuerzo: necesitas una firma electrónica. La emite el Registro Civil, y también el Banco Central y otras entidades certificadoras.
-- Coste en el Registro Civil: en archivo, la primera vez, USD 31,05; en token, USD 31,05 más USD 25,30 del dispositivo; la renovación, USD 20,70. Tarifas consultadas en diciembre de 2026: revisa la [ficha del Registro Civil](https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo) porque cambian. El reclamo ante la SPDP es gratuito.
+### Cómo firmarlo
 
-### 2. En persona, en Quito
-
-Lleva todo al Balcón de Servicios SPDP, Plataforma Gubernamental de Gestión Financiera, Quito, de lunes a viernes de 08h30 a 17h00, y firma a mano.
-
-- Esfuerzo: ir en persona a Quito.
-- Coste: el trámite es gratuito.
+- **Con firma electrónica válida.** La emite el Registro Civil, y también el Banco Central y otras entidades certificadoras.
+- **Si no tienes firma electrónica**, imprime el escrito, fírmalo a mano, escanéalo y súbelo al canal digital. Guarda el original: la SPDP puede pedírtelo.
+- Coste de la firma electrónica en el Registro Civil: en archivo, la primera vez, USD 31,05; en token, USD 31,05 más USD 25,30 del dispositivo; la renovación, USD 20,70. Tarifas consultadas en diciembre de 2026: revisa la [ficha del Registro Civil](https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo) porque cambian. El reclamo ante la SPDP es gratuito.
 
 ## Si la SPDP te pide completar tu reclamo
 

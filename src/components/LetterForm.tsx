@@ -12,7 +12,6 @@ import { downloadBlob, MIME } from './files';
 
 const loadPdf = () => import('../lib/pdf');
 
-export const SPDP_EMAIL = 'solicitudes@spdp.gob.ec';
 
 export const ISSUES = {
   late: 'La empresa no respondió dentro del plazo.',
@@ -167,7 +166,6 @@ export default function LetterForm({
       signature: signatureLine,
     });
   const letter = useMemo(() => letterFor(''), [form, template]);
-  const recipient = variant === 'spdp' ? SPDP_EMAIL : form.company_email.trim();
 
   const set = (key: keyof FormState) => (event: Event) =>
     setForm({ ...form, [key]: (event.currentTarget as HTMLInputElement).value });
@@ -439,8 +437,9 @@ export default function LetterForm({
         {letter}
       </div>
       <p class="notice notice-draft" role="note">
-        Para enviarlo por correo a la SPDP, el PDF debe llevar tu firma electrónica válida; no se
-        aceptan firmas escaneadas. Si vas en persona, imprímelo y fírmalo a mano.
+        La SPDP recibe los reclamos solo en su canal digital. Copia ahí los datos de este escrito o
+        súbelo firmado con tu firma electrónica; si no la tienes, imprímelo, fírmalo a mano,
+        escanéalo y súbelo.
       </p>
     </>
   );
@@ -525,15 +524,19 @@ export default function LetterForm({
               </button>
             </li>
           )}
-          <li>
-            <a href={buildMailto(recipient, subject, letter)} onClick={openMail}>
-              Abrir mi correo
-            </a>
-          </li>
+          {variant === 'company' && (
+            <li>
+              <a href={buildMailto(form.company_email.trim(), subject, letter)} onClick={openMail}>
+                Abrir mi correo
+              </a>
+            </li>
+          )}
         </ul>
-        <p class="hint">
-          Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
-        </p>
+        {variant === 'company' && (
+          <p class="hint">
+            Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
+          </p>
+        )}
       </details>
 
       {done && variant === 'company' && (
