@@ -2,7 +2,7 @@
 
 Static, installable website (PWA) that helps people in Ecuador exercise their rights under the Ley Orgánica de Protección de Datos Personales (LOPDP) with a company: understand what they can ask for, generate the request, compute the response deadline, and escalate to the SPDP. Since v0.2, people can also describe their case in their own words: an assistant finds the relevant articles of the law and suggests which right to exercise, citing them.
 
-Production: <https://misdatos.ec> · Preview: <https://misdatos.pages.dev>
+Production: <https://misdatos.ec> · Previews: `https://pr-<number>-misdatos.misdatosec.workers.dev`
 
 > This tool is not legal advice. Pages marked `draft` are pending legal review.
 
@@ -36,7 +36,7 @@ Nothing from a case is stored: no database rows, logs or caches with its text. I
 
 ## Stack
 
-- Site: Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Pages.
+- Site: Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Workers static assets.
 - API: Python 3.12 · FastAPI · PostgreSQL with pgvector · fastembed (`multilingual-e5-large`, run on the server) · httpx to Cloudflare Workers AI · pytest with hypothesis and testcontainers · uv · ruff · mypy · Docker Compose.
 
 ## Getting started
@@ -116,7 +116,7 @@ Umami, cookie-free. Set the build-time variables `PUBLIC_UMAMI_SRC` (script URL)
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build, Playwright and Lighthouse CI on every PR and on `main`, then deploys to Cloudflare Pages (preview for PRs, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and a Pages project named `misdatos`. `public/_redirects` sends `www.misdatos.ec` to `misdatos.ec`.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build, Playwright and Lighthouse CI on every PR and on `main`, then deploys to Cloudflare Workers with `wrangler.jsonc` (a preview version per PR, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; `ops/DEPLOY.md` has the setup, including the redirect from `www.misdatos.ec` to `misdatos.ec`.
 
 ## Licenses
 

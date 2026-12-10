@@ -1,13 +1,16 @@
 # Deploy
 
-The site runs on Cloudflare Pages. The API, Postgres and `cloudflared` run with Docker Compose on an Oracle Cloud Always Free ARM64 VM. The VM opens no inbound ports: the tunnel connects out to Cloudflare.
+The site runs on Cloudflare Workers as static assets. The API, Postgres and `cloudflared` run with Docker Compose on an Oracle Cloud Always Free ARM64 VM. The VM opens no inbound ports: the tunnel connects out to Cloudflare.
 
 ## Cloudflare
 
 1. The `misdatos.ec` zone is Active in the project account.
 2. Zero Trust → Networks → Tunnels: create a tunnel named `misdatosec` (connector: Docker) and copy its token.
 3. In the tunnel, add a route (published application) `api.misdatos.ec` → service URL `http://api:8000`.
-4. Workers & Pages → Pages: create the project `misdatos` (direct upload), so previews match `MISDATOS_PREVIEW_ORIGIN_PATTERN`, and add the custom domains `misdatos.ec` and `www.misdatos.ec`. The CI workflow builds the site and deploys it with Wrangler: give the repository the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit only).
+4. The site is the Worker `misdatos` described in `wrangler.jsonc`, on the account subdomain `misdatosec.workers.dev`. Create it once from a local build: `pnpm build && npx wrangler deploy`. Then:
+   - give the repository the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Account: Workers Scripts: Edit only). The CI workflow deploys `main` with `wrangler deploy` and uploads each PR as a version with the preview alias `pr-<number>`, served at `https://pr-<number>-misdatos.misdatosec.workers.dev`, which `MISDATOS_PREVIEW_ORIGIN_PATTERN` allows;
+   - in the Worker, Settings → Domains & Routes: add the custom domains `misdatos.ec` and `www.misdatos.ec`;
+   - in the zone, Rules → Redirect Rules: redirect `www.misdatos.ec/*` to `https://misdatos.ec/${1}` with 301, keeping the query string.
 5. The Workers AI token keeps only the Workers AI scope.
 
 ## VM

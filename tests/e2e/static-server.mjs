@@ -29,7 +29,7 @@ const globalHeaders = Object.fromEntries(
     ),
 );
 
-/** Clean URLs like Cloudflare Pages: /plazos serves plazos.html. */
+/** Clean URLs like Cloudflare static assets: /plazos serves plazos.html. */
 async function resolve(pathname) {
   const clean = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '');
   for (const candidate of [clean, `${clean}.html`, join(clean, 'index.html')]) {
