@@ -41,10 +41,10 @@
   --color-spark: #b8901c;
   --color-surface: #efe7d8;
   --color-warm-tint: color-mix(in srgb, var(--color-sun) 30%, var(--color-paper));
+  --color-blank: color-mix(in srgb, var(--color-sun) 32%, var(--color-bg));
+  --color-blank-filled: color-mix(in srgb, var(--color-sun) 14%, var(--color-bg));
   --color-border: #d9cfbd;
   --color-field: #8a8172;
-  --color-warning-bg: #fff4d6;
-  --color-warning-text: #5c4100;
   --color-error: #a3141a;
   --color-success: #0e6b3a;
   --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
@@ -332,7 +332,7 @@ button {
   border-radius: var(--radius);
   border: 2px solid var(--color-action);
   background: var(--color-action);
-  color: #fff;
+  color: var(--color-bg);
   font: inherit;
   font-weight: 700;
   text-decoration: none;
@@ -344,7 +344,7 @@ button {
 button:hover {
   background: var(--color-action-dark);
   border-color: var(--color-action-dark);
-  color: #fff;
+  color: var(--color-bg);
 }
 
 .button-secondary,
@@ -648,7 +648,7 @@ fieldset {
   border: 0;
   border-bottom: 2px dashed var(--color-field);
   border-radius: var(--radius-paper) var(--radius-paper) 0 0;
-  background: color-mix(in srgb, var(--color-sun) 32%, var(--color-bg));
+  background: var(--color-blank);
 }
 
 .sheet .blank::placeholder {
@@ -657,7 +657,7 @@ fieldset {
 }
 
 .sheet .blank:not(:placeholder-shown) {
-  background: color-mix(in srgb, var(--color-sun) 14%, var(--color-bg));
+  background: var(--color-blank-filled);
   border-bottom: 2px solid var(--color-field);
 }
 
@@ -810,7 +810,7 @@ fieldset {
   border: 2px dashed var(--color-border);
   border-radius: var(--radius);
   touch-action: none;
-  background: #fff;
+  background: var(--color-bg);
 }
 
 .watermark-preview canvas,
