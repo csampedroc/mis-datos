@@ -1,12 +1,5 @@
 import { expect, test } from '@playwright/test';
-import {
-  downloadText,
-  fillLetter,
-  fillComplaint,
-  showOtherOutputs,
-  waitForHydration,
-  watchCsp,
-} from './helpers';
+import { downloadText, fillLetter, showOtherOutputs, waitForHydration, watchCsp } from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
@@ -82,40 +75,6 @@ test('"Borrar todo" clears the form', async ({ page }) => {
   await page.getByRole('button', { name: 'Borrar todo' }).click();
   await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue('');
   await expect(page.getByLabel('Número de cédula')).toHaveValue('');
-});
-
-test('generates the SPDP complaint letter', async ({ page }) => {
-  await page.goto('/reclamar');
-  await fillComplaint(
-    page,
-    { name: 'Ana Pérez', cedula: '1710034065', company: 'Acme', text: 'quito' },
-    { right: 'acceso', issue: 'La empresa negó mi solicitud.' },
-  );
-  const preview = page.getByTestId('letter-preview');
-  for (const text of [
-    'Superintendencia de Protección de Datos Personales',
-    'Correo electrónico: quito@example.com',
-    'Teléfono: 0991234567',
-    'Domicilio legal: Calle quito',
-    'Razón social o nombres: Acme',
-    'Nombre comercial: quito comercial',
-    'RUC o número de identificación: 1790012345001',
-    'Correo electrónico: datos@quito.example',
-    'Domicilio legal: Avenida quito',
-    'El 2 de noviembre de 2026 envié a Acme una solicitud para ejercer mi derecho de acceso. La empresa negó mi solicitud.',
-    'reconocido en el artículo 13 de la LOPDP',
-    'Copia de la respuesta de la empresa.',
-    'Recibiré notificaciones en: quito@example.com',
-  ]) {
-    await expect(preview).toContainText(text);
-  }
-  const { download, body } = await downloadText(page, () =>
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
-  );
-  expect(download.suggestedFilename()).toBe('reclamo-spdp.pdf');
-  expect(body.startsWith('%PDF-')).toBe(true);
-  await showOtherOutputs(page);
-  await expect(page.getByRole('link', { name: 'Abrir mi correo' })).toHaveCount(0);
 });
 
 test('a failed generation announces the error and focuses the first missing field', async ({

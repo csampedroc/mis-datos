@@ -519,7 +519,11 @@ fieldset {
   }
 }
 
-.letter-preview {
+.filing-steps > li {
+  margin-bottom: 2rem;
+}
+
+.text-block {
   white-space: pre-wrap;
   font-family: var(--font-letter);
   background: var(--color-bg);
@@ -691,7 +695,7 @@ fieldset {
   font: 600 1.6rem var(--font-hand);
 }
 
-.more-outputs summary {
+:is(.more-outputs, .fold) summary {
   cursor: pointer;
   color: var(--color-primary);
   font-weight: 700;
@@ -790,38 +794,6 @@ fieldset {
   }
 }
 
-.step-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.step-nav > button:only-child:not(.link-button) {
-  margin-left: auto;
-}
-
-.step-intro {
-  margin: 0 0 1.25rem;
-}
-
-.step-bar {
-  height: 0.5rem;
-  margin: 0 0 1.25rem;
-  border-radius: 999px;
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.step-bar span {
-  display: block;
-  height: 100%;
-  background: var(--color-primary);
-  transform-origin: left;
-  transform: scaleX(var(--done, 0));
-}
-
 .searching {
   position: relative;
   overflow: hidden;
@@ -833,10 +805,6 @@ fieldset {
     transition:
       background-color var(--motion-fade) var(--motion-settle),
       border-color var(--motion-fade) var(--motion-settle);
-  }
-
-  .step-bar span {
-    transition: transform var(--motion-arrive) var(--motion-settle);
   }
 
   .searching::after {

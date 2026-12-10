@@ -6,7 +6,7 @@ import {
   showOtherOutputs,
   answerTriage,
   fillLetter,
-  fillComplaint,
+  fillFilingHelper,
   TRIAGE_URL,
   waitForHydration,
 } from './helpers';
@@ -119,15 +119,14 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   ]);
 
   await page.goto('/reclamar');
-  await fillComplaint(
-    page,
-    { name: 'ZZTESTNOMBRE', cedula: '1710034065', company: 'ZZTESTEMPRESA', text: 'ZZTESTPARTE' },
-    { right: 'oposicion', issue: 'La empresa no respondió dentro del plazo.' },
-  );
-  await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
-  ]);
+  await fillFilingHelper(page, {
+    company: 'ZZTESTEMPRESA',
+    right: 'oposicion',
+    issue: 'La empresa no respondió dentro del plazo.',
+  });
+  if (browserName === 'chromium') {
+    await page.getByRole('button', { name: 'Copiar los hechos' }).click();
+  }
 
   await page.goto('/cuentame');
   await waitForHydration(page);

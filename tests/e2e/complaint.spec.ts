@@ -1,36 +1,69 @@
 import { expect, test } from '@playwright/test';
-import { NEXT, waitForHydration } from './helpers';
-
-const DATE_LABEL = 'Fecha en que enviaste la solicitud a la empresa';
+import { SPDP_FILING_URL } from '../../src/config/spdp';
+import { fillFilingHelper, waitForHydration } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/reclamar');
   await waitForHydration(page);
 });
 
-test('"Siguiente" checks only the current step, then focuses the next one', async ({ page }) => {
-  await page.getByRole('button', { name: NEXT.parties }).click();
-  await expect(page.getByText('Elige qué derecho pediste.')).toBeVisible();
-  await expect(page.getByText('Escribe tu teléfono.')).toHaveCount(0);
-  await expect(page.getByLabel('¿Qué derecho pediste?')).toBeFocused();
-  await page.getByLabel('¿Qué derecho pediste?').selectOption('acceso');
-  await page.getByLabel(DATE_LABEL).fill('2026-11-02');
-  await page.getByLabel('La empresa negó mi solicitud.').check();
-  await page.getByRole('button', { name: NEXT.parties }).click();
-  await expect(page.getByRole('heading', { name: 'Paso 2 de 4: tus datos' })).toBeFocused();
-  await expect(page.getByLabel(DATE_LABEL)).toHaveCount(0);
+test('the steps link to the SPDP online form', async ({ page }) => {
+  const link = page.getByRole('link', { name: 'formulario en línea de la SPDP' });
+  await expect(link).toHaveAttribute('href', SPDP_FILING_URL);
 });
 
-test('"Atrás" keeps what was typed', async ({ page }) => {
-  await page.getByLabel('¿Qué derecho pediste?').selectOption('acceso');
-  await page.getByLabel(DATE_LABEL).fill('2026-11-02');
-  await page.getByLabel('La empresa negó mi solicitud.').check();
-  await page.getByRole('button', { name: NEXT.parties }).click();
-  await page.getByLabel('Nombres y apellidos completos').fill('Ana Pérez');
-  await page.getByRole('button', { name: 'Atrás' }).click();
-  await expect(page.getByLabel(DATE_LABEL)).toHaveValue('2026-11-02');
-  await page.getByRole('button', { name: NEXT.parties }).click();
-  await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue('Ana Pérez');
+test('the SPDP form makes the document, so the page offers no complaint letter', async ({
+  page,
+}) => {
+  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(0);
+});
+
+const CASES = [
+  [
+    'La empresa no respondió dentro del plazo.',
+    'El 2 de noviembre de 2026 pedí a Acme ejercer mi derecho de acceso, reconocido en el artículo 13 de la Ley Orgánica de Protección de Datos Personales (LOPDP). La empresa no respondió dentro del plazo.',
+  ],
+  [
+    'La empresa negó mi solicitud.',
+    'El 2 de noviembre de 2026 pedí a Acme ejercer mi derecho de acceso, reconocido en el artículo 13 de la Ley Orgánica de Protección de Datos Personales (LOPDP). La empresa negó mi solicitud.',
+  ],
+] as const;
+
+for (const [issue, facts] of CASES) {
+  test(`the helper writes the facts when "${issue}"`, async ({ page }) => {
+    await fillFilingHelper(page, { company: 'Acme', right: 'acceso', issue });
+    await expect(page.getByTestId('filing-facts')).toHaveText(facts);
+  });
+}
+
+test('the helper writes the request and copies each text as shown', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium grants clipboard reads.');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fillFilingHelper(page, {
+    company: 'Acme',
+    right: 'acceso',
+    issue: 'La empresa negó mi solicitud.',
+  });
+  const request = page.getByTestId('filing-request');
+  await expect(request).toHaveText(
+    'Solicito que la Superintendencia de Protección de Datos Personales disponga que Acme atienda mi solicitud de ejercicio del derecho de acceso.',
+  );
+  for (const [button, text] of [
+    ['Copiar los hechos', page.getByTestId('filing-facts')],
+    ['Copiar la petición', request],
+  ] as const) {
+    await page.getByRole('button', { name: button }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.innerText());
+  }
+});
+
+test('the helper waits for every answer before writing', async ({ page }) => {
+  await page.getByLabel('Nombre de la empresa').fill('Acme');
+  await expect(page.getByTestId('filing-facts')).toHaveCount(0);
 });
 
 const ACRONYMS = [

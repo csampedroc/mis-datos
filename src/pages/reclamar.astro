@@ -1,14 +1,14 @@
 ---
 import { getEntry, render } from 'astro:content';
-import LetterForm from '../components/LetterForm';
+import FilingHelper from '../components/FilingHelper';
 import Sources from '../components/Sources.astro';
 import Base from '../layouts/Base.astro';
+import { SPDP_FILE_LIMIT_MB, SPDP_FILING_URL } from '../config/spdp';
 import { loadContent } from '../lib/content';
 import { rightArticles, rightNames } from '../lib/right-names';
 
-const { rights, templates } = await loadContent();
+const { rights } = await loadContent();
 const guide = (await getEntry('escalation', 'escalation'))!;
-const template = templates.find((t) => t.data.id === 'spdp')!;
 const { Content } = await render(guide);
 const faq = (name: string, text: string) => ({
   '@type': 'Question',
@@ -27,7 +27,7 @@ const jsonLd = {
     faq('¿Cuánto cuesta reclamar ante la SPDP?', 'El trámite es gratuito.'),
     faq(
       '¿Cómo envío el reclamo?',
-      'En el canal digital de la SPDP, con firma electrónica válida o, si no la tienes, con firma manuscrita escaneada (Res. SPDP-SPD-2026-0038-R).',
+      'En el formulario en línea de la SPDP: genera ahí el documento, fírmalo con firma electrónica o, si no la tienes, a mano, y súbelo escaneado (Res. SPDP-SPD-2026-0038-R).',
     ),
   ],
 };
@@ -35,25 +35,110 @@ const jsonLd = {
 
 <Base
   title="Cómo reclamar ante la SPDP si una empresa no respeta tus datos"
-  description="Qué hacer si una empresa no responde tu solicitud de datos personales en Ecuador: qué reunir, cómo enviarlo a la SPDP y un escrito listo para completar."
+  description="Qué hacer si una empresa no responde tu solicitud de datos personales en Ecuador: qué reunir, cómo presentarlo en el formulario de la SPDP y textos listos para copiar."
   jsonLd={jsonLd}
 >
   <h1>{guide.data.title}</h1>
   <Content />
-  <h2>Escrito para la SPDP</h2>
-  <p>
-    Son cuatro pasos. Al final revisas el escrito y lo descargas.
-  </p>
-  <p class="hint">Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.</p>
-  <LetterForm
-    client:load
-    variant="spdp"
-    rightNames={rightNames(rights.map((r) => r.data))}
-    rightArticles={rightArticles(rights.map((r) => r.data))}
-    template={template.body ?? ''}
-    subject={template.data.subject}
-    defaultRequest={template.data.default_request}
-  />
+  <h2>Paso a paso</h2>
+  <p>Son cinco pasos y no tienes que ir a ninguna oficina.</p>
+  <ol class="filing-steps">
+    <li>
+      <h3>Reúne lo que necesitas</h3>
+      <ul>
+        <li>
+          La carta que enviaste a la empresa, con la prueba de su envío o recepción (por ejemplo, el
+          correo enviado) y su respuesta, si te respondió. El formulario la pide siempre y, si la
+          empresa no respondió, es tu prueba (Res. SPDP-SPDP-2024-0013-R, art. 17).
+        </li>
+        <li>
+          Copia legible de tu cédula o pasaporte. Puedes <a href="/cedula">ponerle marca de agua</a>
+          .
+        </li>
+        <li>El RUC de la empresa y, si lo conoces, el nombre de su representante legal.</li>
+      </ul>
+      <details class="fold">
+        <summary>¿Reclamas en nombre de otra persona?</summary>
+        <p>
+          Esta guía es para que reclames tú, como titular de los datos. Si lo haces como apoderado
+          de otra persona, necesitarás también tus datos y una copia del poder.
+        </p>
+      </details>
+    </li>
+    <li>
+      <h3>Llena el formulario de la SPDP</h3>
+      <p>
+        Desde el 24 de septiembre de 2026, la SPDP recibe los reclamos solo en su canal digital; ya
+        no en papel ni por correo (Res. SPDP-SPD-2026-0038-R, art. 2). Si necesitas ayuda para
+        usarlo, la SPDP puede dártela en persona o a distancia.
+      </p>
+      <p>
+        Abre el{' '}
+        <a href={SPDP_FILING_URL} rel="noopener noreferrer">
+          formulario en línea de la SPDP
+        </a>{' '}
+        y llena tus datos, los de la empresa (la busca por su RUC) y el derecho. Para el relato de
+        los hechos y la petición concreta, responde estas preguntas y copia los textos.
+      </p>
+      <p class="hint">
+        Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.
+      </p>
+      <FilingHelper
+        client:load
+        rightNames={rightNames(rights.map((r) => r.data))}
+        rightArticles={rightArticles(rights.map((r) => r.data))}
+      />
+      <p>Al final, pulsa «Generar documento» y descarga el PDF que arma el formulario.</p>
+    </li>
+    <li>
+      <h3>Fírmalo</h3>
+      <ul>
+        <li>
+          <strong>Si no tienes firma electrónica</strong>, imprímelo, fírmalo a mano y escanea o
+          fotografía todas las páginas, que se lean bien, en un solo PDF. Guarda el original: la
+          SPDP puede pedírtelo.
+        </li>
+        <li>
+          <strong>Si tienes firma electrónica</strong>, firma el PDF con ella.
+        </li>
+      </ul>
+      <details class="fold">
+        <summary>¿Cuánto cuesta la firma electrónica?</summary>
+        <p>
+          La emite el Registro Civil, y también el Banco Central y otras entidades certificadoras.
+          En el Registro Civil: en archivo, la primera vez, USD 31,05; en token, USD 31,05 más USD
+          25,30 del dispositivo; la renovación, USD 20,70. Tarifas consultadas en diciembre de 2026:
+          revisa la{' '}
+          <a
+            href="https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo"
+            rel="noopener noreferrer"
+          >
+            ficha del Registro Civil
+          </a>{' '}
+          porque cambian. No la necesitas para reclamar.
+        </p>
+      </details>
+    </li>
+    <li>
+      <h3>Súbelo</h3>
+      <p>
+        Sube el documento firmado, la carta que enviaste a la empresa y, si firmaste a mano, la
+        copia de tu cédula. Cada archivo, en PDF de hasta {SPDP_FILE_LIMIT_MB} MB.
+      </p>
+    </li>
+    <li>
+      <h3>Guarda la constancia</h3>
+      <p>
+        Tu reclamo cuenta como presentado solo cuando recibes la constancia de recepción, con la
+        fecha y la hora, en el correo que pusiste en el formulario (Res. SPDP-SPD-2026-0038-R, art.
+        2). Guárdala.
+      </p>
+      <p>
+        Si a tu reclamo le falta algo, la SPDP te lo notificará y tendrás <strong>5 días</strong>{' '}
+        para corregirlo; si no lo haces, se archiva (Res. SPDP-SPDP-2024-0013-R, art. 19).
+      </p>
+    </li>
+  </ol>
   <Sources sources={guide.data.sources} />
 </Base>
 
