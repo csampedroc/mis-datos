@@ -34,8 +34,11 @@ const spam = [
 
 const letterDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long' }).format(new Date());
 const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
-const sparkPath =
-  'M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z';
+const sparks = [
+  'M11.9 3.8c0.45 6.75 1.8 8.73 9 9c-6.75 0.45 -8.73 1.8 -9 9c-0.45 -6.75 -1.8 -8.73 -9 -9c6.75 -0.45 8.73 -1.8 9 -9Z',
+  'M3.9 2.5c0.2 3.07 0.82 3.98 4.1 4.1c-3.07 0.2 -3.98 0.82 -4.1 4.1c-0.2 -3.07 -0.82 -3.98 -4.1 -4.1c3.07 -0.2 3.98 -0.82 4.1 -4.1Z',
+  'M18.9 5.3c0.14 2.1 0.56 2.72 2.8 2.8c-2.1 0.14 -2.72 0.56 -2.8 2.8c-0.14 -2.1 -0.56 -2.72 -2.8 -2.8c2.1 -0.14 2.72 -0.56 2.8 -2.8Z',
+];
 ---
 
 <Base
@@ -67,8 +70,10 @@ const sparkPath =
         </svg>
       </a>
       <a class="alt" href="/cuentame">
-        <svg class="spark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d={sparkPath}></path>
+        <svg class="spark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          {sparks.map((d) => (
+            <path d={d}></path>
+          ))}
         </svg>
         Cuéntale tu caso a nuestro asistente con IA
       </a>
@@ -226,10 +231,7 @@ const sparkPath =
 
   .spark {
     flex: none;
-    fill: var(--color-sun);
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linejoin: round;
+    fill: var(--color-spark);
   }
 
   .scene {
