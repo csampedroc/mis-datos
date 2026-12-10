@@ -58,6 +58,10 @@ def report(model: str, runs: list[Run]) -> int:
         if (kind, right) != (r.case.expected_kind, r.case.expected_right):
             want = f"{r.case.expected_kind}/{r.case.expected_right}"
             print(f"MISS {r.case.id}: want {want}, got {kind}/{right} {r.body.get('reason', '')}")
+        ids = [c["chunk_id"] for c in r.body.get("citations", [])]
+        off = [c for c in ids if not pertinent(c, r.case)]
+        if r.case.must_cite_any and off:
+            print(f"OFF-TARGET {r.case.id}: cited {off}, want {r.case.must_cite_any}")
     rights = [r for r in runs if r.case.expected_right]
     cited = [
         pertinent(c["chunk_id"], r.case)
