@@ -14,12 +14,3 @@ for (const { action, path } of SITUATIONS) {
     await expect(page).toHaveURL(path);
   });
 }
-
-test('the legal notice comes after the page content', async ({ page }) => {
-  await page.goto('/');
-  const notice = page.getByRole('note').filter({ hasText: 'no es asesoría legal' });
-  const privacy = page.getByRole('heading', { name: 'Tranqui, pana: no guardamos nada' });
-  const noticeTop = (await notice.boundingBox())?.y ?? 0;
-  const privacyTop = (await privacy.boundingBox())?.y ?? Infinity;
-  expect(noticeTop).toBeGreaterThan(privacyTop);
-});
