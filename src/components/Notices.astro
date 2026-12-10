@@ -5,6 +5,15 @@ interface Props {
 const { draft = false } = Astro.props;
 ---
 
-<p class="notice" role="note">
-  {draft && <strong>Borrador pendiente de revisión.</strong>} Esta herramienta no es asesoría legal.
+<p class="notice page-notice" role="note">
+  <svg class="notice-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.5"></circle>
+    <path d="M12 11v6M12 7.5v.01"></path>
+  </svg>
+  <span>
+    {draft && <strong>En revisión</strong>}
+    {draft && 'Un abogado aún no revisa este contenido. '}
+    Esta herramienta no es asesoría legal y no reemplaza a un abogado.{' '}
+    <a href="/aviso-legal">Aviso legal</a>
+  </span>
 </p>
