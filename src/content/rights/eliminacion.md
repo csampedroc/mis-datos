@@ -1,7 +1,8 @@
 ---
 id: eliminacion
 title: 'Derecho de eliminación'
-seo_title: 'Cómo pedirle a una empresa que borre tus datos en Ecuador'
+seo_title: 'Cómo pedir que una empresa borre tus datos en Ecuador'
+description: 'Pide a una empresa que borre tus datos, por ejemplo si retiras tu consentimiento (art. 15 LOPDP). Es gratis: escribe tu solicitud en un minuto.'
 article: 'Art. 15 LOPDP'
 deadline_rule: lopdp_15
 summary: 'Pide a una empresa que borre tus datos. Es gratuito.'

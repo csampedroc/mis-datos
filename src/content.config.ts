@@ -18,6 +18,7 @@ const rights = defineCollection({
     id: z.enum(RIGHT_IDS),
     title: z.string(),
     seo_title: z.string(),
+    description: z.string(),
     article: z.string(),
     deadline_rule: z.string().nullable(),
     summary: z.string(),

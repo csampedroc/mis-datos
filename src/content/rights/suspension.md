@@ -1,7 +1,8 @@
 ---
 id: suspension
 title: 'Derecho a la suspensión del tratamiento'
-seo_title: 'Cómo pedirle a una empresa que suspenda el uso de tus datos en Ecuador'
+seo_title: 'Cómo pedir que suspendan el uso de tus datos en Ecuador'
+description: 'Pide a una empresa que suspenda el uso de tus datos, por ejemplo mientras revisa si son exactos (art. 19 LOPDP). Escribe tu solicitud en un minuto, gratis.'
 article: 'Art. 19 LOPDP'
 deadline_rule: null
 summary: 'Pide a una empresa que suspenda el tratamiento de tus datos.'

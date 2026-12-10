@@ -1,7 +1,8 @@
 ---
 id: acceso
 title: 'Derecho de acceso'
-seo_title: 'Cómo pedirle a una empresa que te diga qué datos tiene de ti en Ecuador'
+seo_title: 'Cómo saber qué datos tiene una empresa de ti en Ecuador'
+description: 'Pide gratis a una empresa que te diga qué datos tuyos tiene, sin explicar el motivo (art. 13 LOPDP). Escribe tu solicitud en un minuto, sin registrarte.'
 article: 'Art. 13 LOPDP'
 deadline_rule: lopdp_15
 summary: 'Pide a una empresa que te diga qué datos tuyos tiene.'
