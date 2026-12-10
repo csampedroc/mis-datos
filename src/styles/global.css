@@ -13,6 +13,13 @@
 }
 
 @font-face {
+  font-family: Caveat;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/caveat-600.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Bricolage Grotesque';
   font-weight: 700 800;
   font-display: swap;
@@ -29,6 +36,7 @@
   --color-primary-soft: #dbe4ff;
   --color-action: #c2410c;
   --color-action-dark: #7c2a08;
+  --color-marker: #f26b3a;
   --color-sun: #ffd84d;
   --color-surface: #efe7d8;
   --color-border: #d9cfbd;
@@ -39,10 +47,14 @@
   --color-success: #0e6b3a;
   --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-hand: Caveat, cursive;
   --font-letter: Georgia, 'Times New Roman', serif;
+  --shadow-paper: 0 10px 20px -12px rgb(20 20 19 / 55%);
   --radius: 14px;
+  --radius-paper: 4px;
   --space: 1rem;
   --max-width: 44rem;
+  --max-width-wide: 68rem;
   font-family: var(--font-body);
   font-size: 100%;
   line-height: 1.55;
@@ -75,6 +87,10 @@ main {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: var(--space);
+}
+
+main.wide {
+  max-width: var(--max-width-wide);
 }
 
 h1,
