@@ -60,8 +60,8 @@ export default function SignaturePad({ onChange }: Props) {
   return (
     <div class="signature card">
       <p id="signature-help" class="hint">
-        La firma dibujada sirve si la empresa la pide; no reemplaza la firma electrónica que exige
-        la SPDP para reclamar.
+        La firma dibujada sirve si la empresa la pide. Para reclamar ante la SPDP necesitarás firmar
+        a mano el documento impreso (o usar firma electrónica, si la tienes).
       </p>
       <canvas
         ref={canvasRef}
