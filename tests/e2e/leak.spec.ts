@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
-import { answerTriage, fillLetter, fillSpdpParties, TRIAGE_URL, waitForHydration } from './helpers';
+import {
+  CASE_LABEL,
+  answerTriage,
+  fillLetter,
+  fillSpdpParties,
+  TRIAGE_URL,
+  waitForHydration,
+} from './helpers';
 
 const SENTINELS = [
   '1710034065',
@@ -126,7 +133,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
 
   await page.goto('/cuentame');
   await waitForHydration(page);
-  await page.getByLabel('Cuéntanos qué pasó').fill('Me llaman a diario. Mi cédula es 1710034065.');
+  await page.getByLabel(CASE_LABEL).fill('Me llaman a diario. Mi cédula es 1710034065.');
   await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
   await page.getByRole('button', { name: 'Enviar' }).click();
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
