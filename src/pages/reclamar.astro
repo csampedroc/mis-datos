@@ -10,7 +10,6 @@ const { rights, templates } = await loadContent();
 const guide = (await getEntry('escalation', 'escalation'))!;
 const template = templates.find((t) => t.data.id === 'spdp')!;
 const { Content } = await render(guide);
-const draft = guide.data.status === 'draft' || template.data.status === 'draft';
 const faq = (name: string, text: string) => ({
   '@type': 'Question',
   name,
@@ -37,7 +36,6 @@ const jsonLd = {
 <Base
   title="Cómo reclamar ante la SPDP si una empresa no respeta tus datos"
   description="Qué hacer si una empresa no responde tu solicitud de datos personales en Ecuador: qué reunir, cómo enviarlo a la SPDP y un escrito listo para completar."
-  notice={draft ? 'draft' : 'legal'}
   jsonLd={jsonLd}
 >
   <h1>{guide.data.title}</h1>

@@ -7,8 +7,8 @@ import { REPO_URL } from '../lib/repo';
 interface Props {
   title: string;
   description: string;
-  /** Content pages show the legal notice; draft pages also show the draft banner. */
-  notice?: 'none' | 'legal' | 'draft';
+  /** Content pages show the legal notice. */
+  notice?: 'none' | 'legal';
   jsonLd?: Record<string, unknown>;
   /** Landing layouts use the wide column; reading pages keep the text measure. */
   wide?: boolean;
@@ -116,7 +116,7 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
     </header>
     <main id="contenido" class:list={{ wide }}>
       <slot />
-      {notice !== 'none' && <Notices draft={notice === 'draft'} />}
+      {notice !== 'none' && <Notices />}
     </main>
     <footer class="site-footer">
       <nav aria-label="Pie de página">

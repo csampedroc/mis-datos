@@ -117,11 +117,3 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
   await send();
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
 });
-
-test('a draft page shows one notice with both warnings', async ({ page }) => {
-  await page.goto('/cuentame');
-  const notes = page.getByRole('note');
-  await expect(notes).toHaveCount(1);
-  await expect(notes).toContainText('Un abogado aún no revisa este contenido.');
-  await expect(notes).toContainText('no es asesoría legal');
-});
