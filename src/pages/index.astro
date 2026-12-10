@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Notices from '../components/Notices.astro';
 import calmFace from '../assets/faces/calm.svg?raw';
 import seriousFace from '../assets/faces/serious.svg?raw';
+import solemnFace from '../assets/faces/solemn.svg?raw';
 import suspiciousFace from '../assets/faces/suspicious.svg?raw';
 
 const situations = [
@@ -84,14 +85,15 @@ const sparks = [
     <div
       class="scene"
       role="img"
-      aria-label="Una mujer mira su celular con desconfianza, rodeada de mensajes de una empresa, y pregunta: ¿Y mis datos? A su lado, su solicitud para que dejen de usar sus datos, lista para enviar."
+      aria-label="Una mujer recibe mensajes de una empresa a la que nunca dio su número y pregunta: ¿Y mis datos? Su solicitud para que dejen de usar sus datos queda lista para enviar, los mensajes quedan tachados y ella sonríe tranquila."
     >
       <div class="disc"></div>
       <div class="peep">
         <img src="/illustrations/peep.svg" alt="" width="750" height="1250" fetchpriority="high" />
-        <span class="face calm" set:html={calmFace} />
         <span class="face serious" set:html={seriousFace} />
+        <span class="face solemn" set:html={solemnFace} />
         <span class="face suspicious" set:html={suspiciousFace} />
+        <span class="face calm" set:html={calmFace} />
       </div>
       <p class="bubble">¿Y mis datos?</p>
       <div class="chat">
@@ -312,8 +314,9 @@ const sparks = [
     height: 100%;
   }
 
-  .calm,
-  .serious {
+  .serious,
+  .solemn,
+  .suspicious {
     opacity: 0;
   }
 
@@ -364,6 +367,7 @@ const sparks = [
   }
 
   .msg {
+    text-decoration: line-through 2px var(--color-action);
     margin: 0;
     background: var(--color-bg);
     border: 2px solid var(--color-text);
@@ -543,25 +547,34 @@ const sparks = [
   }
 
   .will-play {
-    --first-message-at: 1.2s;
-    --message-gap: 2.4s;
-    --question-at: 7.2s;
-    --scene-arrive: 800ms;
+    --first-message-at: 1s;
+    --message-gap: 2s;
+    --question-at: 6s;
+    --letter-at: 7s;
+    --resolve-at: 8s;
+    --strike-gap: 0.3s;
+    --scene-arrive: 700ms;
     --face-swap: 0s;
     --second-message-at: calc(var(--first-message-at) + var(--message-gap));
     --third-message-at: calc(var(--first-message-at) + var(--message-gap) * 2);
   }
 
   .will-play .msg {
-    animation: arrive var(--scene-arrive) var(--motion-settle) var(--first-message-at) backwards;
+    --arrive-at: var(--first-message-at);
+    --strike-at: var(--resolve-at);
+    animation:
+      arrive var(--scene-arrive) var(--motion-settle) var(--arrive-at) backwards,
+      strike var(--scene-arrive) var(--motion-settle) var(--strike-at) backwards;
   }
 
   .will-play .msg:nth-child(3) {
-    animation-delay: var(--second-message-at);
+    --arrive-at: var(--second-message-at);
+    --strike-at: calc(var(--resolve-at) + var(--strike-gap));
   }
 
   .will-play .msg:nth-child(4) {
-    animation-delay: var(--third-message-at);
+    --arrive-at: var(--third-message-at);
+    --strike-at: calc(var(--resolve-at) + var(--strike-gap) * 2);
   }
 
   .will-play .bubble,
@@ -569,25 +582,46 @@ const sparks = [
     animation: appear var(--scene-arrive) var(--motion-settle) var(--question-at) backwards;
   }
 
-  .will-play .calm {
-    animation: vanish var(--face-swap) var(--second-message-at) backwards;
+  .will-play .letter {
+    animation: appear var(--scene-arrive) var(--motion-settle) var(--letter-at) backwards;
+  }
+
+  .will-play .stamp,
+  .will-play .note-letter {
+    animation: appear var(--scene-arrive) var(--motion-settle) var(--resolve-at) backwards;
   }
 
   .will-play .serious {
+    animation: vanish var(--face-swap) var(--second-message-at) backwards;
+  }
+
+  .will-play .solemn {
     animation:
       appear var(--face-swap) var(--second-message-at) both,
       vanish var(--face-swap) var(--third-message-at) forwards;
   }
 
   .will-play .suspicious {
-    animation: appear var(--face-swap) var(--third-message-at) backwards;
+    animation:
+      appear var(--face-swap) var(--third-message-at) both,
+      vanish var(--face-swap) var(--resolve-at) forwards;
   }
 
-  .will-play :is(.msg, .bubble, .note-spam, .face) {
+  .will-play .calm {
+    animation: appear var(--face-swap) var(--resolve-at) backwards;
+  }
+
+  .will-play :is(.msg, .bubble, .note-spam, .letter, .stamp, .note-letter, .face) {
     animation-play-state: paused;
   }
 
-  .playing :is(.msg, .bubble, .note-spam, .face) {
+  .playing :is(.msg, .bubble, .note-spam, .letter, .stamp, .note-letter, .face) {
     animation-play-state: running;
+  }
+
+  @keyframes strike {
+    from {
+      text-decoration-color: transparent;
+    }
   }
 </style>
