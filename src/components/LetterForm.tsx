@@ -7,6 +7,7 @@ import { buildLetterPdf, SIGNATURE_MARK } from '../lib/pdf';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
+import LetterSheet from './LetterSheet';
 import SignaturePad from './SignaturePad';
 import { downloadBlob, MIME } from './files';
 
@@ -55,8 +56,8 @@ const emptyForm = (defaultRequest: string, rightId?: RightId) => ({
   issue: '' as keyof typeof ISSUES | '',
 });
 
-type FormState = ReturnType<typeof emptyForm>;
-type Errors = Partial<Record<keyof FormState, string>>;
+export type FormState = ReturnType<typeof emptyForm>;
+export type Errors = Partial<Record<keyof FormState, string>>;
 
 function validate(form: FormState, variant: Props['variant']): Errors {
   const errors: Errors = {};
@@ -114,7 +115,7 @@ export default function LetterForm({
   const [status, setStatus] = useState('');
   const [statusIsError, setStatusIsError] = useState(false);
   const [errorRound, setErrorRound] = useState(0);
-  const [padKey, setPadKey] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
   const analyticsRight = variant === 'spdp' ? 'spdp' : rightId!;
 
   useEffect(() => {
@@ -219,7 +220,7 @@ export default function LetterForm({
     setErrors({});
     setDone(false);
     announce('Formulario borrado.');
-    setPadKey(padKey + 1);
+    setResetKey(resetKey + 1);
   };
 
   const field = (
@@ -266,8 +267,8 @@ export default function LetterForm({
     </div>
   );
 
-  return (
-    <form autocomplete="off" onSubmit={(event) => event.preventDefault()} noValidate>
+  const spdpFields = (
+    <>
       <h2>Tus datos</h2>
       {field('full_name', 'Nombres y apellidos completos')}
       <fieldset>
@@ -294,83 +295,63 @@ export default function LetterForm({
         {},
         'Donde quieres recibir la respuesta.',
       )}
-      {variant === 'spdp' && (
-        <>
-          {field('applicant_email', 'Tu correo electrónico', { type: 'email', inputMode: 'email' })}
-          {field('applicant_phone', 'Tu teléfono', { type: 'tel', inputMode: 'tel' })}
-          {field('applicant_address', 'Tu domicilio legal')}
-        </>
-      )}
+      {field('applicant_email', 'Tu correo electrónico', { type: 'email', inputMode: 'email' })}
+      {field('applicant_phone', 'Tu teléfono', { type: 'tel', inputMode: 'tel' })}
+      {field('applicant_address', 'Tu domicilio legal')}
 
-      <h2>{variant === 'spdp' ? 'La empresa y tu solicitud' : 'La empresa'}</h2>
-      {variant === 'company' && field('company_name', 'Nombre de la empresa')}
-      {variant === 'spdp' && (
-        <>
-          {field('company_name', 'Razón social o nombre de la empresa')}
-          {field(
-            'company_id',
-            'RUC o número de identificación de la empresa',
-            { inputMode: 'numeric' },
-            'El RUC aparece en las facturas de la empresa.',
-          )}
-          {field('company_trade_name', 'Nombre comercial (opcional)')}
-          {field(
-            'company_email',
-            'Correo electrónico de la empresa',
-            { type: 'email', inputMode: 'email' },
-            'Búscalo en la política de privacidad de la empresa.',
-          )}
-          {field('company_phone', 'Teléfono de la empresa', { type: 'tel', inputMode: 'tel' })}
-          {field('company_address', 'Domicilio legal de la empresa')}
-        </>
+      <h2>La empresa y tu solicitud</h2>
+      {field('company_name', 'Razón social o nombre de la empresa')}
+      {field(
+        'company_id',
+        'RUC o número de identificación de la empresa',
+        { inputMode: 'numeric' },
+        'El RUC aparece en las facturas de la empresa.',
       )}
-      {variant === 'company' &&
-        field(
-          'company_email',
-          'Correo de protección de datos de la empresa (opcional)',
-          { type: 'email', inputMode: 'email' },
-          'Búscalo en la política de privacidad de la empresa.',
-        )}
-      {variant === 'spdp' && (
-        <>
-          <div class="field">
-            <label for="f-right">¿Qué derecho pediste?</label>
-            <select
-              id="f-right"
-              value={form.right}
-              onChange={set('right')}
-              aria-invalid={errors.right ? 'true' : undefined}
-            >
-              <option value="">Elige una opción</option>
-              {Object.entries(rightNames).map(([id, name]) => (
-                <option value={id} key={id}>
-                  {`Derecho ${name}`}
-                </option>
-              ))}
-            </select>
-            {errors.right && <p class="error">{errors.right}</p>}
-          </div>
-          {field('request_date', 'Fecha en que enviaste la solicitud a la empresa', {
-            type: 'date',
-          })}
-          <fieldset>
-            <legend>¿Qué pasó con tu solicitud?</legend>
-            {Object.entries(ISSUES).map(([key, label]) => (
-              <label class="choice" key={key}>
-                <input
-                  type="radio"
-                  name="issue"
-                  value={key}
-                  checked={form.issue === key}
-                  onChange={() => setForm({ ...form, issue: key as keyof typeof ISSUES })}
-                />
-                {label}
-              </label>
-            ))}
-            {errors.issue && <p class="error">{errors.issue}</p>}
-          </fieldset>
-        </>
+      {field('company_trade_name', 'Nombre comercial (opcional)')}
+      {field(
+        'company_email',
+        'Correo electrónico de la empresa',
+        { type: 'email', inputMode: 'email' },
+        'Búscalo en la política de privacidad de la empresa.',
       )}
+      {field('company_phone', 'Teléfono de la empresa', { type: 'tel', inputMode: 'tel' })}
+      {field('company_address', 'Domicilio legal de la empresa')}
+      <div class="field">
+        <label for="f-right">¿Qué derecho pediste?</label>
+        <select
+          id="f-right"
+          value={form.right}
+          onChange={set('right')}
+          aria-invalid={errors.right ? 'true' : undefined}
+        >
+          <option value="">Elige una opción</option>
+          {Object.entries(rightNames).map(([id, name]) => (
+            <option value={id} key={id}>
+              {`Derecho ${name}`}
+            </option>
+          ))}
+        </select>
+        {errors.right && <p class="error">{errors.right}</p>}
+      </div>
+      {field('request_date', 'Fecha en que enviaste la solicitud a la empresa', {
+        type: 'date',
+      })}
+      <fieldset>
+        <legend>¿Qué pasó con tu solicitud?</legend>
+        {Object.entries(ISSUES).map(([key, label]) => (
+          <label class="choice" key={key}>
+            <input
+              type="radio"
+              name="issue"
+              value={key}
+              checked={form.issue === key}
+              onChange={() => setForm({ ...form, issue: key as keyof typeof ISSUES })}
+            />
+            {label}
+          </label>
+        ))}
+        {errors.issue && <p class="error">{errors.issue}</p>}
+      </fieldset>
 
       <h2>Tu petición</h2>
       {field(
@@ -383,52 +364,73 @@ export default function LetterForm({
       {field('city', 'Ciudad')}
       {field('date', 'Fecha de la carta', { type: 'date' })}
 
-      {variant === 'company' && (
-        <>
-          <h2>Firma (opcional)</h2>
-          <SignaturePad key={padKey} onChange={setSignature} />
-        </>
-      )}
-
       <h2>Vista previa</h2>
       <div class="letter-preview" aria-live="off" data-testid="letter-preview">
         {letter}
       </div>
+      <p class="notice notice-draft" role="note">
+        Para enviarlo por correo a la SPDP, el PDF debe llevar tu firma electrónica válida; no se
+        aceptan firmas escaneadas. Si vas en persona, imprímelo y fírmalo a mano.
+      </p>
+    </>
+  );
 
-      <p class="hint">Revisa la carta antes de enviarla.</p>
-      {variant === 'spdp' && (
-        <p class="notice notice-draft" role="note">
-          Para enviarlo por correo a la SPDP, el PDF debe llevar tu firma electrónica válida; no se
-          aceptan firmas escaneadas. Si vas en persona, imprímelo y fírmalo a mano.
-        </p>
+  return (
+    <form autocomplete="off" onSubmit={(event) => event.preventDefault()} noValidate>
+      {variant === 'company' ? (
+        <LetterSheet
+          key={resetKey}
+          template={template}
+          form={form}
+          errors={errors}
+          onChange={(changes) => setForm({ ...form, ...changes })}
+          signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
+        />
+      ) : (
+        spdpFields
       )}
 
       <div class="actions">
         <button type="button" onClick={downloadPdf}>
           Descargar PDF
         </button>
-        <button type="button" class="secondary" onClick={copyText}>
-          Copiar texto
-        </button>
-        {canShareFiles && (
-          <button type="button" class="secondary" onClick={share}>
-            Compartir
-          </button>
-        )}
-        <a
-          class="button button-secondary"
-          href={buildMailto(recipient, subject, letter)}
-          onClick={openMail}
-        >
-          Abrir mi correo
-        </a>
       </div>
-      <p class="hint">
-        Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
-      </p>
+      <p class="hint">Revisa la carta antes de enviarla.</p>
       <p role="status" aria-live="polite" class={statusIsError ? 'error' : 'success'}>
         {status}
       </p>
+      <details class="more-outputs">
+        <summary>Otras formas de enviarla</summary>
+        {variant === 'company' &&
+          field(
+            'company_email',
+            'Correo de protección de datos de la empresa (opcional)',
+            { type: 'email', inputMode: 'email' },
+            'Búscalo en la política de privacidad de la empresa.',
+          )}
+        <ul class="output-list">
+          <li>
+            <button type="button" class="link-button" onClick={copyText}>
+              Copiar texto
+            </button>
+          </li>
+          {canShareFiles && (
+            <li>
+              <button type="button" class="link-button" onClick={share}>
+                Compartir el PDF
+              </button>
+            </li>
+          )}
+          <li>
+            <a href={buildMailto(recipient, subject, letter)} onClick={openMail}>
+              Abrir mi correo
+            </a>
+          </li>
+        </ul>
+        <p class="hint">
+          Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
+        </p>
+      </details>
 
       {done && variant === 'company' && (
         <div class="card">

@@ -3,6 +3,7 @@ import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
 import {
   CASE_LABEL,
+  showOtherOutputs,
   answerTriage,
   fillLetter,
   fillSpdpParties,
@@ -60,7 +61,9 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     company: 'ZZTESTEMPRESA',
     text: 'ZZTESTTEXTO',
   });
+  await showOtherOutputs(page);
   await page.getByLabel(/Correo de protección de datos/).fill('zztesttexto@example.com');
+  await page.getByRole('button', { name: 'Firmar la carta' }).click();
   const canvas = page.getByRole('img', { name: /dibujar tu firma/ });
   await canvas.scrollIntoViewIfNeeded();
   const box = (await canvas.boundingBox())!;
