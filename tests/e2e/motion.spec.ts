@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const BEFORE_FIRST_MESSAGE_MS = 100;
 const WHOLE_SCENE_MS = 10000;
 const PHONE_SCREEN = { width: 412, height: 760 };
-const SCENE_END = '.scene .msg, .scene .bubble, .scene .suspicious';
+const SCENE_END = '.scene .msg, .scene .bubble, .scene .letter, .scene .calm';
 
 test('with reduced motion the home scene shows its last frame at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
