@@ -12,6 +12,7 @@ const { draft = false } = Astro.props;
   </svg>
   <span>
     {draft && <strong>En revisión</strong>}
+    {draft && ' '}
     {draft && 'Un abogado aún no revisa este contenido. '}
     Esta herramienta no es asesoría legal y no reemplaza a un abogado.{' '}
     <a href="/aviso-legal">Aviso legal</a>
