@@ -1,7 +1,22 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
-import { RIGHT_IDS } from '../../lib/rights';
+import { RIGHT_IDS, type RightId } from '../../lib/rights';
+
+const VERBS: Record<RightId, string> = {
+  acceso: 'Saber',
+  rectificacion: 'Corregir',
+  eliminacion: 'Borrar',
+  oposicion: 'Frenar',
+  portabilidad: 'Llevar',
+  suspension: 'Pausar',
+};
+const icons = import.meta.glob<string>('../../assets/rights/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const iconFor = (id: RightId) => icons[`../../assets/rights/${id}.svg`];
 
 const { rights } = await loadContent();
 const sorted = [...rights].sort(
@@ -12,18 +27,32 @@ const sorted = [...rights].sort(
 <Base
   title="Tus derechos sobre tus datos personales"
   description="Guías sencillas de los derechos de acceso, rectificación, eliminación, oposición, portabilidad y suspensión según la LOPDP de Ecuador."
+  wide
 >
   <h1>Tus derechos sobre tus datos personales</h1>
-  <ul class="option-list">
-    {sorted.map(({ data }) => (
-      <li class="card">
-        <h2>
-          <a href={`/derechos/${data.id}`}>{data.title}</a>
-        </h2>
-        <p>
-          {data.summary} <span class="hint">({data.article})</span>
-        </p>
-      </li>
-    ))}
+  <p>
+    Elige qué quieres que haga la empresa con tus datos. ¿No sabes cuál te toca?{' '}
+    <a href="/asistente">El asistente te ayuda a elegir</a>.
+  </p>
+  <ul class="right-grid">
+    {
+      sorted.map(({ data }) => (
+        <li class="right-card">
+          <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
+          <p class="right-verb">{VERBS[data.id]}</p>
+          <h2>
+            <a class="right-guide" href={`/derechos/${data.id}`}>
+              {data.title}
+            </a>
+          </h2>
+          <p>
+            {data.summary} <span class="hint">({data.article})</span>
+          </p>
+          <a class="button button-secondary right-create" href={`/solicitud/${data.id}`}>
+            Crear la solicitud
+          </a>
+        </li>
+      ))
+    }
   </ul>
 </Base>
