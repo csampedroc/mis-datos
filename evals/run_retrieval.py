@@ -2,13 +2,14 @@
 
 import argparse
 import sys
+from pathlib import Path
 from statistics import mean
 
 import psycopg
 
 from app.config import Settings
 from app.rag.embed import FastEmbedder
-from app.rag.evaluate import first_hit, load_cases
+from app.rag.evaluate import CASES_PATH, first_hit, load_cases
 from app.rag.retrieve import TOP_K, retrieve, top_similarity
 
 MIN_RECALL = 0.85
@@ -17,10 +18,11 @@ MIN_RECALL = 0.85
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--min-recall", type=float, default=MIN_RECALL)
+    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="eval cases YAML")
     args = parser.parse_args()
     settings = Settings()
     embedder = FastEmbedder(settings.embedding_model)
-    cited = [c for c in load_cases() if c.must_cite_any]
+    cited = [c for c in load_cases(args.cases) if c.must_cite_any]
     ranks: list[int | None] = []
     skipped: list[str] = []
     with psycopg.connect(settings.database_url) as conn:

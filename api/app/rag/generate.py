@@ -8,7 +8,7 @@ SCHEMA_ATTEMPTS = 2
 
 def generate(provider: LLMProvider, system: str, user: str) -> tuple[TriageResult | None, Usage]:
     """A schema-valid TriageResult (None after the retry also fails) and the tokens spent."""
-    spent = Usage(input_tokens=0, output_tokens=0, neurons=0.0)
+    spent = Usage.zero()
     for _ in range(SCHEMA_ATTEMPTS):
         try:
             data, usage = provider.generate_structured(system, user, TriageResult)

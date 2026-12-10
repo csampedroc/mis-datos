@@ -10,8 +10,10 @@ from app.rag.index import create_schema, index_chunks
 from app.rag.retrieve import (
     MAX_GUIDE_CHUNKS,
     RRF_K,
+    TOP_K,
     Hit,
     diversify,
+    fuse,
     lead_with_law,
     lexical,
     retrieve,
@@ -19,6 +21,9 @@ from app.rag.retrieve import (
     top_similarity,
 )
 from tests.fakes import HashEmbedder, chunk
+
+ORIGINAL_SIMILARITY = 0.9
+REWRITE_SIMILARITY = 0.5
 
 
 def hits(*chunks: Chunk) -> list[Hit]:
@@ -47,6 +52,24 @@ def test_diversify_caps_guide_chunks_so_law_fills_the_rest() -> None:
         "lopdp-art-003",
         "lopdp-art-004",
     ]
+
+
+def test_fuse_adds_what_only_the_rewrite_found_and_keeps_the_original_similarity() -> None:
+    laws = [chunk(f"lopdp-art-{n:03d}", "x") for n in range(1, TOP_K + 2)]
+    found_by_rewrite = chunk("lopdp-art-099", "x")
+    original = [Hit(chunk=c, score=0.0, similarity=ORIGINAL_SIMILARITY) for c in laws]
+    rewritten = [
+        Hit(chunk=c, score=0.0, similarity=REWRITE_SIMILARITY) for c in (found_by_rewrite, laws[0])
+    ]
+
+    fused = fuse(original, rewritten)
+
+    assert [h.chunk.chunk_id for h in fused] == [
+        laws[0].chunk_id,
+        found_by_rewrite.chunk_id,
+        *[c.chunk_id for c in laws[1 : TOP_K - 1]],
+    ]
+    assert fused[0].similarity == ORIGINAL_SIMILARITY
 
 
 def test_lead_with_law_puts_the_backing_article_before_its_guide_once() -> None:
