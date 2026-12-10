@@ -31,16 +31,41 @@ export async function showOtherOutputs(page: Page) {
   await page.getByText('Otras formas de enviarla').click();
 }
 
-/** Fills the SPDP-only fields (Res. SPDP-SPDP-2024-0013-R, art. 16) with `text`-based values. */
-export async function fillSpdpParties(page: Page, text: string) {
-  await page.getByLabel('Tu correo electrónico').fill(`${text}@example.com`);
+export const NEXT = {
+  parties: 'Siguiente: tus datos',
+  company: 'Siguiente: la empresa',
+  review: 'Siguiente: revisar',
+} as const;
+
+/** Walks the SPDP complaint steps (Res. SPDP-SPDP-2024-0013-R, art. 16) with values built from text. */
+export async function fillComplaint(
+  page: Page,
+  values: { name: string; cedula: string; company: string; text: string },
+  case_: { right: string; issue: string },
+) {
+  await waitForHydration(page);
+  await page.getByLabel('¿Qué derecho pediste?').selectOption(case_.right);
+  await page.getByLabel('Fecha en que enviaste la solicitud a la empresa').fill('2026-11-02');
+  await page.getByLabel(case_.issue).check();
+  await page.getByRole('button', { name: NEXT.parties }).click();
+  await page.getByLabel('Nombres y apellidos completos').fill(values.name);
+  await page.getByLabel('Número de cédula').fill(values.cedula);
+  await page.getByLabel('Tu correo electrónico').fill(`${values.text}@example.com`);
   await page.getByLabel('Tu teléfono').fill('0991234567');
-  await page.getByLabel('Tu domicilio legal').fill(`Calle ${text}`);
-  await page.getByLabel('RUC o número de identificación de la empresa').fill('1790012345001');
-  await page.getByLabel('Nombre comercial (opcional)').fill(`${text} comercial`);
-  await page.getByLabel('Correo electrónico de la empresa').fill(`datos@${text}.example`);
+  await page.getByLabel('Tu domicilio legal').fill(`Calle ${values.text}`);
+  await page
+    .getByLabel('Correo o dirección para notificaciones')
+    .fill(`${values.text}@example.com`);
+  await page.getByLabel('Ciudad').fill(values.text);
+  await page.getByRole('button', { name: NEXT.company }).click();
+  await page.getByLabel('Razón social o nombre de la empresa').fill(values.company);
+  await page.getByLabel('RUC de la empresa').fill('1790012345001');
+  await page.getByLabel('Nombre comercial (opcional)').fill(`${values.text} comercial`);
+  await page.getByLabel('Correo electrónico de la empresa').fill(`datos@${values.text}.example`);
   await page.getByLabel('Teléfono de la empresa').fill('022345678');
-  await page.getByLabel('Domicilio legal de la empresa').fill(`Avenida ${text}`);
+  await page.getByLabel('Domicilio legal de la empresa').fill(`Avenida ${values.text}`);
+  await page.getByRole('button', { name: NEXT.review }).click();
+  await page.getByLabel('Descripción de los datos (opcional)').fill(values.text);
 }
 
 export async function downloadText(

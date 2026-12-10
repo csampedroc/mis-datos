@@ -20,7 +20,7 @@ reviewed_at: null
 
 ## Cuándo reclamar
 
-Puedes acudir a la Superintendencia de Protección de Datos Personales (SPDP) si la empresa (LOPDP art. 64; Reglamento art. 16):
+Puedes acudir a la Superintendencia de Protección de Datos Personales (SPDP) si la empresa (art. 64 de la Ley Orgánica de Protección de Datos Personales, LOPDP; art. 16 de su Reglamento):
 
 - no responde en el plazo (usa la [fecha prudente para reclamar](/plazos)),
 - niega tu solicitud, o
