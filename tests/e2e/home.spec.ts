@@ -4,7 +4,7 @@ const SITUATIONS = [
   { action: 'Pide que dejen de usar tus datos', path: '/solicitud/oposicion' },
   { action: 'Pide que la borren', path: '/solicitud/eliminacion' },
   { action: 'Pide saber qué datos tienen', path: '/solicitud/acceso' },
-  { action: 'Pide que corrijan el registro', path: '/derechos/rectificacion' },
+  { action: 'Pide que corrijan el registro', path: '/solicitud/rectificacion' },
 ];
 
 for (const { action, path } of SITUATIONS) {

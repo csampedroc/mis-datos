@@ -175,7 +175,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
           <p>
             Responde unas preguntas y te llevamos a tu solicitud. Lo que escribiste sigue arriba.
           </p>
-          <DecisionTree nodes={nodes} rightTitles={rightTitles} />
+          <DecisionTree nodes={nodes} />
         </div>
       )}
 
