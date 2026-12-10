@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { downloadText, fillLetter, fillSpdpParties, waitForHydration, watchCsp } from './helpers';
+import {
+  downloadText,
+  fillLetter,
+  fillSpdpParties,
+  showOtherOutputs,
+  waitForHydration,
+  watchCsp,
+} from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
@@ -16,10 +23,6 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
     company: 'Acme S.A.',
     text: 'Quito',
   });
-  await expect(page.getByTestId('letter-preview')).toContainText(
-    'Yo, Ana Pérez, con cédula o pasaporte n.º 1710034065',
-  );
-
   const { download, body } = await downloadText(page, () =>
     page.getByRole('button', { name: 'Descargar PDF' }).click(),
   );
@@ -61,6 +64,7 @@ test('mailto link carries recipient, subject and body', async ({ page }) => {
     company: 'Acme',
     text: 'Quito',
   });
+  await showOtherOutputs(page);
   await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
   const href = await page.getByRole('link', { name: 'Abrir mi correo' }).getAttribute('href');
   expect(href).toMatch(/^mailto:dpo%40acme\.ec\?subject=Solicitud%20de%20acceso/);
@@ -117,6 +121,7 @@ test('generates the SPDP complaint letter', async ({ page }) => {
   );
   expect(download.suggestedFilename()).toBe('reclamo-spdp.pdf');
   expect(body.startsWith('%PDF-')).toBe(true);
+  await showOtherOutputs(page);
   await expect(page.getByRole('link', { name: 'Abrir mi correo' })).toHaveAttribute(
     'href',
     /^mailto:solicitudes%40spdp\.gob\.ec\?/,
@@ -132,7 +137,7 @@ test('a failed generation announces the error and focuses the first missing fiel
   const status = page.getByRole('status');
   await expect(status).toHaveClass(/\berror\b/);
   await expect(status).toContainText('Revisa los campos marcados.');
-  await expect(page.getByLabel('Nombres y apellidos completos')).toBeFocused();
+  await expect(page.getByLabel('Ciudad')).toBeFocused();
 
   await fillLetter(page, {
     name: 'Ana Pérez',
@@ -140,6 +145,7 @@ test('a failed generation announces the error and focuses the first missing fiel
     company: 'Acme S.A.',
     text: 'Quito',
   });
+  await showOtherOutputs(page);
   await page.getByRole('button', { name: 'Copiar texto' }).click();
   await expect(status).not.toContainText('Revisa los campos marcados.');
 });

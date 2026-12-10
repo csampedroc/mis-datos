@@ -62,7 +62,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
   await expect(page).toHaveURL(/\/solicitud\/oposicion$/);
   await waitForHydration(page);
-  await expect(page.getByLabel('Qué pides')).toHaveValue(SUGGESTED);
+  await expect(page.getByTestId('letter-sheet')).toContainText(SUGGESTED);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 
   await fillLetter(page, {

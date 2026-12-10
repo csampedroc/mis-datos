@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fillTemplate } from '../../src/lib/template';
+import { fillTemplate, templateParts } from '../../src/lib/template';
 
 const tpl =
   'Yo, {{full_name}}.\n\n{{request}}\n{{#data_description}}\n\nDatos: {{data_description}}\n{{/data_description}}\n\nFin';
@@ -26,5 +26,36 @@ describe('fillTemplate', () => {
 
   it('leaves no placeholder for missing values', () => {
     expect(fillTemplate('Hola {{full_name}}{{city}}', { full_name: 'Ana' })).toBe('Hola Ana');
+  });
+});
+
+describe('templateParts', () => {
+  it.each([
+    [
+      'keeps the accepted section',
+      true,
+      [
+        { text: 'Yo, ' },
+        { key: 'full_name' },
+        { text: '.\n\n' },
+        { key: 'request' },
+        { text: '\n\nDatos: ' },
+        { key: 'data_description' },
+        { text: '\n\nFin' },
+      ],
+    ],
+    [
+      'drops a rejected section',
+      false,
+      [
+        { text: 'Yo, ' },
+        { key: 'full_name' },
+        { text: '.\n\n' },
+        { key: 'request' },
+        { text: '\n\nFin' },
+      ],
+    ],
+  ])('%s', (_case, keep, expected) => {
+    expect(templateParts(tpl, () => keep)).toEqual(expected);
   });
 });
