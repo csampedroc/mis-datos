@@ -1,6 +1,7 @@
 import { PageSizes, PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { buildLetterPdf, SIGNATURE_MARK, toWinAnsi, wrapText } from '../../src/lib/pdf';
+import { SIGNATURE_MARK } from '../../src/lib/letter';
+import { buildLetterPdf, toWinAnsi, wrapText } from '../../src/lib/pdf';
 
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
