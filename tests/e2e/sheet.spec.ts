@@ -120,15 +120,14 @@ for (const name of LINK_LIKE) {
 
 test('every blank is wide enough for its whole hint', async ({ page }) => {
   await page.getByRole('button', { name: '¿Usas pasaporte?' }).click();
-  const cut = await page.$$eval('.sheet input.blank[placeholder]', (blanks) =>
+  const cut = await page.$$eval('.sheet input.blank[placeholder]', (blanks: HTMLInputElement[]) =>
     blanks
       .filter((blank) => {
         const hint = getComputedStyle(blank, '::placeholder');
         const box = getComputedStyle(blank);
         const context = document.createElement('canvas').getContext('2d')!;
         context.font = `${hint.fontStyle} ${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`;
-        const room =
-          blank.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+        const room = blank.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
         return context.measureText(blank.placeholder).width > room;
       })
       .map((blank) => blank.placeholder),
