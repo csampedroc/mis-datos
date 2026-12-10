@@ -232,7 +232,7 @@ a:hover {
 
 .site-footer .repo {
   min-width: var(--min-target);
-  justify-content: center;
+  margin-left: -0.75rem;
 }
 
 .site-footer .repo svg {
