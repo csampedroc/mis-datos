@@ -1,6 +1,15 @@
 import { expect, type Download, type Page, type Route } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { DEFAULT_API_URL } from '../../src/lib/api-url';
+
+export const DIST = new URL('../../dist/', import.meta.url);
+
+/** Every HTML page of the build, with the path the site serves it at. */
+export const builtPages = () =>
+  readdirSync(DIST, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => ({ file, path: `/${file.replace(/(index)?\.html$/, '')}` }));
 
 export const CASE_LABEL = 'Tu caso, con tus palabras';
 

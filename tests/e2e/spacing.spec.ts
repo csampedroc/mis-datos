@@ -1,14 +1,9 @@
-import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { builtPages } from './helpers';
 
-const DIST = new URL('../../dist/', import.meta.url);
 const INLINE = 'a, strong, em, code, mark, button.inline-link';
 
-const pages = readdirSync(DIST, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.html'))
-  .map((file) => `/${file.replace(/(index)?\.html$/, '')}`);
-
-for (const path of pages) {
+for (const { path } of builtPages()) {
   test(`no word is glued to a link or highlight on ${path}`, async ({ page }) => {
     await page.goto(path);
     const glued = await page.evaluate((selector) => {
