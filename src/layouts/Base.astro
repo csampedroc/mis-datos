@@ -14,6 +14,8 @@ interface Props {
   wide?: boolean;
   /** Preload the handwriting font when a hand note sits above the fold. */
   handwriting?: boolean;
+  /** Pages search engines must not index, such as the 404. */
+  noindex?: boolean;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   jsonLd,
   wide = false,
   handwriting = false,
+  noindex = false,
 } = Astro.props;
 const brand = '¿Y mis datos?';
 const themeColor = '#f6f1e7';
@@ -47,7 +50,7 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="preload" href="/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin />
     <link
       rel="preload"
