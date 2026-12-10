@@ -7,7 +7,8 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.corpus import GUIDE, LOPDP, Chunk
-from app.llm.base import Usage
+from app.llm.base import MalformedReply, Usage
+from app.rag.rewrite import Rewrite
 
 
 class HashEmbedder:
@@ -55,22 +56,30 @@ def chunk(
     )
 
 
-NO_USAGE = Usage(input_tokens=0, output_tokens=0)
-
-
 class FakeProvider:
-    """Replays scripted replies in order and records every prompt it receives."""
+    """Replays scripted triage replies in order, answers rewrites apart, records every prompt."""
 
-    def __init__(self, *replies: dict[str, Any] | Exception, usage: Usage = NO_USAGE) -> None:
+    def __init__(
+        self,
+        *replies: dict[str, Any] | Exception,
+        usage: Usage | None = None,
+        rewrite: dict[str, Any] | Exception | None = None,
+    ) -> None:
         self.replies = list(replies)
-        self.usage = usage
+        self.usage = usage or Usage.zero()
+        self.rewrite = MalformedReply(self.usage) if rewrite is None else rewrite
         self.calls: list[tuple[str, str]] = []
+        self.rewrites: list[str] = []
 
     def generate_structured(
         self, system: str, user: str, schema: type[BaseModel]
     ) -> tuple[dict[str, Any], Usage]:
-        self.calls.append((system, user))
-        reply = self.replies.pop(0)
+        if schema is Rewrite:
+            self.rewrites.append(user)
+            reply = self.rewrite
+        else:
+            self.calls.append((system, user))
+            reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
         return reply, self.usage

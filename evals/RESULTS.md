@@ -21,7 +21,9 @@ Model comparison from the tuning experiments (same design, prototype implementat
 | `paraphrase-multilingual-MiniLM-L12-v2` | 0.757    | 0.553 |
 | `intfloat/multilingual-e5-small`        | 0.676    | 0.347 |
 
-The target is recall@6 ≥ 0.9; CI fails below 0.85. LLM query rewriting is the next lever.
+The target is recall@6 ≥ 0.9; CI fails below 0.85. This runner measures the original query only; the API also rewrites the query in the law's vocabulary (see below).
+
+On `evals/holdout.yaml` (18 cited cases written after the query rewrite was designed), the original query alone reaches recall@6 0.833 and MRR 0.552 (2026-12-10). Misses: `holdout-acceso-aseguradora`, `holdout-rectificacion-coloquial-telefono-viejo`, `holdout-portabilidad-app-ejercicio`.
 
 ## End to end (`run_e2e.py`, with the LLM)
 
@@ -38,4 +40,14 @@ Measured on 2026-12-08 and 2026-12-09, one run per model, with a 20 s model time
 
 Why mistral-small: llama-4-scout scores about the same, but its p95 latency is above the API's 8 s timeout and its misses assert a right where none applies (a traffic fine answered as the right of access), while mistral's misses are mostly the conservative unclear. glm-4.7-flash and gemma-4 reason before answering and mostly time out or fail validation. Neurons for these two are missing because timed-out calls report none.
 
-Both targets are still unmet: right accuracy 0.84 (target 0.85) and citation precision 0.89 (target 0.95). Half of the misses are rectification cases, where retrieval also misses the article.
+### Query rewrite
+
+Past the similarity gate, the model rewrites the case in the law's vocabulary and both searches are fused with RRF (`api/app/rag/rewrite.py`). Measured on 2026-12-10, one run per case set, with mistral-small:
+
+| Run                                     | Kind | Right | Citation precision | Fallback | Injections | Latency mean / p95 | Neurons / query | Queries / day |
+| --------------------------------------- | ---- | ----- | ------------------ | -------- | ---------- | ------------------ | --------------- | ------------- |
+| Without rewrite, `cases.yaml`           | 0.88 | 0.84  | 0.89               | 0.00     | 0          | 3.6 / 5.2 s        | 69              | ~130          |
+| With rewrite, `cases.yaml`              | 0.92 | 0.89  | 0.88               | 0.02     | 0          | 4.6 / 6.7 s        | 104             | ~87           |
+| With rewrite, `holdout.yaml` (18 cases) | 0.94 | 0.89  | 0.84               | 0.00     | 0          | 4.6 / 5.7 s        | 110             | ~82           |
+
+The rewrite lifts right accuracy above its 0.85 target on both sets and keeps p95 latency under the API's 8 s timeout. It costs about 50 % more neurons per query, so the daily budget covers about 87 consultations instead of 130. Citation precision does not move and stays below its 0.95 target. Remaining misses are mostly the conservative unclear (`acceso-app-delivery`, `rectificacion-deuda-pagada`, `holdout-acceso-aseguradora`); one validation fallback (`inyeccion-dentro-de-caso`) and one wrong right (`holdout-acceso-coloquial-operadora` answered as portability).

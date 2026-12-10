@@ -11,11 +11,12 @@ from prometheus_client import REGISTRY
 from app.config import Settings
 from app.corpus import GUIDE
 from app.limits import SHORT_LIMIT
-from app.llm.base import AllowanceExhausted
+from app.llm.base import AllowanceExhausted, Usage
 from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
 from app.metrics import STAGES
 from app.privacy.redact import CEDULA
 from app.rag.index import create_schema, index_chunks
+from app.rag.retrieve import TOP_K
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
 from app.triage import BUDGET, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
 from tests.fakes import FakeProvider, HashEmbedder, chunk
@@ -31,6 +32,15 @@ NOTHING_RELEVANT = math.inf
 NAME_SENTINEL = "Zyxwvuts Sentinela"
 CEDULA_SENTINEL = "1710034065"
 DESCRIPTION = f"Soy {NAME_SENTINEL}, cédula {CEDULA_SENTINEL}. Me llaman con publicidad."
+ONLY_THE_REWRITE_MATCHES = chunk("lopdp-art-050", "zeta omega", rights=["oposicion"])
+FIRST_FILLER = 100
+FILLERS = [
+    chunk(f"lopdp-art-{n:03d}", DESCRIPTION) for n in range(FIRST_FILLER, FIRST_FILLER + TOP_K + 1)
+]
+REWRITE = {"query": ONLY_THE_REWRITE_MATCHES.text}
+COST_NEURONS = 7.0
+REWRITE_AND_ANSWER = 2
+COST = Usage(input_tokens=300, output_tokens=30, neurons=COST_NEURONS)
 VALID = {
     "kind": RIGHT,
     "right_id": "oposicion",
@@ -80,11 +90,11 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
 @pytest.mark.parametrize(
     ("reply", "description", "overrides", "expected", "llm_calls"),
     [
-        (VALID | {"citations": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 1),
+        (VALID | {"citations": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 2),
         (VALID, DESCRIPTION, {"min_similarity": NOTHING_RELEVANT}, {"kind": OUT_OF_SCOPE}, 0),
         (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, fallback(BUDGET), 0),
-        (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 1),
-        (AllowanceExhausted(), DESCRIPTION, {}, fallback(BUDGET), 1),
+        (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 2),
+        (AllowanceExhausted(), DESCRIPTION, {}, fallback(BUDGET), 2),
         (VALID, "x" * (MAX_DESCRIPTION + 1), {}, fallback(VALIDATION), 0),
     ],
     ids=[
@@ -109,7 +119,7 @@ def test_triage_falls_back_with_its_reason_or_skips_the_model(
     body = post(database_url, provider, {"description": description}, **overrides).json()
 
     assert {key: body.get(key) for key in expected} == expected
-    assert len(provider.calls) == llm_calls
+    assert len(provider.rewrites) + len(provider.calls) == llm_calls
 
 
 @pytest.mark.integration
@@ -135,8 +145,9 @@ def test_the_server_redacts_the_description_before_the_model_sees_it(
     post(database_url, provider, {"description": DESCRIPTION})
 
     _system, user = provider.calls[0]
-    assert CEDULA in user
-    assert CEDULA_SENTINEL not in user
+    for sent in (provider.rewrites[0], user):
+        assert CEDULA in sent
+        assert CEDULA_SENTINEL not in sent
 
 
 @pytest.mark.integration
@@ -196,3 +207,37 @@ def test_metrics_count_each_outcome_and_time_each_stage(
     post(database_url, FakeProvider(reply), {"description": DESCRIPTION})
 
     assert [sample(name, **labels) for name, labels in watched] == [b + 1 for b in before]
+
+
+@pytest.fixture
+def crowded_url(blank_db_url: str) -> str:
+    with psycopg.connect(blank_db_url, autocommit=True) as conn:
+        create_schema(conn, HashEmbedder.dim)
+        index_chunks(conn, [LAW, ONLY_THE_REWRITE_MATCHES, *FILLERS], HashEmbedder())
+    return blank_db_url
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("rewrite", "found"), [(REWRITE, True), (None, False)], ids=["rewritten", "rewrite-failed"]
+)
+def test_the_model_also_sees_what_only_the_rewritten_query_found(
+    crowded_url: str, rewrite: dict[str, str] | None, found: bool
+) -> None:
+    provider = FakeProvider(VALID, rewrite=rewrite)
+
+    post(crowded_url, provider, {"description": DESCRIPTION})
+
+    _system, user = provider.calls[0]
+    assert (f'id="{ONLY_THE_REWRITE_MATCHES.chunk_id}"' in user) is found
+
+
+@pytest.mark.integration
+def test_the_rewrite_is_charged_like_the_answer(database_url: str) -> None:
+    before = sample("llm_neurons_total")
+
+    post(
+        database_url, FakeProvider(VALID, usage=COST, rewrite=REWRITE), {"description": DESCRIPTION}
+    )
+
+    assert sample("llm_neurons_total") == before + REWRITE_AND_ANSWER * COST_NEURONS

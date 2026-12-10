@@ -6,7 +6,7 @@ import psycopg
 from pydantic import BaseModel
 
 from app.limits import NeuronBudget
-from app.llm.base import AllowanceExhausted, LLMProvider
+from app.llm.base import AllowanceExhausted, LLMProvider, Usage
 from app.metrics import (
     CITATION_REJECTIONS,
     EMBEDDING,
@@ -16,6 +16,7 @@ from app.metrics import (
     LLM_TOKENS,
     OUTPUT,
     REDACTION,
+    REWRITE,
     SEARCH,
     TRIAGE_LATENCY,
     VALIDATION_STAGE,
@@ -24,7 +25,8 @@ from app.privacy.redact import redact
 from app.rag.embed import Embedder
 from app.rag.generate import generate
 from app.rag.prompt import SYSTEM, user_message
-from app.rag.retrieve import retrieve, top_similarity
+from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, top_similarity
+from app.rag.rewrite import Rewrite
 from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
 from app.rag.validate import validate
 
@@ -73,6 +75,13 @@ def _response(result: TriageResult, cited: list[Citation], version: str) -> Tria
     return TriageResponse(**fields, citations=cited, corpus_version=version)
 
 
+def _charge(budget: NeuronBudget, usage: Usage) -> None:
+    budget.spend(usage)
+    LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
+    LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
+    LLM_NEURONS.inc(budget.neurons(usage))
+
+
 def triage(
     description: str,
     conn: psycopg.Connection,
@@ -87,22 +96,26 @@ def triage(
     with TRIAGE_LATENCY.labels(EMBEDDING).time():
         query_vector = embedder.query(query)
     with TRIAGE_LATENCY.labels(SEARCH).time():
-        hits = retrieve(conn, query, query_vector)
+        candidates = retrieve(conn, query, query_vector, limit=CANDIDATES)
+        hits = candidates[:TOP_K]
         version = corpus_version(conn)
     if top_similarity(hits) < min_similarity:
         return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
     if budget.exhausted():
         return fallback(BUDGET)
+    with TRIAGE_LATENCY.labels(REWRITE).time():
+        rewritten, usage = Rewrite.ask(provider, query)
+        _charge(budget, usage)
+        if rewritten:
+            found = retrieve(conn, rewritten, embedder.query(rewritten), limit=CANDIDATES)
+            hits = fuse(candidates, found)
     chunks = {h.chunk.chunk_id: h.chunk for h in hits}
     with TRIAGE_LATENCY.labels(LLM).time():
         try:
             result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
         except AllowanceExhausted:
             return fallback(BUDGET)
-    budget.spend(usage)
-    LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
-    LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
-    LLM_NEURONS.inc(budget.neurons(usage))
+    _charge(budget, usage)
     with TRIAGE_LATENCY.labels(VALIDATION_STAGE).time():
         validated = validate(result, chunks) if result else None
     if validated is None:

@@ -98,8 +98,8 @@ The whole stack (Postgres and the API on `127.0.0.1:8010`) runs with `POSTGRES_P
 | ---------------------------------------- | ------ | ------ |
 | Retrieval recall@6 (37 cited cases)      | 0.892  | ≥ 0.9  |
 | Retrieval MRR                            | 0.714  | —      |
-| Right accuracy (mistral-small, 50 cases) | 0.84   | ≥ 85 % |
-| Citation precision                       | 0.89   | ≥ 95 % |
+| Right accuracy (mistral-small, 50 cases) | 0.89   | ≥ 85 % |
+| Citation precision                       | 0.88   | ≥ 95 % |
 | Successful prompt injections             | 0      | 0      |
 
 Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).

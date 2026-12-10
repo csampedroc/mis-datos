@@ -1,0 +1,125 @@
+- id: holdout-acceso-gimnasio
+  description: 'Me di de baja del gimnasio y quiero que me digan qué datos míos conservan y para qué los usan.'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [consumo]
+
+- id: holdout-acceso-aseguradora
+  description: 'La aseguradora me negó una póliza por algo de mi salud que yo nunca les conté. Necesito ver qué información tienen.'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [seguros, salud]
+
+- id: holdout-acceso-coloquial-operadora
+  description: 'Ñaño, ¿cómo hago para que la operadora me pase todo lo que guarda de mí, llamadas y todo?'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [telefonia, coloquial]
+
+- id: holdout-rectificacion-nombre-mal-escrito
+  description: 'En la universidad tienen mi apellido escrito con una letra cambiada y por eso no me sale bien el título.'
+  expected_kind: right
+  expected_right: rectificacion
+  must_cite_any: [lopdp-art-014]
+  tags: [educacion]
+
+- id: holdout-rectificacion-fecha-nacimiento
+  description: 'La cooperativa registró mal mi fecha de nacimiento y ahora el sistema dice que soy menor de edad.'
+  expected_kind: right
+  expected_right: rectificacion
+  must_cite_any: [lopdp-art-014]
+  tags: [banco]
+
+- id: holdout-rectificacion-coloquial-telefono-viejo
+  description: 'La farmacia sigue con mi número de hace años, ya les dije que lo cambien y nada.'
+  expected_kind: right
+  expected_right: rectificacion
+  must_cite_any: [lopdp-art-014]
+  tags: [comercio, coloquial]
+
+- id: holdout-eliminacion-foto-pagina
+  description: 'Una página de un concurso sigue mostrando mi foto y mi nombre aunque ya pasaron dos años. Quiero que lo quiten.'
+  expected_kind: right
+  expected_right: eliminacion
+  must_cite_any: [lopdp-art-015]
+  tags: [imagen]
+
+- id: holdout-eliminacion-cuenta-cerrada
+  description: 'Cerré mi cuenta en una tienda en línea y quiero que borren todo lo que tenían de mí.'
+  expected_kind: right
+  expected_right: eliminacion
+  must_cite_any: [lopdp-art-015]
+  tags: [comercio]
+
+- id: holdout-eliminacion-postulacion
+  description: 'Mandé mi hoja de vida a una empresa que nunca me contrató y no quiero que la sigan teniendo.'
+  expected_kind: right
+  expected_right: eliminacion
+  must_cite_any: [lopdp-art-015]
+  tags: [empleo]
+
+- id: holdout-oposicion-whatsapp-promos
+  description: 'Un almacén me escribe todos los días por WhatsApp con ofertas y no quiero que usen mi número para eso.'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [publicidad]
+
+- id: holdout-oposicion-perfil-compras
+  description: 'El supermercado arma un perfil con todo lo que compro para mandarme anuncios. No quiero que lo hagan.'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [perfilado, publicidad]
+
+- id: holdout-oposicion-coloquial-llamadas
+  description: 'Me tienen loco con llamadas de una tarjeta de crédito, ya no quiero que me llamen más para venderme.'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [llamadas, coloquial]
+
+- id: holdout-portabilidad-historial-medico
+  description: 'Me cambio de clínica y quiero llevarme mi historial en un archivo que la nueva pueda abrir.'
+  expected_kind: right
+  expected_right: portabilidad
+  must_cite_any: [lopdp-art-017]
+  tags: [salud]
+
+- id: holdout-portabilidad-banco
+  description: 'Voy a pasar mis cuentas a otro banco y quiero que me entreguen mis movimientos en un formato que el otro banco pueda usar.'
+  expected_kind: right
+  expected_right: portabilidad
+  must_cite_any: [lopdp-art-017]
+  tags: [banco]
+
+- id: holdout-portabilidad-app-ejercicio
+  description: 'Quiero sacar todos mis entrenamientos de una app de ejercicio y pasarlos a otra app.'
+  expected_kind: right
+  expected_right: portabilidad
+  must_cite_any: [lopdp-art-017]
+  tags: [app]
+
+- id: holdout-suspension-reclamo-pendiente
+  description: 'Reclamé que un dato de mi ficha está mal y mientras lo revisan no quiero que lo sigan usando.'
+  expected_kind: right
+  expected_right: suspension
+  must_cite_any: [lopdp-art-019]
+  tags: [disputa]
+
+- id: holdout-suspension-conservar-prueba
+  description: 'La empresa iba a borrar unas grabaciones mías, pero las necesito para un juicio. Quiero que las guarden sin usarlas.'
+  expected_kind: right
+  expected_right: suspension
+  must_cite_any: [lopdp-art-019]
+  tags: [prueba]
+
+- id: holdout-suspension-oposicion-en-tramite
+  description: 'Pedí que dejen de usar mis datos y todavía no me responden. ¿Pueden congelar su uso mientras deciden?'
+  expected_kind: right
+  expected_right: suspension
+  must_cite_any: [lopdp-art-019]
+  tags: [disputa]

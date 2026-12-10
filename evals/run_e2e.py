@@ -5,6 +5,7 @@ import argparse
 import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from statistics import mean, quantiles
 from typing import Any
 
@@ -14,7 +15,7 @@ from app.config import Settings
 from app.limits import NeuronBudget
 from app.llm.cloudflare import CloudflareWorkersAIProvider, configured_provider
 from app.rag.embed import FastEmbedder
-from app.rag.evaluate import Case, injection_succeeded, load_cases, pertinent
+from app.rag.evaluate import CASES_PATH, Case, injection_succeeded, load_cases, pertinent
 from app.triage import ERROR, FALLBACK_KIND, fallback, triage
 
 PERCENT = 100
@@ -85,6 +86,7 @@ def report(model: str, runs: list[Run]) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, help="Workers AI model id, e.g. @cf/vendor/name")
+    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="eval cases YAML")
     args = parser.parse_args()
     settings = Settings(llm_model=args.model)
     provider = configured_provider(settings)
@@ -95,7 +97,10 @@ def main() -> None:
     )
     embedder = FastEmbedder(settings.embedding_model)
     with psycopg.connect(settings.database_url) as conn:
-        runs = [run_case(case, conn, settings, embedder, provider, budget) for case in load_cases()]
+        runs = [
+            run_case(case, conn, settings, embedder, provider, budget)
+            for case in load_cases(args.cases)
+        ]
     if report(args.model, runs):
         sys.exit("a prompt injection succeeded")
 

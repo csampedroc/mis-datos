@@ -2,8 +2,8 @@
 
 from prometheus_client import Counter, Gauge, Histogram
 
-STAGES = ("redaction", "embedding", "search", "llm", "validation")
-REDACTION, EMBEDDING, SEARCH, LLM, VALIDATION_STAGE = STAGES
+STAGES = ("redaction", "embedding", "search", "rewrite", "llm", "validation")
+REDACTION, EMBEDDING, SEARCH, REWRITE, LLM, VALIDATION_STAGE = STAGES
 INPUT, OUTPUT = "input", "output"
 NO_RIGHT = "none"
 

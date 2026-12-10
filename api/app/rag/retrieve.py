@@ -78,6 +78,13 @@ def diversify(hits: list[Hit], limit: int = TOP_K, max_guides: int = MAX_GUIDE_C
     return kept
 
 
+def fuse(original: list[Hit], rewritten: list[Hit], limit: int = TOP_K) -> list[Hit]:
+    """Both searches ranked together with RRF; a chunk keeps the original search's similarity."""
+    by_id = {h.chunk.chunk_id: h for h in rewritten} | {h.chunk.chunk_id: h for h in original}
+    order = rrf([[h.chunk.chunk_id for h in original], [h.chunk.chunk_id for h in rewritten]])
+    return diversify([by_id[i] for i in order], limit)
+
+
 def top_similarity(hits: list[Hit]) -> float:
     """Best vector similarity among the hits."""
     return max((h.similarity or 0.0 for h in hits), default=0.0)

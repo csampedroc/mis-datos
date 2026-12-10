@@ -22,6 +22,11 @@ class Usage:
             neurons,
         )
 
+    @classmethod
+    def zero(cls) -> "Usage":
+        """The usage of a call that never reached the model."""
+        return cls(input_tokens=0, output_tokens=0, neurons=0.0)
+
 
 class MalformedReply(ValueError):
     """A reply that is not a JSON object, carrying what it still cost."""
