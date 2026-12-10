@@ -395,9 +395,7 @@ export default function LetterForm({
         {letter}
       </div>
 
-      <p class="notice notice-legal" role="note">
-        Esta herramienta no es asesoría legal. Revisa la carta antes de enviarla.
-      </p>
+      <p class="hint">Revisa la carta antes de enviarla.</p>
       {variant === 'spdp' && (
         <p class="notice notice-draft" role="note">
           Para enviarlo por correo a la SPDP, el PDF debe llevar tu firma electrónica válida; no se

@@ -5,6 +5,6 @@ interface Props {
 const { draft = false } = Astro.props;
 ---
 
-<p class:list={['notice', draft ? 'notice-draft' : 'notice-legal']} role="note">
+<p class="notice" role="note">
   {draft && <strong>Borrador pendiente de revisión.</strong>} Esta herramienta no es asesoría legal.
 </p>
