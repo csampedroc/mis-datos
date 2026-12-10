@@ -121,7 +121,7 @@ const sparks = [
       <p class="hand note-letter">mejor así ✓</p>
       <script is:inline>
         const scene = document.currentScript.closest('.scene');
-        const visibleShare = 0.6;
+        const fullyVisible = 1;
         if (
           matchMedia('(prefers-reduced-motion: no-preference)').matches &&
           'IntersectionObserver' in window
@@ -129,12 +129,12 @@ const sparks = [
           scene.classList.add('will-play');
           new IntersectionObserver(
             ([entry], observer) => {
-              if (entry.intersectionRatio < visibleShare) return;
+              if (entry.intersectionRatio < fullyVisible) return;
               scene.classList.add('playing');
               observer.disconnect();
             },
-            { threshold: visibleShare },
-          ).observe(scene);
+            { threshold: fullyVisible },
+          ).observe(scene.querySelector('.chat'));
         }
       </script>
     </div>
@@ -543,10 +543,10 @@ const sparks = [
   }
 
   .will-play {
-    --first-message-at: 0.8s;
-    --message-gap: 1.6s;
-    --question-at: 5s;
-    --scene-arrive: 600ms;
+    --first-message-at: 1.2s;
+    --message-gap: 2.4s;
+    --question-at: 7.2s;
+    --scene-arrive: 800ms;
     --face-swap: 0s;
     --second-message-at: calc(var(--first-message-at) + var(--message-gap));
     --third-message-at: calc(var(--first-message-at) + var(--message-gap) * 2);
