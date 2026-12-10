@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Notices from '../components/Notices.astro';
-import { canonicalPath } from '../lib/seo';
+import { canonicalPath, SEARCH_TITLE_MAX } from '../lib/seo';
 import { REPO_URL } from '../lib/repo';
 
 interface Props {
@@ -35,7 +35,9 @@ const navLinks = [
   { href: '/reclamar', label: 'Sin respuesta' },
 ];
 const path = canonicalPath(Astro.url.pathname);
-const fullTitle = path === '/' ? `${brand} — ${title}` : `${title} | ${brand}`;
+const branded = `${title} | ${brand}`;
+const fullTitle =
+  path === '/' ? `${brand} — ${title}` : branded.length > SEARCH_TITLE_MAX ? title : branded;
 const canonical = new URL(path, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 const umamiSrc = import.meta.env.PUBLIC_UMAMI_SRC;

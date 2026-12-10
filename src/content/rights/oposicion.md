@@ -1,7 +1,8 @@
 ---
 id: oposicion
 title: 'Derecho de oposición'
-seo_title: 'Cómo pedirle a una empresa que deje de usar tus datos para publicidad en Ecuador'
+seo_title: 'Cómo frenar la publicidad que usa tus datos en Ecuador'
+description: 'Pide que una empresa deje de usar tus datos para publicidad, en cualquier momento (art. 16 LOPDP). Escribe tu solicitud en un minuto, sin registrarte.'
 article: 'Art. 16 LOPDP'
 deadline_rule: lopdp_15
 summary: 'Pide que una empresa deje de usar tus datos, por ejemplo para llamarte con publicidad.'

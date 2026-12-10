@@ -1,7 +1,8 @@
 ---
 id: rectificacion
 title: 'Derecho de rectificación y actualización'
-seo_title: 'Cómo pedirle a una empresa que corrija o actualice tus datos en Ecuador'
+seo_title: 'Cómo pedir que una empresa corrija tus datos en Ecuador'
+description: 'Pide a una empresa que corrija o actualice un dato tuyo que está mal o desactualizado (art. 14 LOPDP). Escribe tu solicitud en un minuto, sin registrarte.'
 article: 'Art. 14 LOPDP'
 deadline_rule: lopdp_15
 summary: 'Pide a una empresa que corrija o actualice un dato tuyo.'

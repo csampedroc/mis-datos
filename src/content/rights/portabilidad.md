@@ -1,7 +1,8 @@
 ---
 id: portabilidad
 title: 'Derecho a la portabilidad'
-seo_title: 'Cómo pedirle a una empresa tus datos para llevarlos a otra en Ecuador'
+seo_title: 'Cómo llevar tus datos de una empresa a otra en Ecuador'
+description: 'Pide tus datos a una empresa para llevarlos a otra, si diste tu consentimiento o los trata de forma automatizada (art. 17 LOPDP). Escribe tu solicitud gratis.'
 article: 'Art. 17 LOPDP'
 deadline_rule: null
 summary: 'Pide tus datos a una empresa para llevarlos a otra.'

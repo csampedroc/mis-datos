@@ -16,7 +16,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'HowTo',
   name: data.seo_title,
-  description: data.summary,
+  description: data.description,
   inLanguage: 'es-EC',
   step: [
     {
@@ -39,7 +39,7 @@ const jsonLd = {
 };
 ---
 
-<Base title={data.seo_title} description={data.summary} jsonLd={jsonLd}>
+<Base title={data.seo_title} description={data.description} jsonLd={jsonLd}>
   <h1>{data.title}</h1>
   <p>
     <strong>{data.summary}</strong> <span class="hint">({data.article})</span>
