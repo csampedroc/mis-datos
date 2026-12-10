@@ -452,6 +452,66 @@ fieldset {
   margin: var(--space) 0;
 }
 
+.right-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space);
+  margin: var(--space) 0;
+}
+
+.right-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.right-card:hover {
+  border-color: var(--color-text);
+}
+
+.right-card h2,
+.right-card p {
+  margin: 0;
+}
+
+.right-icon svg {
+  width: 32px;
+  height: 32px;
+  color: var(--color-action);
+}
+
+.right-verb {
+  font: 800 0.875rem / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.right-guide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.right-create {
+  position: relative;
+  margin-top: auto;
+}
+
+@media (min-width: 48rem) {
+  .right-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .letter-preview {
   white-space: pre-wrap;
   font-family: var(--font-letter);
