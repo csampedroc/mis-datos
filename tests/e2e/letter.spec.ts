@@ -115,10 +115,7 @@ test('generates the SPDP complaint letter', async ({ page }) => {
   expect(download.suggestedFilename()).toBe('reclamo-spdp.pdf');
   expect(body.startsWith('%PDF-')).toBe(true);
   await showOtherOutputs(page);
-  await expect(page.getByRole('link', { name: 'Abrir mi correo' })).toHaveAttribute(
-    'href',
-    /^mailto:solicitudes%40spdp\.gob\.ec\?/,
-  );
+  await expect(page.getByRole('link', { name: 'Abrir mi correo' })).toHaveCount(0);
 });
 
 test('a failed generation announces the error and focuses the first missing field', async ({
