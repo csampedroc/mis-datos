@@ -30,6 +30,8 @@ const PLACEHOLDERS: Record<Exclude<Blank, 'id_number'>, string> = {
 };
 
 const DATA_LABEL = 'Descripción de los datos (opcional)';
+const DATE_LABEL = 'Fecha de la carta';
+const REQUEST_LABEL = 'Qué pides';
 const BLANK_PADDING = 1;
 
 function blanksLeft(form: FormState): string {
@@ -79,7 +81,7 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
         {input(
           key,
           isCedula ? 'Número de cédula' : 'Número de pasaporte',
-          isCedula ? '10 dígitos' : 'n.º de pasaporte',
+          isCedula ? '10 dígitos' : 'número',
           { inputMode: isCedula ? 'numeric' : 'text' },
         )}{' '}
         <button
@@ -94,13 +96,24 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
       input(key, LABELS[key], PLACEHOLDERS[key])
     );
 
+  const done = (label: string, close: () => void) => (
+    <button
+      type="button"
+      class="inline-link"
+      aria-label={`Listo: ${label.toLowerCase()}`}
+      onClick={close}
+    >
+      listo
+    </button>
+  );
+
   const request = () => (
     <>
       {editingRequest ? (
         <textarea
           id="f-request"
           class="sheet-request"
-          aria-label="Qué pides"
+          aria-label={REQUEST_LABEL}
           value={form.request}
           onInput={(event) => onChange({ request: value(event) })}
           aria-invalid={errors.request ? 'true' : undefined}
@@ -114,6 +127,7 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
           </button>
         </span>
       )}
+      {editingRequest && done(REQUEST_LABEL, () => setEditingRequest(false))}
       {errorFor('request')}
       {!describing && (
         <button type="button" class="add-chip" onClick={() => setDescribing(true)}>
@@ -133,11 +147,12 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
           id="f-date"
           class="blank"
           type="date"
-          aria-label="Fecha de la carta"
+          aria-label={DATE_LABEL}
           value={form.date}
           onInput={(event) => onChange({ date: value(event) })}
           aria-invalid={errors.date ? 'true' : undefined}
-        />
+        />{' '}
+        {done(DATE_LABEL, () => setEditingDate(false))}
         {errorFor('date')}
       </>
     ) : (

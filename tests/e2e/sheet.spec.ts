@@ -35,8 +35,29 @@ test('the letter offers one primary output and folds the rest', async ({ page })
 
 for (const [button, label] of ON_DEMAND) {
   test(`"${button}" reveals the field ${label}`, async ({ page }) => {
-    await expect(page.getByLabel(label)).toHaveCount(0);
+    await expect(page.getByLabel(label, { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: button }).click();
-    await expect(page.getByLabel(label)).toBeVisible();
+    await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+  });
+}
+
+const EDITS = [
+  ['Cambiar la fecha', 'Fecha de la carta', '2026-12-24', '24 de diciembre de 2026'],
+  [
+    'Cambiar lo que pides',
+    'Qué pides',
+    'Quiero una copia de mis datos.',
+    'Quiero una copia de mis datos.',
+  ],
+] as const;
+
+for (const [button, label, value, shown] of EDITS) {
+  test(`"${button}" can be closed and the letter shows the new text`, async ({ page }) => {
+    await page.getByRole('button', { name: button }).click();
+    await page.getByLabel(label, { exact: true }).fill(value);
+    await page.getByRole('button', { name: `Listo: ${label.toLowerCase()}` }).click();
+    await expect(page.getByLabel(label, { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('letter-sheet')).toContainText(shown);
+    await expect(page.getByRole('button', { name: button })).toBeVisible();
   });
 }
