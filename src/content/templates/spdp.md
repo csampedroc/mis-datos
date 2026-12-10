@@ -7,7 +7,7 @@ reviewed_by: null
 reviewed_at: null
 ---
 
-<!-- Elements of Res. SPDP-SPDP-2024-0013-R, art. 16. TODO-LEGAL: comprobar que el formulario Anexo 1 de la ficha SPDP-TRA-003 no pide campos adicionales. -->
+<!-- Elements of Res. SPDP-SPDP-2024-0013-R, art. 16. TODO-LEGAL: the Anexo 2 form also asks for the company's legal representative; confirm whether reforms SPDP-SPD-2026-0003-R and SPDP-SPD-2026-0038-R change the annexes. -->
 
 {{city}}, {{date}}
 
