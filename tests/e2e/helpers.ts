@@ -20,8 +20,15 @@ export async function fillLetter(
     .getByLabel('Correo o dirección para notificaciones')
     .fill(`${values.text}@example.com`);
   await page.getByLabel('Nombre de la empresa').fill(values.company);
+  const describeData = page.getByRole('button', { name: 'Decir qué datos son' });
+  if (await describeData.count()) await describeData.click();
   await page.getByLabel('Descripción de los datos (opcional)').fill(values.text);
   await page.getByLabel('Ciudad').fill(values.text);
+}
+
+/** Opens the folded outputs (copy, share, mail) under the primary download. */
+export async function showOtherOutputs(page: Page) {
+  await page.getByText('Otras formas de enviarla').click();
 }
 
 /** Fills the SPDP-only fields (Res. SPDP-SPDP-2024-0013-R, art. 16) with `text`-based values. */
