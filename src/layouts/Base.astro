@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Notices from '../components/Notices.astro';
 import { canonicalPath } from '../lib/seo';
+import { REPO_URL } from '../lib/repo';
 
 interface Props {
   title: string;
@@ -121,6 +122,9 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
         <a href="/privacidad">Privacidad</a>
         <a href="/aviso-legal">Aviso legal</a>
         <a href="/acerca">Acerca de</a>
+        <a href={REPO_URL} rel="noopener noreferrer">
+          Código fuente
+        </a>
       </nav>
     </footer>
     <script>
