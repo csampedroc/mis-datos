@@ -26,6 +26,7 @@ const draft = guide.status === 'draft' || template.data.status === 'draft';
   title={`Genera tu solicitud: ${guide.title.toLowerCase()}`}
   description={`Crea gratis la carta para ejercer tu ${guide.title.toLowerCase()} ante una empresa en Ecuador. Tus datos no salen de tu dispositivo.`}
   notice={draft ? 'draft' : 'legal'}
+  handwriting
 >
   <h1>Solicitud: {guide.title.toLowerCase()}</h1>
   <p>
