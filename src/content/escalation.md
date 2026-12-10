@@ -31,5 +31,3 @@ Puedes acudir a la Superintendencia de Protección de Datos Personales (SPDP) si
 - responde de forma insatisfactoria.
 
 El trámite es **gratuito**.
-
-<!-- TODO-LEGAL: abrir el formulario en línea a mano y anotar sus campos, formatos y límites de archivo; los pasos de /reclamar salen del código del formulario y no se han probado en él -->
