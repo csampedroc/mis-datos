@@ -566,6 +566,12 @@ fieldset {
   font-weight: 400;
 }
 
+.inline-link:hover,
+.link-button:hover {
+  background: none;
+  color: var(--color-primary-dark);
+}
+
 .add-chip {
   display: flex;
   align-items: center;
@@ -581,6 +587,12 @@ fieldset {
   color: var(--color-text);
   font: 700 1rem var(--font-body);
   white-space: normal;
+}
+
+.add-chip:hover {
+  background: none;
+  border-color: var(--color-text);
+  color: var(--color-text);
 }
 
 .add-chip svg {
