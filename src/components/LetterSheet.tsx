@@ -32,7 +32,7 @@ const PLACEHOLDERS: Record<Exclude<Blank, 'id_number'>, string> = {
 const DATA_LABEL = 'Descripción de los datos (opcional)';
 const DATE_LABEL = 'Fecha de la carta';
 const REQUEST_LABEL = 'Qué pides';
-const BLANK_PADDING = 1;
+const BLANK_PADDING = 3;
 
 function blanksLeft(form: FormState): string {
   const left = SHEET_BLANKS.filter((key) => !form[key].trim()).length;

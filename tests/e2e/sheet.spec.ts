@@ -117,3 +117,21 @@ for (const name of LINK_LIKE) {
     await expect(button).toHaveCSS('background-color', NO_FILL);
   });
 }
+
+test('every blank is wide enough for its whole hint', async ({ page }) => {
+  await page.getByRole('button', { name: '¿Usas pasaporte?' }).click();
+  const cut = await page.$$eval('.sheet input.blank[placeholder]', (blanks) =>
+    blanks
+      .filter((blank) => {
+        const hint = getComputedStyle(blank, '::placeholder');
+        const box = getComputedStyle(blank);
+        const context = document.createElement('canvas').getContext('2d')!;
+        context.font = `${hint.fontStyle} ${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`;
+        const room =
+          blank.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+        return context.measureText(blank.placeholder).width > room;
+      })
+      .map((blank) => blank.placeholder),
+  );
+  expect(cut).toEqual([]);
+});
