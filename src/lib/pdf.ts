@@ -1,7 +1,5 @@
 import { PageSizes, PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-
-/** Line in the letter text where the signature image goes. */
-export const SIGNATURE_MARK = '[[signature]]';
+import { SIGNATURE_MARK } from './letter';
 
 const A4 = PageSizes.A4;
 const MARGIN = 64;
