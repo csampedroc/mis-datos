@@ -113,7 +113,7 @@ Small radii on paper objects (4px letter and message corners), 14px on the butto
 
 ### Buttons
 
-One coral button per screen with a pressed-edge shadow; secondary actions are underlined links.
+One coral button per screen with a pressed-edge shadow; secondary actions are outlined ink buttons. A link goes somewhere (another page, a site, the mail app); anything that acts on the page, such as copying, sharing or clearing, is a button. The rare exception is a text button inside the letter's own sentence ("¿Usas pasaporte?", "Cambiar lo que pides"): it is a real button that keeps the look of the line it edits.
 
 ### Situations
 
