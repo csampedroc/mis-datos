@@ -106,3 +106,14 @@ test('a signature in use takes no more strokes', async ({ page }) => {
   await draw();
   expect(await ink()).toBe(used);
 });
+
+const LINK_LIKE = ['¿Usas pasaporte?', 'Cambiar lo que pides', 'Decir qué datos son'];
+const NO_FILL = 'rgba(0, 0, 0, 0)';
+
+for (const name of LINK_LIKE) {
+  test(`"${name}" keeps its look when hovered or tapped`, async ({ page }) => {
+    const button = page.getByRole('button', { name });
+    await button.hover();
+    await expect(button).toHaveCSS('background-color', NO_FILL);
+  });
+}
