@@ -112,6 +112,8 @@ export default function LetterForm({
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
   const [status, setStatus] = useState('');
+  const [statusIsError, setStatusIsError] = useState(false);
+  const [errorRound, setErrorRound] = useState(0);
   const [padKey, setPadKey] = useState(0);
   const analyticsRight = variant === 'spdp' ? 'spdp' : rightId!;
 
@@ -138,20 +140,30 @@ export default function LetterForm({
   const set = (key: keyof FormState) => (event: Event) =>
     setForm({ ...form, [key]: (event.currentTarget as HTMLInputElement).value });
 
+  useEffect(() => {
+    if (errorRound > 0) document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errorRound]);
+
+  const announce = (message: string, isError = false) => {
+    setStatus(message);
+    setStatusIsError(isError);
+  };
+
   const ready = () => {
     const found = validate(form, variant);
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      setStatus('Revisa los campos marcados.');
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      announce('Revisa los campos marcados.', true);
+      setErrorRound(errorRound + 1);
       return false;
     }
+    announce('');
     return true;
   };
 
   const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
     track('letter_generated', { right: analyticsRight, output });
-    setStatus(message);
+    announce(message);
     setDone(true);
   };
 
@@ -192,7 +204,7 @@ export default function LetterForm({
       await navigator.share({ files: [file], title: subject });
       finish('share', 'Listo para enviar desde tu app de correo.');
     } catch {
-      setStatus('No se compartió el PDF.');
+      announce('No se compartió el PDF.', true);
     }
   };
 
@@ -206,7 +218,7 @@ export default function LetterForm({
     setSignature(null);
     setErrors({});
     setDone(false);
-    setStatus('Formulario borrado.');
+    announce('Formulario borrado.');
     setPadKey(padKey + 1);
   };
 
@@ -416,7 +428,7 @@ export default function LetterForm({
       <p class="hint">
         Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
       </p>
-      <p role="status" aria-live="polite" class="success">
+      <p role="status" aria-live="polite" class={statusIsError ? 'error' : 'success'}>
         {status}
       </p>
 
