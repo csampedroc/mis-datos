@@ -112,9 +112,9 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
             </div>
           )}
           <div class="field">
-            <label for={CASE_TEXT}>Cuéntanos qué pasó</label>
+            <label for={CASE_TEXT}>Tu caso, con tus palabras</label>
             <p class="hint" id="case-hint">
-              No escribas tu nombre ni el de otras personas; no hace falta.
+              No hace falta tu nombre ni el de otras personas.
             </p>
             <textarea
               id={CASE_TEXT}

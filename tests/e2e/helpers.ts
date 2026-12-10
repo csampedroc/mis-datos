@@ -2,6 +2,8 @@ import { expect, type Download, type Page, type Route } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { DEFAULT_API_URL } from '../../src/lib/api-url';
 
+export const CASE_LABEL = 'Tu caso, con tus palabras';
+
 /** Islands drop the ssr attribute once hydrated; typing earlier would be lost. */
 export async function waitForHydration(page: Page) {
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);

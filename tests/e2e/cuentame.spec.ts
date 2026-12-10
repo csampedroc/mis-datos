@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { LABELS } from '../../src/lib/redact';
 import {
+  CASE_LABEL,
   answerTriage,
   downloadText,
   fillLetter,
@@ -40,7 +41,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   await page.goto('/cuentame');
   await waitForHydration(page);
 
-  await page.getByLabel('Cuéntanos qué pasó').fill(CASE);
+  await page.getByLabel(CASE_LABEL).fill(CASE);
   await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
   await expect(page.locator('mark')).toHaveText(LABELS.cedula);
   await page.getByRole('button', { name: 'Enviar' }).click();
@@ -82,12 +83,12 @@ test('with the API down the question tree takes over and the text stays', async 
   await page.goto('/cuentame');
   await waitForHydration(page);
 
-  await page.getByLabel('Cuéntanos qué pasó').fill(CASE);
+  await page.getByLabel(CASE_LABEL).fill(CASE);
   await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
   await page.getByRole('button', { name: 'Enviar' }).click();
 
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
-  await expect(page.getByLabel('Cuéntanos qué pasó')).toHaveValue(CASE);
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
   await expect(page.getByRole('button', { name: 'Que borren mis datos' })).toBeVisible();
 });
 
@@ -107,12 +108,20 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
     await page.getByRole('button', { name: 'Enviar' }).click();
   };
 
-  await page.getByLabel('Cuéntanos qué pasó').fill(CASE);
+  await page.getByLabel(CASE_LABEL).fill(CASE);
   await send();
   await expect(page.getByRole('heading', { name: 'Necesitamos un detalle más' })).toBeVisible();
   await expect(page.getByText(/Cuéntanos un poco más/)).toBeVisible();
-  await expect(page.getByLabel('Cuéntanos qué pasó')).toHaveValue(CASE);
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
 
   await send();
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
+});
+
+test('a draft page shows one notice with both warnings', async ({ page }) => {
+  await page.goto('/cuentame');
+  const notes = page.getByRole('note');
+  await expect(notes).toHaveCount(1);
+  await expect(notes).toContainText('Borrador pendiente de revisión.');
+  await expect(notes).toContainText('no es asesoría legal');
 });
