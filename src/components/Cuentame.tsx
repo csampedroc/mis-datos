@@ -162,7 +162,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
       )}
 
       {step === 'loading' && (
-        <p id={STEP_HEADING} tabIndex={-1} role="status">
+        <p id={STEP_HEADING} tabIndex={-1} role="status" class="searching">
           Buscando en la ley…
         </p>
       )}
@@ -180,7 +180,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
       )}
 
       {step === 'answer' && answer && (
-        <div class="card">
+        <div class="card arrives">
           <p class="hint">{AI_LABEL}</p>
           {answer.kind === 'right' && answer.right_id ? (
             <>

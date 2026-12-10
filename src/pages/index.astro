@@ -84,7 +84,14 @@ const sparks = [
       aria-label="Una mujer mira su celular con desconfianza, rodeada de mensajes de una empresa, y pregunta: ¿Y mis datos? A su lado, su solicitud para que dejen de usar sus datos, lista para enviar."
     >
       <div class="disc"></div>
-      <img class="peep" src="/illustrations/peep.svg" alt="" width="750" height="1250" fetchpriority="high" />
+      <img
+        class="peep"
+        src="/illustrations/peep.svg"
+        alt=""
+        width="750"
+        height="1250"
+        fetchpriority="high"
+      />
       <p class="bubble">¿Y mis datos?</p>
       <div class="chat">
         <p class="from">+593 99 *** ****</p>
@@ -480,6 +487,33 @@ const sparks = [
 
     .hand {
       display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scene {
+      --first-message-at: 0.6s;
+      --message-gap: 0.8s;
+      --question-at: 2.8s;
+    }
+
+    .msg {
+      --order: 0;
+      animation: arrive var(--motion-arrive) var(--motion-settle)
+        calc(var(--first-message-at) + var(--message-gap) * var(--order)) backwards;
+    }
+
+    .msg:nth-child(3) {
+      --order: 1;
+    }
+
+    .msg:nth-child(4) {
+      --order: 2;
+    }
+
+    .bubble,
+    .note-spam {
+      animation: appear var(--motion-arrive) var(--motion-settle) var(--question-at) backwards;
     }
   }
 </style>
