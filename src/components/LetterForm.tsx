@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
@@ -19,6 +19,29 @@ export const ISSUES = {
   denied: 'La empresa negó mi solicitud.',
   unsatisfactory: 'La respuesta de la empresa no atiende lo que pedí.',
 } as const;
+
+const STEPS = [
+  { title: 'Qué pasó', keys: ['right', 'request_date', 'issue'] },
+  {
+    title: 'Tus datos',
+    keys: [
+      'full_name',
+      'id_number',
+      'applicant_email',
+      'applicant_phone',
+      'applicant_address',
+      'notification_address',
+      'city',
+    ],
+  },
+  {
+    title: 'La empresa',
+    keys: ['company_name', 'company_id', 'company_email', 'company_phone', 'company_address'],
+  },
+  { title: 'Revisa tu escrito', keys: ['request', 'date'] },
+] as const;
+
+const NEXT_LABELS = ['tus datos', 'la empresa', 'revisar'] as const;
 
 interface Props {
   variant: 'company' | 'spdp';
@@ -117,6 +140,9 @@ export default function LetterForm({
   const [statusIsError, setStatusIsError] = useState(false);
   const [errorRound, setErrorRound] = useState(0);
   const [resetKey, setResetKey] = useState(0);
+  const [step, setStep] = useState(0);
+  const [moves, setMoves] = useState(0);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const analyticsRight = variant === 'spdp' ? 'spdp' : rightId!;
 
   useEffect(() => {
@@ -151,8 +177,7 @@ export default function LetterForm({
     setStatusIsError(isError);
   };
 
-  const ready = () => {
-    const found = validate(form, variant);
+  const check = (found: Errors) => {
     setErrors(found);
     if (Object.keys(found).length > 0) {
       announce('Revisa los campos marcados.', true);
@@ -161,6 +186,27 @@ export default function LetterForm({
     }
     announce('');
     return true;
+  };
+
+  const ready = () => check(validate(form, variant));
+
+  const stepErrors = (index: number) => {
+    const all = validate(form, variant);
+    const keys: readonly string[] = STEPS[index]!.keys;
+    return Object.fromEntries(Object.entries(all).filter(([key]) => keys.includes(key))) as Errors;
+  };
+
+  const goTo = (index: number) => {
+    setStep(index);
+    setMoves(moves + 1);
+  };
+
+  useEffect(() => {
+    if (moves > 0) stepHeading.current?.focus();
+  }, [moves]);
+
+  const next = () => {
+    if (check(stepErrors(step))) goTo(step + 1);
   };
 
   const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
@@ -221,6 +267,7 @@ export default function LetterForm({
     setSignature(null);
     setErrors({});
     setDone(false);
+    setStep(0);
     announce('Formulario borrado.');
     setResetKey(resetKey + 1);
   };
@@ -269,9 +316,8 @@ export default function LetterForm({
     </div>
   );
 
-  const spdpFields = (
+  const parties = (
     <>
-      <h2>Tus datos</h2>
       {field('full_name', 'Nombres y apellidos completos')}
       <fieldset>
         <legend>Documento de identidad</legend>
@@ -291,33 +337,41 @@ export default function LetterForm({
       {field('id_number', form.id_type === 'cedula' ? 'Número de cédula' : 'Número de pasaporte', {
         inputMode: form.id_type === 'cedula' ? 'numeric' : 'text',
       })}
+      {field('applicant_email', 'Tu correo electrónico', { type: 'email', inputMode: 'email' })}
+      {field('applicant_phone', 'Tu teléfono', { type: 'tel', inputMode: 'tel' })}
+      {field('applicant_address', 'Tu domicilio legal')}
       {field(
         'notification_address',
         'Correo o dirección para notificaciones',
         {},
         'Donde quieres recibir la respuesta.',
       )}
-      {field('applicant_email', 'Tu correo electrónico', { type: 'email', inputMode: 'email' })}
-      {field('applicant_phone', 'Tu teléfono', { type: 'tel', inputMode: 'tel' })}
-      {field('applicant_address', 'Tu domicilio legal')}
+      {field('city', 'Ciudad', {}, 'Va al inicio del escrito, junto a la fecha.')}
+    </>
+  );
 
-      <h2>La empresa y tu solicitud</h2>
+  const company = (
+    <>
+      <p class="step-intro">Sus datos están en su política de privacidad y en sus facturas.</p>
       {field('company_name', 'Razón social o nombre de la empresa')}
       {field(
         'company_id',
-        'RUC o número de identificación de la empresa',
+        'RUC de la empresa',
         { inputMode: 'numeric' },
-        'El RUC aparece en las facturas de la empresa.',
+        'El Registro Único de Contribuyentes (RUC) aparece en las facturas de la empresa.',
       )}
       {field('company_trade_name', 'Nombre comercial (opcional)')}
-      {field(
-        'company_email',
-        'Correo electrónico de la empresa',
-        { type: 'email', inputMode: 'email' },
-        'Búscalo en la política de privacidad de la empresa.',
-      )}
+      {field('company_email', 'Correo electrónico de la empresa', {
+        type: 'email',
+        inputMode: 'email',
+      })}
       {field('company_phone', 'Teléfono de la empresa', { type: 'tel', inputMode: 'tel' })}
       {field('company_address', 'Domicilio legal de la empresa')}
+    </>
+  );
+
+  const whatHappened = (
+    <>
       <div class="field">
         <label for="f-right">¿Qué derecho pediste?</label>
         <select
@@ -325,6 +379,7 @@ export default function LetterForm({
           value={form.right}
           onChange={set('right')}
           aria-invalid={errors.right ? 'true' : undefined}
+          aria-describedby={errors.right ? 'e-right' : undefined}
         >
           <option value="">Elige una opción</option>
           {Object.entries(rightNames).map(([id, name]) => (
@@ -333,7 +388,11 @@ export default function LetterForm({
             </option>
           ))}
         </select>
-        {errors.right && <p class="error">{errors.right}</p>}
+        {errors.right && (
+          <p class="error" id="e-right">
+            {errors.right}
+          </p>
+        )}
       </div>
       {field('request_date', 'Fecha en que enviaste la solicitud a la empresa', {
         type: 'date',
@@ -347,6 +406,7 @@ export default function LetterForm({
               name="issue"
               value={key}
               checked={form.issue === key}
+              aria-invalid={errors.issue ? 'true' : undefined}
               onChange={() => setForm({ ...form, issue: key as keyof typeof ISSUES })}
             />
             {label}
@@ -354,8 +414,11 @@ export default function LetterForm({
         ))}
         {errors.issue && <p class="error">{errors.issue}</p>}
       </fieldset>
+    </>
+  );
 
-      <h2>Tu petición</h2>
+  const review = (
+    <>
       {field(
         'data_description',
         'Descripción de los datos (opcional)',
@@ -363,10 +426,7 @@ export default function LetterForm({
         'Por ejemplo: número de cliente, teléfono desde el que te llaman o cualquier dato que ayude a encontrarlos.',
       )}
       {field('request', 'Qué pides', { multiline: true }, 'Puedes editar el texto sugerido.')}
-      {field('city', 'Ciudad')}
-      {field('date', 'Fecha de la carta', { type: 'date' })}
-
-      <h2>Vista previa</h2>
+      {field('date', 'Fecha del escrito', { type: 'date' })}
       <div class="letter-preview" aria-live="off" data-testid="letter-preview">
         {letter}
       </div>
@@ -377,8 +437,38 @@ export default function LetterForm({
     </>
   );
 
+  const lastStep = STEPS.length - 1;
+  const steps = (
+    <section aria-labelledby="step-title">
+      <h3 id="step-title" ref={stepHeading} tabIndex={-1}>
+        {`Paso ${step + 1} de ${STEPS.length}: ${STEPS[step]!.title.toLowerCase()}`}
+      </h3>
+      <progress value={step + 1} max={STEPS.length} aria-hidden="true" />
+      {[whatHappened, parties, company, review][step]}
+      <div class="step-nav">
+        {step > 0 && (
+          <button type="button" class="link-button" onClick={() => goTo(step - 1)}>
+            Atrás
+          </button>
+        )}
+        {step < lastStep && (
+          <button type="button" onClick={next}>
+            {`Siguiente: ${NEXT_LABELS[step]}`}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+
+  const showOutputs = variant === 'company' || step === lastStep;
+
   return (
-    <form autocomplete="off" onInput={loadPdf} onSubmit={(event) => event.preventDefault()} noValidate>
+    <form
+      autocomplete="off"
+      onInput={loadPdf}
+      onSubmit={(event) => event.preventDefault()}
+      noValidate
+    >
       {variant === 'company' ? (
         <LetterSheet
           key={resetKey}
@@ -389,19 +479,21 @@ export default function LetterForm({
           signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
         />
       ) : (
-        spdpFields
+        steps
       )}
 
-      <div class="actions">
-        <button type="button" onClick={downloadPdf}>
-          Descargar PDF
-        </button>
-      </div>
-      <p class="hint">Revisa la carta antes de enviarla.</p>
+      {showOutputs && (
+        <div class="actions">
+          <button type="button" onClick={downloadPdf}>
+            Descargar PDF
+          </button>
+        </div>
+      )}
+      {showOutputs && <p class="hint">Revisa la carta antes de enviarla.</p>}
       <p role="status" aria-live="polite" class={statusIsError ? 'error' : 'success'}>
         {status}
       </p>
-      <details class="more-outputs">
+      <details class="more-outputs" hidden={!showOutputs}>
         <summary>Otras formas de enviarla</summary>
         {variant === 'company' &&
           field(

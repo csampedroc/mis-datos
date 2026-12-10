@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   downloadText,
   fillLetter,
-  fillSpdpParties,
+  fillComplaint,
   showOtherOutputs,
   waitForHydration,
   watchCsp,
@@ -86,18 +86,11 @@ test('"Borrar todo" clears the form', async ({ page }) => {
 
 test('generates the SPDP complaint letter', async ({ page }) => {
   await page.goto('/reclamar');
-  await fillLetter(page, {
-    name: 'Ana Pérez',
-    cedula: '1710034065',
-    company: 'Acme',
-    text: 'Quito',
-  });
-  await page.getByLabel('¿Qué derecho pediste?').selectOption('acceso');
-  await page.getByLabel('Fecha en que enviaste la solicitud a la empresa').fill('2026-11-02');
-  await page.getByLabel('La empresa negó mi solicitud.').check();
-  await page.getByRole('button', { name: 'Descargar PDF' }).click();
-  await expect(page.getByText('Escribe tu teléfono.')).toBeVisible();
-  await fillSpdpParties(page, 'quito');
+  await fillComplaint(
+    page,
+    { name: 'Ana Pérez', cedula: '1710034065', company: 'Acme', text: 'quito' },
+    { right: 'acceso', issue: 'La empresa negó mi solicitud.' },
+  );
   const preview = page.getByTestId('letter-preview');
   for (const text of [
     'Superintendencia de Protección de Datos Personales',
@@ -112,7 +105,7 @@ test('generates the SPDP complaint letter', async ({ page }) => {
     'El 2 de noviembre de 2026 envié a Acme una solicitud para ejercer mi derecho de acceso. La empresa negó mi solicitud.',
     'reconocido en el artículo 13 de la LOPDP',
     'Copia de la respuesta de la empresa.',
-    'Recibiré notificaciones en: Quito@example.com',
+    'Recibiré notificaciones en: quito@example.com',
   ]) {
     await expect(preview).toContainText(text);
   }

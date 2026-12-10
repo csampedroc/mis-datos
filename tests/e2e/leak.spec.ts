@@ -6,7 +6,7 @@ import {
   showOtherOutputs,
   answerTriage,
   fillLetter,
-  fillSpdpParties,
+  fillComplaint,
   TRIAGE_URL,
   waitForHydration,
 } from './helpers';
@@ -119,16 +119,11 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   ]);
 
   await page.goto('/reclamar');
-  await fillLetter(page, {
-    name: 'ZZTESTNOMBRE',
-    cedula: '1710034065',
-    company: 'ZZTESTEMPRESA',
-    text: 'ZZTESTTEXTO',
-  });
-  await page.getByLabel('¿Qué derecho pediste?').selectOption('oposicion');
-  await page.getByLabel('Fecha en que enviaste la solicitud a la empresa').fill('2026-11-02');
-  await page.getByLabel('La empresa no respondió dentro del plazo.').check();
-  await fillSpdpParties(page, 'ZZTESTPARTE');
+  await fillComplaint(
+    page,
+    { name: 'ZZTESTNOMBRE', cedula: '1710034065', company: 'ZZTESTEMPRESA', text: 'ZZTESTPARTE' },
+    { right: 'oposicion', issue: 'La empresa no respondió dentro del plazo.' },
+  );
   await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar PDF' }).click(),
