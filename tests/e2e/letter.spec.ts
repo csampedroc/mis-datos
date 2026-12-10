@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { downloadText, fillLetter, fillSpdpParties, watchCsp } from './helpers';
+import { downloadText, fillLetter, fillSpdpParties, waitForHydration, watchCsp } from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
@@ -116,4 +116,25 @@ test('generates the SPDP complaint letter', async ({ page }) => {
     'href',
     /^mailto:solicitudes%40spdp\.gob\.ec\?/,
   );
+});
+
+test('a failed generation announces the error and focuses the first missing field', async ({
+  page,
+}) => {
+  await page.goto('/solicitud/oposicion');
+  await waitForHydration(page);
+  await page.getByRole('button', { name: 'Descargar PDF' }).click();
+  const status = page.getByRole('status');
+  await expect(status).toHaveClass(/\berror\b/);
+  await expect(status).toContainText('Revisa los campos marcados.');
+  await expect(page.getByLabel('Nombres y apellidos completos')).toBeFocused();
+
+  await fillLetter(page, {
+    name: 'Ana Pérez',
+    cedula: '1710034065',
+    company: 'Acme S.A.',
+    text: 'Quito',
+  });
+  await page.getByRole('button', { name: 'Copiar texto' }).click();
+  await expect(status).not.toContainText('Revisa los campos marcados.');
 });
