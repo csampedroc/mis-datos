@@ -44,7 +44,8 @@
   "pnpm": {
     "overrides": {
       "glob@11": "^14.0.8",
-      "minimatch@10": "^11.0.11"
+      "minimatch@10": "^11.0.11",
+      "css-what": "^8.1.0"
     }
   }
 }
