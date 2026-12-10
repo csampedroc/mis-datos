@@ -13,11 +13,10 @@ type Issue = keyof typeof ISSUES;
 
 interface Props {
   rightNames: Record<RightId, string>;
-  rightArticles: Record<RightId, string>;
 }
 
-/** Writes the facts and the request that the SPDP online form asks for, ready to copy. */
-export default function FilingHelper({ rightNames, rightArticles }: Props) {
+/** Writes the reasons and the request that the SPDP online form asks for, ready to copy. */
+export default function FilingHelper({ rightNames }: Props) {
   const [company, setCompany] = useState('');
   const [right, setRight] = useState<RightId | ''>('');
   const [sentOn, setSentOn] = useState('');
@@ -28,7 +27,7 @@ export default function FilingHelper({ rightNames, rightArticles }: Props) {
   const texts =
     name && right && sentOn && issue
       ? {
-          facts: `El ${formatLongDate(sentOn)} pedí a ${name} ejercer mi derecho ${rightNames[right]}, reconocido en el ${rightArticles[right]} de la Ley Orgánica de Protección de Datos Personales (LOPDP). ${ISSUES[issue]}`,
+          reasons: `El ${formatLongDate(sentOn)} pedí a ${name} ejercer mi derecho ${rightNames[right]}. ${ISSUES[issue]}`,
           request: `Solicito que la Superintendencia de Protección de Datos Personales disponga que ${name} atienda mi solicitud de ejercicio del derecho ${rightNames[right]}.`,
         }
       : null;
@@ -91,15 +90,19 @@ export default function FilingHelper({ rightNames, rightArticles }: Props) {
 
       {texts ? (
         <>
-          <h4>Relato de los hechos</h4>
-          <p class="text-block" data-testid="filing-facts">
-            {texts.facts}
+          <h4>Motivos y circunstancias</h4>
+          <p class="text-block" data-testid="filing-reasons">
+            {texts.reasons}
           </p>
           <p class="hint">
             {`El formulario acepta hasta ${SPDP_FACTS_LIMIT} caracteres: puedes agregar ahí lo que falte.`}
           </p>
-          <button type="button" class="secondary" onClick={copy(texts.facts, 'Hechos copiados.')}>
-            Copiar los hechos
+          <button
+            type="button"
+            class="secondary"
+            onClick={copy(texts.reasons, 'Motivos copiados.')}
+          >
+            Copiar los motivos
           </button>
           <h4>Petición concreta</h4>
           <p class="text-block" data-testid="filing-request">

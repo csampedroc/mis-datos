@@ -21,18 +21,18 @@ test('the SPDP form makes the document, so the page offers no complaint letter',
 const CASES = [
   [
     'La empresa no respondió dentro del plazo.',
-    'El 2 de noviembre de 2026 pedí a Acme ejercer mi derecho de acceso, reconocido en el artículo 13 de la Ley Orgánica de Protección de Datos Personales (LOPDP). La empresa no respondió dentro del plazo.',
+    'El 2 de noviembre de 2026 pedí a Acme ejercer mi derecho de acceso. La empresa no respondió dentro del plazo.',
   ],
   [
     'La empresa negó mi solicitud.',
-    'El 2 de noviembre de 2026 pedí a Acme ejercer mi derecho de acceso, reconocido en el artículo 13 de la Ley Orgánica de Protección de Datos Personales (LOPDP). La empresa negó mi solicitud.',
+    'El 2 de noviembre de 2026 pedí a Acme ejercer mi derecho de acceso. La empresa negó mi solicitud.',
   ],
 ] as const;
 
-for (const [issue, facts] of CASES) {
-  test(`the helper writes the facts when "${issue}"`, async ({ page }) => {
+for (const [issue, reasons] of CASES) {
+  test(`the helper writes the reasons when "${issue}"`, async ({ page }) => {
     await fillFilingHelper(page, { company: 'Acme', right: 'acceso', issue });
-    await expect(page.getByTestId('filing-facts')).toHaveText(facts);
+    await expect(page.getByTestId('filing-reasons')).toHaveText(reasons);
   });
 }
 
@@ -53,7 +53,7 @@ test('the helper writes the request and copies each text as shown', async ({
     'Solicito que la Superintendencia de Protección de Datos Personales disponga que Acme atienda mi solicitud de ejercicio del derecho de acceso.',
   );
   for (const [button, text] of [
-    ['Copiar los hechos', page.getByTestId('filing-facts')],
+    ['Copiar los motivos', page.getByTestId('filing-reasons')],
     ['Copiar la petición', request],
   ] as const) {
     await page.getByRole('button', { name: button }).click();
@@ -63,7 +63,7 @@ test('the helper writes the request and copies each text as shown', async ({
 
 test('the helper waits for every answer before writing', async ({ page }) => {
   await page.getByLabel('Nombre de la empresa').fill('Acme');
-  await expect(page.getByTestId('filing-facts')).toHaveCount(0);
+  await expect(page.getByTestId('filing-reasons')).toHaveCount(0);
 });
 
 const ACRONYMS = [

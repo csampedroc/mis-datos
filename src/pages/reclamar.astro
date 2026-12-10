@@ -5,7 +5,7 @@ import Sources from '../components/Sources.astro';
 import Base from '../layouts/Base.astro';
 import { SPDP_FILE_LIMIT_MB, SPDP_FILING_URL } from '../config/spdp';
 import { loadContent } from '../lib/content';
-import { rightArticles, rightNames } from '../lib/right-names';
+import { rightNames } from '../lib/right-names';
 
 const { rights } = await loadContent();
 const guide = (await getEntry('escalation', 'escalation'))!;
@@ -48,8 +48,8 @@ const jsonLd = {
       <ul>
         <li>
           La carta que enviaste a la empresa, con la prueba de su envío o recepción (por ejemplo, el
-          correo enviado) y su respuesta, si te respondió. El formulario la pide siempre y, si la
-          empresa no respondió, es tu prueba (Res. SPDP-SPDP-2024-0013-R, art. 17).
+          correo enviado) y su respuesta, si te respondió. El formulario pide que la incluyas y, si
+          la empresa no respondió, es tu prueba (Res. SPDP-SPDP-2024-0013-R, art. 17).
         </li>
         <li>
           Copia legible de tu cédula o pasaporte. Puedes <a href="/cedula">ponerle marca de agua</a>
@@ -77,17 +77,14 @@ const jsonLd = {
         <a href={SPDP_FILING_URL} rel="noopener noreferrer">
           formulario en línea de la SPDP
         </a>{' '}
-        y llena tus datos, los de la empresa (la busca por su RUC) y el derecho. Para el relato de
-        los hechos y la petición concreta, responde estas preguntas y copia los textos.
+        y llena tus datos, los de la empresa (la busca por su RUC) y el derecho. Para los campos
+        «Motivos y circunstancias» y «Petición concreta», responde estas preguntas y copia los
+        textos.
       </p>
       <p class="hint">
         Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.
       </p>
-      <FilingHelper
-        client:load
-        rightNames={rightNames(rights.map((r) => r.data))}
-        rightArticles={rightArticles(rights.map((r) => r.data))}
-      />
+      <FilingHelper client:load rightNames={rightNames(rights.map((r) => r.data))} />
       <p>Al final, pulsa «Generar documento» y descarga el PDF que arma el formulario.</p>
     </li>
     <li>
@@ -122,8 +119,10 @@ const jsonLd = {
     <li>
       <h3>Súbelo</h3>
       <p>
-        Sube el documento firmado, la carta que enviaste a la empresa y, si firmaste a mano, la
-        copia de tu cédula. Cada archivo, en PDF de hasta {SPDP_FILE_LIMIT_MB} MB.
+        En «Solicitud firmada», sube el PDF firmado; si firmaste a mano, el formulario te pedirá
+        también la copia de tu cédula. En «Documentos que respaldan su solicitud», sube la carta que
+        enviaste a la empresa y su respuesta, si la hubo. Cada archivo, en PDF de hasta{' '}
+        {SPDP_FILE_LIMIT_MB} MB. Al final, marca la casilla que declara que todo es verdadero.
       </p>
     </li>
     <li>

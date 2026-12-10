@@ -125,7 +125,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     issue: 'La empresa no respondió dentro del plazo.',
   });
   if (browserName === 'chromium') {
-    await page.getByRole('button', { name: 'Copiar los hechos' }).click();
+    await page.getByRole('button', { name: 'Copiar los motivos' }).click();
   }
 
   await page.goto('/cuentame');
