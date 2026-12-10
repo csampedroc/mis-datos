@@ -86,7 +86,7 @@ The rule that keeps it out of AI slop: **concrete beats generic**. Real-looking 
 
 ### Named Rules
 
-- **Coral means act:** only the primary button, the marker strokes and the stamp. Nothing else is coral.
+- **Coral means act:** the primary button, the marker strokes and the stamp. It also marks where you are and what is missing: the keyboard focus ring, the brand's question mark, the current page in the menu and the letter's "Faltan N espacios" counter. On `/derechos`, a page with no primary button, it colors the rights icons. Nothing else is coral.
 - **Sun means attention:** `sun` for text selection, hover highlights and the illustration's alert, nothing decorative.
 
 ## Typography

@@ -7,13 +7,13 @@ const { tree } = await loadContent();
 ---
 
 <Base
-  title="Asistente: ¿qué derecho te corresponde?"
+  title="Elige con preguntas: ¿qué derecho te corresponde?"
   description="Responde unas preguntas y descubre qué derecho de protección de datos puedes pedirle a una empresa en Ecuador."
 >
   <h1>¿Qué derecho te corresponde?</h1>
   <p>
-    Responde 1 o 2 preguntas y te llevamos a la solicitud que necesitas. ¿Prefieres escribirlo?{' '}
-    <a href="/cuentame">Cuéntalo con tus palabras</a>.
+    Responde una o dos preguntas y te llevamos a la solicitud que necesitas. ¿Prefieres contarlo con
+    tus palabras? <a href="/cuentame">Escríbelo aquí</a>.
   </p>
   <DecisionTree client:load nodes={tree.map((n) => n.data)} />
 </Base>

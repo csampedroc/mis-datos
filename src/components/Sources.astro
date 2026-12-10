@@ -7,20 +7,22 @@ interface Props {
 const { sources } = Astro.props;
 ---
 
-<h2>Fuentes</h2>
-<ul>
-  {sources.map((source) =>
-    isPendingSource(source.url) ? (
-      <li>
-        {source.title} <span class="hint">(enlace pendiente de revisión)</span>
-        <Fragment set:html={`<!-- ${source.url} -->`} />
-      </li>
-    ) : (
-      <li>
-        <a href={source.url} rel="noopener noreferrer" target="_blank">
-          {source.title}
-        </a>
-      </li>
-    ),
-  )}
-</ul>
+<details class="fold sources">
+  <summary>Fuentes legales ({sources.length})</summary>
+  <ul>
+    {sources.map((source) =>
+      isPendingSource(source.url) ? (
+        <li>
+          {source.title} <span class="hint">(enlace pendiente de revisión)</span>
+          <Fragment set:html={`<!-- ${source.url} -->`} />
+        </li>
+      ) : (
+        <li>
+          <a href={source.url} rel="noopener noreferrer" target="_blank">
+            {source.title}
+          </a>
+        </li>
+      ),
+    )}
+  </ul>
+</details>
