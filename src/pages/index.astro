@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Notices from '../components/Notices.astro';
 import calmFace from '../assets/faces/calm.svg?raw';
-import seriousFace from '../assets/faces/serious.svg?raw';
+import smileFace from '../assets/faces/smile.svg?raw';
 import solemnFace from '../assets/faces/solemn.svg?raw';
 import suspiciousFace from '../assets/faces/suspicious.svg?raw';
 
@@ -90,7 +90,7 @@ const sparks = [
       <div class="disc"></div>
       <div class="peep">
         <img src="/illustrations/peep.svg" alt="" width="750" height="1250" fetchpriority="high" />
-        <span class="face serious" set:html={seriousFace} />
+        <span class="face smile" set:html={smileFace} />
         <span class="face solemn" set:html={solemnFace} />
         <span class="face suspicious" set:html={suspiciousFace} />
         <span class="face calm" set:html={calmFace} />
@@ -314,7 +314,7 @@ const sparks = [
     height: 100%;
   }
 
-  .serious,
+  .smile,
   .solemn,
   .suspicious {
     opacity: 0;
@@ -547,13 +547,13 @@ const sparks = [
   }
 
   .will-play {
-    --first-message-at: 1s;
-    --message-gap: 2s;
-    --question-at: 6s;
-    --letter-at: 7s;
-    --resolve-at: 8s;
+    --first-message-at: 0.8s;
+    --message-gap: 1.7s;
+    --question-at: 5.1s;
+    --letter-at: 6s;
+    --resolve-at: 6.9s;
     --strike-gap: 0.3s;
-    --scene-arrive: 700ms;
+    --scene-arrive: 600ms;
     --face-swap: 0s;
     --second-message-at: calc(var(--first-message-at) + var(--message-gap));
     --third-message-at: calc(var(--first-message-at) + var(--message-gap) * 2);
@@ -591,7 +591,7 @@ const sparks = [
     animation: appear var(--scene-arrive) var(--motion-settle) var(--resolve-at) backwards;
   }
 
-  .will-play .serious {
+  .will-play .smile {
     animation: vanish var(--face-swap) var(--second-message-at) backwards;
   }
 
