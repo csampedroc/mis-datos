@@ -450,7 +450,7 @@ fieldset {
   justify-content: space-between;
   align-items: baseline;
   gap: 0.25rem 1rem;
-  margin: 0 0 0.75rem;
+  margin: 1.25rem 0 0.75rem;
 }
 
 .sheet-count {
