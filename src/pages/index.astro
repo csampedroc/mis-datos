@@ -34,6 +34,8 @@ const spam = [
 
 const letterDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long' }).format(new Date());
 const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
+const sparkPath =
+  'M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z';
 ---
 
 <Base
@@ -65,7 +67,10 @@ const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
         </svg>
       </a>
       <a class="alt" href="/cuentame">
-        Prefiero contar mi caso con mis palabras
+        <svg class="spark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d={sparkPath}></path>
+        </svg>
+        Cuéntale tu caso a nuestro asistente con IA
       </a>
     </div>
     <div
@@ -211,6 +216,7 @@ const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
 
   .alt {
     display: flex;
+    gap: 0.4rem;
     align-items: center;
     width: fit-content;
     min-height: var(--min-target);
@@ -218,8 +224,17 @@ const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
     font-size: 1.0625rem;
   }
 
+  .spark {
+    flex: none;
+    fill: var(--color-sun);
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
   .scene {
     position: relative;
+    pointer-events: none;
     width: 100%;
     max-width: 24rem;
     aspect-ratio: 1;
