@@ -16,6 +16,12 @@ interface Props {
 const { title, description, notice = 'legal', jsonLd, wide = false } = Astro.props;
 const brand = '¿Y mis datos?';
 const themeColor = '#f6f1e7';
+const navLinks = [
+  { href: '/asistente', label: 'Asistente' },
+  { href: '/derechos', label: 'Tus derechos' },
+  { href: '/plazos', label: 'Plazos' },
+  { href: '/reclamar', label: 'Reclamar' },
+];
 const path = canonicalPath(Astro.url.pathname);
 const fullTitle = path === '/' ? `${brand} — ${title}` : `${title} | ${brand}`;
 const canonical = new URL(path, Astro.site);
@@ -68,15 +74,24 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
       Saltar al contenido
     </a>
     <header class="site-header">
-      <nav aria-label="Principal">
+      <div class="bar">
         <a class="brand" href="/">
-          {brand}
+          ¿Y mis datos<span>?</span>
         </a>
-        <a href="/asistente">Asistente</a>
-        <a href="/derechos">Tus derechos</a>
-        <a href="/plazos">Plazos</a>
-        <a href="/reclamar">Reclamar</a>
-      </nav>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          Menú
+        </button>
+        <nav id="site-nav" aria-label="Principal">
+          {navLinks.map(({ href, label }) => (
+            <a
+              href={href}
+              aria-current={path === href || path.startsWith(`${href}/`) ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </header>
     <main id="contenido" class:list={{ wide }}>
       {notice !== 'none' && <Notices draft={notice === 'draft'} />}
@@ -92,6 +107,13 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
     </footer>
     <script>
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+      const header = document.querySelector('.site-header');
+      const toggle = header?.querySelector('.menu-toggle');
+      header?.classList.add('collapsible');
+      toggle?.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+      });
     </script>
   </body>
 </html>
