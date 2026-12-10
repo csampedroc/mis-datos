@@ -269,6 +269,21 @@ a:hover {
   color: var(--color-muted);
 }
 
+.page-notice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.notice-icon {
+  flex: none;
+  margin-top: 0.1rem;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 .notice-draft {
   padding: 0.75rem 1rem;
   border-radius: var(--radius-paper);

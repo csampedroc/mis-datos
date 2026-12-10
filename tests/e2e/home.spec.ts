@@ -14,3 +14,9 @@ for (const { action, path } of SITUATIONS) {
     await expect(page).toHaveURL(path);
   });
 }
+
+test('the main button asks what to request in the assistant', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Elige qué quieres pedir' }).click();
+  await expect(page).toHaveURL('/asistente');
+});
