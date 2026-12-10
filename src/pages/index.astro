@@ -210,8 +210,11 @@ const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
   }
 
   .alt {
-    display: block;
-    margin-top: 1.1rem;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: var(--min-target);
+    margin-top: 0.5rem;
     font-size: 1.0625rem;
   }
 
@@ -401,8 +404,10 @@ const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
   }
 
   .more {
-    display: inline-block;
-    margin-top: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-target);
+    margin-top: 0.75rem;
     font-weight: 700;
   }
 
