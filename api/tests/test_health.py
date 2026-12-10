@@ -53,11 +53,12 @@ def test_ready_needs_the_database_and_the_loaded_model(
     ("origin", "allowed"),
     [
         (SITE_ORIGIN, True),
-        ("https://3f2a9c1b.misdatos.pages.dev", True),
+        ("https://pr-2-misdatos.misdatosec.workers.dev", True),
+        ("https://pr-2-misdatos.attacker.workers.dev", False),
         ("https://evil.example", False),
-        ("https://misdatos.pages.dev.evil.example", False),
+        ("https://pr-2-misdatos.misdatosec.workers.dev.evil.example", False),
     ],
-    ids=["site", "pages-preview", "other-site", "lookalike"],
+    ids=["site", "preview", "other-account", "other-site", "lookalike"],
 )
 def test_only_the_site_and_its_previews_may_call_the_api(origin: str, allowed: bool) -> None:
     response = client(UNREACHABLE).options(
