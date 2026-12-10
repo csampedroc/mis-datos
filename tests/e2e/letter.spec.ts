@@ -149,3 +149,16 @@ test('a failed generation announces the error and focuses the first missing fiel
   await page.getByRole('button', { name: 'Copiar texto' }).click();
   await expect(status).not.toContainText('Revisa los campos marcados.');
 });
+
+const PDF_CHUNK = /\/_astro\/pdf\.[\w-]+\.js$/;
+
+test('the PDF library loads only once the person starts writing', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  await page.goto('/solicitud/acceso');
+  await waitForHydration(page);
+  expect(requested.filter((url) => PDF_CHUNK.test(url))).toHaveLength(0);
+  const loaded = page.waitForRequest(PDF_CHUNK);
+  await page.getByLabel('Nombres y apellidos completos').fill('Ana Pérez');
+  await loaded;
+});

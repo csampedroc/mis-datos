@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
-import { buildMailto } from '../lib/letter';
-import { buildLetterPdf, SIGNATURE_MARK } from '../lib/pdf';
+import { buildMailto, SIGNATURE_MARK } from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
 import LetterSheet from './LetterSheet';
 import SignaturePad from './SignaturePad';
 import { downloadBlob, MIME } from './files';
+
+const loadPdf = () => import('../lib/pdf');
 
 export const SPDP_EMAIL = 'solicitudes@spdp.gob.ec';
 
@@ -169,6 +170,7 @@ export default function LetterForm({
   };
 
   const pdfFile = async () => {
+    const { buildLetterPdf } = await loadPdf();
     const bytes = await buildLetterPdf(
       letterFor(signature ? SIGNATURE_MARK : ''),
       signature ?? undefined,
@@ -376,7 +378,7 @@ export default function LetterForm({
   );
 
   return (
-    <form autocomplete="off" onSubmit={(event) => event.preventDefault()} noValidate>
+    <form autocomplete="off" onInput={loadPdf} onSubmit={(event) => event.preventDefault()} noValidate>
       {variant === 'company' ? (
         <LetterSheet
           key={resetKey}
