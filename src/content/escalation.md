@@ -6,9 +6,9 @@ sources:
   - title: Reglamento General de la LOPDP, art. 16
     url: 'https://www.gob.ec/regulaciones/reglamento-general-ley-organica-proteccion-datos-personales-0'
   - title: Res. SPDP-SPDP-2024-0013-R, art. 16
-    url: 'TODO-LEGAL: enlazar la publicación oficial; la única copia localizada es de un tercero (Cámara de Comercio de Quito): https://ccq.ec/wp-content/uploads/2024/10/SPDP-SPDP-2024-0013-R.pdf'
+    url: 'https://www.gob.ec/sites/default/files/regulations/2025-11/Res.-No.-SPDP-SPDP-2024-0013-R-Reglamento-para-la-Presentacion-Recepcion-y-Tramite-de-Denuncias-y-Solicitudes.pdf'
   - title: Res. SPDP-SPDP-2024-0013-R, art. 19
-    url: 'TODO-LEGAL: enlazar la publicación oficial; la única copia localizada es de un tercero (Cámara de Comercio de Quito): https://ccq.ec/wp-content/uploads/2024/10/SPDP-SPDP-2024-0013-R.pdf'
+    url: 'https://www.gob.ec/sites/default/files/regulations/2025-11/Res.-No.-SPDP-SPDP-2024-0013-R-Reglamento-para-la-Presentacion-Recepcion-y-Tramite-de-Denuncias-y-Solicitudes.pdf'
   - title: Firma electrónica del Registro Civil
     url: 'https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo'
   - title: Ficha del trámite en la SPDP
@@ -30,7 +30,7 @@ El trámite es **gratuito**.
 
 ## Qué reunir
 
-- El formulario Anexo 1 de la SPDP o un escrito con todos sus elementos (Res. SPDP-SPDP-2024-0013-R, art. 16). El escrito de esta página los incluye: tus datos, los de la empresa, los hechos y el derecho, las pruebas, tu petición y tu firma. <!-- TODO-LEGAL: comprobar que el formulario Anexo 1 no pide campos adicionales -->
+- El formulario Anexo 2 de la SPDP («Formulario para la Presentación de Solicitudes de Titulares») o un escrito con todos sus elementos (Res. SPDP-SPDP-2024-0013-R, art. 16). El escrito de esta página los incluye: tus datos, los de la empresa, los hechos y el derecho, las pruebas, tu petición y tu firma. <!-- TODO-LEGAL: el Anexo 2 también pide los nombres y apellidos del representante legal de la empresa; confirmar si las reformas Res. SPDP-SPD-2026-0003-R y SPDP-SPD-2026-0038-R cambian los anexos -->
 - Copia legible de tu cédula o pasaporte.
 - Si la empresa no respondió: copia de la solicitud que le enviaste y prueba de su envío o recepción (por ejemplo, el correo enviado).
 - Si la empresa respondió: copia de su respuesta.
