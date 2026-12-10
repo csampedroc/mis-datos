@@ -4,7 +4,7 @@ import { NO_RIGHT, sanitizeEvent, track } from '../../src/lib/analytics';
 describe('sanitizeEvent', () => {
   it.each([
     ['assistant_result', { right: 'acceso' }, { right: 'acceso' }],
-    ['letter_generated', { right: 'spdp', output: 'pdf' }, { right: 'spdp', output: 'pdf' }],
+    ['letter_generated', { right: 'acceso', output: 'pdf' }, { right: 'acceso', output: 'pdf' }],
     ['deadline_calculated', {}, {}],
     [
       'ai_result',

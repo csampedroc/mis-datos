@@ -7,7 +7,7 @@ export const NO_RIGHT = 'none';
 /** Closed list: each event names its allowed properties and the only values they may take. */
 const EVENTS = {
   assistant_result: { right: RIGHT_IDS },
-  letter_generated: { right: [...RIGHT_IDS, 'spdp'], output: LETTER_OUTPUTS },
+  letter_generated: { right: RIGHT_IDS, output: LETTER_OUTPUTS },
   deadline_calculated: {},
   ics_downloaded: {},
   watermark_applied: {},
