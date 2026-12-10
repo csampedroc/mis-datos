@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Notices from '../components/Notices.astro';
+import calmFace from '../assets/faces/calm.svg?raw';
+import seriousFace from '../assets/faces/serious.svg?raw';
+import suspiciousFace from '../assets/faces/suspicious.svg?raw';
 
 const situations = [
   {
@@ -84,14 +87,12 @@ const sparks = [
       aria-label="Una mujer mira su celular con desconfianza, rodeada de mensajes de una empresa, y pregunta: ¿Y mis datos? A su lado, su solicitud para que dejen de usar sus datos, lista para enviar."
     >
       <div class="disc"></div>
-      <img
-        class="peep"
-        src="/illustrations/peep.svg"
-        alt=""
-        width="750"
-        height="1250"
-        fetchpriority="high"
-      />
+      <div class="peep">
+        <img src="/illustrations/peep.svg" alt="" width="750" height="1250" fetchpriority="high" />
+        <span class="face calm" set:html={calmFace} />
+        <span class="face serious" set:html={seriousFace} />
+        <span class="face suspicious" set:html={suspiciousFace} />
+      </div>
       <p class="bubble">¿Y mis datos?</p>
       <div class="chat">
         <p class="from">+593 99 *** ****</p>
@@ -118,6 +119,24 @@ const sparks = [
         <span class="stamp">Lista para enviar</span>
       </div>
       <p class="hand note-letter">mejor así ✓</p>
+      <script is:inline>
+        const scene = document.currentScript.closest('.scene');
+        const visibleShare = 0.6;
+        if (
+          matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+          'IntersectionObserver' in window
+        ) {
+          scene.classList.add('will-play');
+          new IntersectionObserver(
+            ([entry], observer) => {
+              if (entry.intersectionRatio < visibleShare) return;
+              scene.classList.add('playing');
+              observer.disconnect();
+            },
+            { threshold: visibleShare },
+          ).observe(scene);
+        }
+      </script>
     </div>
   </section>
 
@@ -262,7 +281,40 @@ const sparks = [
     left: 18%;
     bottom: 0;
     width: 70%;
+    --art-left: 250;
+    --art-top: 100;
+    --art-width: 750;
+    --art-height: 1250;
+    aspect-ratio: var(--art-width) / var(--art-height);
+  }
+
+  .peep img {
+    display: block;
+    width: 100%;
     height: auto;
+  }
+
+  .face {
+    --face-x: 531;
+    --face-y: 366;
+    --face-width: 289;
+    --face-height: 293;
+    position: absolute;
+    left: calc((var(--face-x) - var(--art-left)) / var(--art-width) * 100%);
+    top: calc((var(--face-y) - var(--art-top)) / var(--art-height) * 100%);
+    width: calc(var(--face-width) / var(--art-width) * 100%);
+    height: calc(var(--face-height) / var(--art-height) * 100%);
+  }
+
+  .face :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .calm,
+  .serious {
+    opacity: 0;
   }
 
   .bubble {
@@ -490,30 +542,52 @@ const sparks = [
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .scene {
-      --first-message-at: 0.6s;
-      --message-gap: 0.8s;
-      --question-at: 2.8s;
-    }
+  .will-play {
+    --first-message-at: 0.8s;
+    --message-gap: 1.6s;
+    --question-at: 5s;
+    --scene-arrive: 600ms;
+    --face-swap: 0s;
+    --second-message-at: calc(var(--first-message-at) + var(--message-gap));
+    --third-message-at: calc(var(--first-message-at) + var(--message-gap) * 2);
+  }
 
-    .msg {
-      --order: 0;
-      animation: arrive var(--motion-arrive) var(--motion-settle)
-        calc(var(--first-message-at) + var(--message-gap) * var(--order)) backwards;
-    }
+  .will-play .msg {
+    animation: arrive var(--scene-arrive) var(--motion-settle) var(--first-message-at) backwards;
+  }
 
-    .msg:nth-child(3) {
-      --order: 1;
-    }
+  .will-play .msg:nth-child(3) {
+    animation-delay: var(--second-message-at);
+  }
 
-    .msg:nth-child(4) {
-      --order: 2;
-    }
+  .will-play .msg:nth-child(4) {
+    animation-delay: var(--third-message-at);
+  }
 
-    .bubble,
-    .note-spam {
-      animation: appear var(--motion-arrive) var(--motion-settle) var(--question-at) backwards;
-    }
+  .will-play .bubble,
+  .will-play .note-spam {
+    animation: appear var(--scene-arrive) var(--motion-settle) var(--question-at) backwards;
+  }
+
+  .will-play .calm {
+    animation: vanish var(--face-swap) var(--second-message-at) backwards;
+  }
+
+  .will-play .serious {
+    animation:
+      appear var(--face-swap) var(--second-message-at) both,
+      vanish var(--face-swap) var(--third-message-at) forwards;
+  }
+
+  .will-play .suspicious {
+    animation: appear var(--face-swap) var(--third-message-at) backwards;
+  }
+
+  .will-play :is(.msg, .bubble, .note-spam, .face) {
+    animation-play-state: paused;
+  }
+
+  .playing :is(.msg, .bubble, .note-spam, .face) {
+    animation-play-state: running;
   }
 </style>

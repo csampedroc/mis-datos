@@ -1,11 +1,30 @@
 import { expect, test } from '@playwright/test';
 
 const BEFORE_FIRST_MESSAGE_MS = 100;
+const WHOLE_SCENE_MS = 7000;
+const SHORT_SCREEN = { width: 390, height: 600 };
+const SCENE_END = '.scene .msg, .scene .bubble, .scene .suspicious';
 
-test('with reduced motion the home scene shows every message at once', async ({ page }) => {
+test('with reduced motion the home scene shows its last frame at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const message of await page.locator('.scene .msg, .scene .bubble').all()) {
-    await expect(message).toHaveCSS('opacity', '1', { timeout: BEFORE_FIRST_MESSAGE_MS });
+  for (const part of await page.locator(SCENE_END).all()) {
+    await expect(part).toHaveCSS('opacity', '1', { timeout: BEFORE_FIRST_MESSAGE_MS });
   }
+});
+
+test('the home scene waits until it is on screen to play', async ({ page }) => {
+  await page.setViewportSize(SHORT_SCREEN);
+  await page.goto('/');
+  const sceneStates = () =>
+    page
+      .locator('.scene')
+      .evaluate((scene) => [
+        ...new Set(scene.getAnimations({ subtree: true }).map((animation) => animation.playState)),
+      ]);
+  expect(await sceneStates()).toEqual(['paused']);
+  await page.locator('.scene').scrollIntoViewIfNeeded();
+  await expect(page.locator('.scene .msg').last()).toHaveCSS('opacity', '1', {
+    timeout: WHOLE_SCENE_MS,
+  });
 });
