@@ -2,11 +2,11 @@ from typing import Any
 
 import pytest
 
-from app.corpus import GUIDE
+from app.corpus import GUIDE, Chunk
 from app.llm.base import MalformedReply, Usage
 from app.privacy.redact import CEDULA, EMAIL
 from app.rag.generate import SCHEMA_ATTEMPTS, generate
-from app.rag.prompt import user_message
+from app.rag.prompt import BACKS, user_message
 from app.rag.schema import MAX_EXPLANATION, RIGHT, UNCLEAR, TriageResult
 from app.rag.validate import validate
 from tests.fakes import FakeProvider, chunk
@@ -69,6 +69,17 @@ def test_the_description_cannot_close_its_delimiter() -> None:
 
     assert message.count("</description>") == 1
     assert "<fragment>" not in message
+
+
+@pytest.mark.parametrize(
+    ("fragment", "opening"),
+    [
+        (LAW, f'<fragment id="{LAW.chunk_id}" {BACKS}="oposicion">'),
+        (GUIDE_CHUNK, f'<fragment id="{GUIDE_CHUNK.chunk_id}">'),
+    ],
+)
+def test_only_law_fragments_name_the_rights_they_back(fragment: Chunk, opening: str) -> None:
+    assert opening in user_message("caso", [fragment])
 
 
 @pytest.mark.parametrize(
