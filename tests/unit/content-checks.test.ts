@@ -17,14 +17,20 @@ const valid = (): ContentSnapshot => ({
   tree: [
     {
       id: 'start',
-      type: 'question',
       text: 'q',
       options: [
         { label: 'a', next: 'r' },
-        { label: 'b', next: 'r' },
+        { label: 'b', right: 'acceso' },
       ],
     },
-    { id: 'r', type: 'result', right: 'acceso', escalate: false, explanation: 'x' },
+    {
+      id: 'r',
+      text: 'r',
+      options: [
+        { label: 'c', right: 'acceso' },
+        { label: 'd', href: '/reclamar' },
+      ],
+    },
   ],
 });
 

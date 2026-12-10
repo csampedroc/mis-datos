@@ -48,21 +48,19 @@ const escalation = defineCollection({
 
 const decisionTree = defineCollection({
   loader: file('src/content/decision-tree.yaml'),
-  schema: z.discriminatedUnion('type', [
-    z.object({
-      id: z.string(),
-      type: z.literal('question'),
-      text: z.string(),
-      options: z.array(z.object({ label: z.string(), next: z.string() })).min(MIN_OPTIONS),
-    }),
-    z.object({
-      id: z.string(),
-      type: z.literal('result'),
-      right: z.enum(RIGHT_IDS),
-      escalate: z.boolean().default(false),
-      explanation: z.string(),
-    }),
-  ]),
+  schema: z.object({
+    id: z.string(),
+    text: z.string(),
+    options: z
+      .array(
+        z.union([
+          z.object({ label: z.string(), next: z.string() }),
+          z.object({ label: z.string(), right: z.enum(RIGHT_IDS) }),
+          z.object({ label: z.string(), href: z.string().startsWith('/') }),
+        ]),
+      )
+      .min(MIN_OPTIONS),
+  }),
 });
 
 const deadlines = defineCollection({

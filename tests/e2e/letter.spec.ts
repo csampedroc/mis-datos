@@ -4,10 +4,7 @@ import { downloadText, fillLetter, fillSpdpParties, waitForHydration, watchCsp }
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
   await page.goto('/asistente');
-  await page.getByRole('button', { name: 'Que borren mis datos' }).click();
-  await page.getByRole('button', { name: 'No, todavía no' }).click();
-  await expect(page.getByRole('heading', { name: /Derecho de eliminación/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
+  await page.getByRole('link', { name: 'Que borren mis datos' }).click();
   await expect(page).toHaveURL(/\/solicitud\/eliminacion$/);
 
   await page.getByRole('button', { name: 'Descargar PDF' }).click();
@@ -39,6 +36,14 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
     '/plazos#aclaracion',
   );
   noCspViolations();
+});
+
+test('the assistant sends a complaint about an unanswered request to /reclamar', async ({
+  page,
+}) => {
+  await page.goto('/asistente');
+  await page.getByRole('link', { name: /no respondió o se negó/ }).click();
+  await expect(page).toHaveURL(/\/reclamar$/);
 });
 
 test('the assistant can go back a step', async ({ page }) => {

@@ -89,7 +89,7 @@ test('with the API down the question tree takes over and the text stays', async 
 
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
-  await expect(page.getByRole('button', { name: 'Que borren mis datos' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Que borren mis datos' })).toBeVisible();
 });
 
 test('an unclear case gets one follow-up question, then the tree', async ({ page }) => {

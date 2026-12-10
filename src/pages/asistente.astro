@@ -2,13 +2,8 @@
 import DecisionTree from '../components/DecisionTree';
 import Base from '../layouts/Base.astro';
 import { loadContent } from '../lib/content';
-import type { RightId } from '../lib/rights';
 
-const { tree, rights } = await loadContent();
-const rightTitles = Object.fromEntries(rights.map((r) => [r.data.id, r.data.title])) as Record<
-  RightId,
-  string
->;
+const { tree } = await loadContent();
 ---
 
 <Base
@@ -18,8 +13,8 @@ const rightTitles = Object.fromEntries(rights.map((r) => [r.data.id, r.data.titl
 >
   <h1>¿Qué derecho te corresponde?</h1>
   <p>
-    Responde hasta 4 preguntas y te llevamos a la solicitud que necesitas. ¿Prefieres escribirlo?
+    Responde 1 o 2 preguntas y te llevamos a la solicitud que necesitas. ¿Prefieres escribirlo?{' '}
     <a href="/cuentame">Cuéntalo con tus palabras</a>.
   </p>
-  <DecisionTree client:load nodes={tree.map((n) => n.data)} rightTitles={rightTitles} />
+  <DecisionTree client:load nodes={tree.map((n) => n.data)} />
 </Base>
