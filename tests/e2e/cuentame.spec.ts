@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { GROUNDS_TITLE, RELATED_SUMMARY } from '../../src/components/Cuentame';
 import { LABELS } from '../../src/lib/redact';
 import {
   CASE_LABEL,
@@ -15,13 +16,23 @@ const ANSWER = {
   kind: 'right',
   right_id: 'oposicion',
   explanation: 'Puedes oponerte a que usen tus datos para publicidad.',
-  citations: [
+  grounds: [
     {
       chunk_id: 'lopdp-art-016',
       article: 'Art. 16',
       title: 'Derecho de oposición',
       url: 'https://example.org/lopdp',
       excerpt: 'El titular tiene derecho a oponerse.',
+      source: 'deterministic',
+    },
+  ],
+  related: [
+    {
+      chunk_id: 'lopdp-art-018',
+      article: 'Art. 18',
+      title: 'Excepciones',
+      url: 'https://example.org/lopdp',
+      excerpt: 'No proceden los derechos en los siguientes casos.',
     },
   ],
   suggested_request: SUGGESTED,
@@ -97,7 +108,8 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
     ...ANSWER,
     kind: 'unclear',
     right_id: null,
-    citations: [],
+    grounds: [],
+    related: [],
     clarifying_question: null,
   };
   await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
@@ -123,4 +135,20 @@ test('/cuentame offers the guided questions to whoever prefers not to write', as
   await expect(
     page.getByRole('link', { name: 'responde unas preguntas y te guiamos' }),
   ).toHaveAttribute('href', '/asistente');
+});
+
+test('the answer shows its legal grounds first and folds the related law', async ({ page }) => {
+  await page.route(TRIAGE_URL, (route) => answerTriage(route, ANSWER));
+  await page.goto('/cuentame');
+  await waitForHydration(page);
+  await page.getByLabel(CASE_LABEL).fill(CASE);
+  await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
+  await page.getByRole('button', { name: 'Enviar' }).click();
+
+  const grounds = page.getByRole('region', { name: GROUNDS_TITLE });
+  await expect(grounds.getByText('Art. 16')).toBeVisible();
+  await expect(page.getByText(RELATED_SUMMARY)).toBeVisible();
+  await expect(page.getByText('Art. 18')).toBeHidden();
+  await page.getByText(RELATED_SUMMARY).click();
+  await expect(page.getByText('Art. 18')).toBeVisible();
 });

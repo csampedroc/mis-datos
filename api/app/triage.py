@@ -5,6 +5,7 @@ from typing import Literal, get_args
 import psycopg
 from pydantic import BaseModel
 
+from app.corpus import Chunk
 from app.limits import NeuronBudget
 from app.llm.base import AllowanceExhausted, LLMProvider, Usage
 from app.metrics import (
@@ -24,8 +25,9 @@ from app.metrics import (
 from app.privacy.redact import redact
 from app.rag.embed import Embedder
 from app.rag.generate import generate
+from app.rag.grounds import Origin, in_context, split
 from app.rag.prompt import SYSTEM, user_message
-from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, top_similarity
+from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, right_articles, top_similarity
 from app.rag.rewrite import Rewrite
 from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
 from app.rag.validate import validate
@@ -52,12 +54,28 @@ class Citation(BaseModel):
     url: str
     excerpt: str
 
+    @classmethod
+    def of(cls, chunk: Chunk) -> dict[str, object]:
+        """The fields a citation shows for a chunk."""
+        return {
+            "chunk_id": chunk.chunk_id,
+            "article": chunk.article,
+            "title": chunk.title,
+            "url": chunk.url,
+            "excerpt": chunk.text[:EXCERPT_CHARS],
+        }
+
+
+class Ground(Citation):
+    source: Origin
+
 
 class TriageResponse(BaseModel):
     kind: Kind
     right_id: RightId | None = None
     explanation: str | None = None
-    citations: list[Citation] = []
+    grounds: list[Ground] = []
+    related: list[Citation] = []
     suggested_request: str | None = None
     clarifying_question: str | None = None
     out_of_scope_hint: str | None = None
@@ -70,9 +88,16 @@ def corpus_version(conn: psycopg.Connection) -> str:
     return str(row[0])[:VERSION_CHARS] if row else ""
 
 
-def _response(result: TriageResult, cited: list[Citation], version: str) -> TriageResponse:
-    fields = result.model_dump(exclude={"citations"})
-    return TriageResponse(**fields, citations=cited, corpus_version=version)
+def _response(
+    result: TriageResult, cited: dict[str, Chunk], articles: dict[str, Chunk], version: str
+) -> TriageResponse:
+    grounds, related = split(result, articles)
+    return TriageResponse(
+        **result.model_dump(exclude={"grounds", "related"}),
+        grounds=[Ground(**Citation.of(cited[c]), source=origin) for c, origin in grounds],
+        related=[Citation(**Citation.of(cited[c])) for c in related],
+        corpus_version=version,
+    )
 
 
 def _charge(budget: NeuronBudget, usage: Usage) -> None:
@@ -109,7 +134,8 @@ def triage(
         if rewritten:
             found = retrieve(conn, rewritten, embedder.query(rewritten), limit=CANDIDATES)
             hits = fuse(candidates, found)
-    chunks = {h.chunk.chunk_id: h.chunk for h in hits}
+    articles = right_articles(conn)
+    chunks = in_context({h.chunk.chunk_id: h.chunk for h in hits}, articles)
     with TRIAGE_LATENCY.labels(LLM).time():
         try:
             result, usage = generate(provider, SYSTEM, user_message(query, list(chunks.values())))
@@ -117,12 +143,9 @@ def triage(
             return fallback(BUDGET)
     _charge(budget, usage)
     with TRIAGE_LATENCY.labels(VALIDATION_STAGE).time():
-        validated = validate(result, chunks) if result else None
+        validated = validate(result, chunks, articles) if result else None
     if validated is None:
         CITATION_REJECTIONS.inc()
         return fallback(VALIDATION)
-    cited = [
-        Citation(**chunks[c].model_dump(), excerpt=chunks[c].text[:EXCERPT_CHARS])
-        for c in validated.citations
-    ]
-    return _response(validated, cited, version).model_dump()
+    cited = chunks | {a.chunk_id: a for a in articles.values()}
+    return _response(validated, cited, articles, version).model_dump()

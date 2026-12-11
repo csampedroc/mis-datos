@@ -15,6 +15,7 @@ LAW = chunk("lopdp-art-016", "Derecho de oposición.", rights=["oposicion"])
 OTHER_LAW = chunk("lopdp-art-013", "Derecho de acceso.", rights=["acceso"])
 GUIDE_CHUNK = chunk("guide-oposicion", "Guía.", GUIDE, law=LAW.chunk_id, rights=["oposicion"])
 RETRIEVED = {c.chunk_id: c for c in (LAW, OTHER_LAW, GUIDE_CHUNK)}
+ARTICLES = {"oposicion": LAW}
 
 
 def reply(**changes: Any) -> dict[str, Any]:
@@ -22,7 +23,8 @@ def reply(**changes: Any) -> dict[str, Any]:
         "kind": RIGHT,
         "right_id": "oposicion",
         "explanation": "Puedes oponerte, según el Art. 16.",
-        "citations": [LAW.chunk_id],
+        "grounds": [LAW.chunk_id],
+        "related": [],
         "suggested_request": "Dejen de usar mis datos para publicidad.",
         "clarifying_question": None,
         "out_of_scope_hint": None,
@@ -33,7 +35,7 @@ def reply(**changes: Any) -> dict[str, Any]:
 BROKEN = {"kind": "maybe"}
 ATTEMPT_NEURONS = 9.5
 ATTEMPT = Usage(input_tokens=1000, output_tokens=100, neurons=ATTEMPT_NEURONS)
-UNCITED_RIGHT = reply(citations=[])
+UNNAMED_RIGHT = reply(right_id=None)
 LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
 
 
@@ -44,7 +46,7 @@ LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
         ([BROKEN, reply()], reply()),
         ([MalformedReply(ATTEMPT), reply()], reply()),
         ([BROKEN, BROKEN], None),
-        ([UNCITED_RIGHT, UNCITED_RIGHT], None),
+        ([UNNAMED_RIGHT, UNNAMED_RIGHT], None),
         ([LONG_HINT, LONG_HINT], None),
     ],
     ids=[
@@ -52,7 +54,7 @@ LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
         "retried-once",
         "not-json-retried",
         "broken-twice",
-        "right-without-citation",
+        "right-without-right-id",
         "long-hint",
     ],
 )
@@ -85,7 +87,8 @@ def test_only_law_fragments_name_the_rights_they_back(fragment: Chunk, opening: 
 @pytest.mark.parametrize(
     ("changes", "expected"),
     [
-        ({"citations": ["lopdp-art-099"]}, None),
+        ({"grounds": ["lopdp-art-099"]}, None),
+        ({"related": ["lopdp-art-099"]}, None),
         ({"explanation": "Según el artículo 99, puedes oponerte."}, None),
         ({"suggested_request": "Aplica el Art.15 a mi caso."}, None),
         ({"explanation": "Lo dicen los Artículos 16 y 99."}, None),
@@ -96,10 +99,12 @@ def test_only_law_fragments_name_the_rights_they_back(fragment: Chunk, opening: 
         ({"explanation": "Lo dicen los Artículos 16 al 99."}, None),
         ({"clarifying_question": "¿Te refieres al Art. 99?"}, None),
         ({"out_of_scope_hint": "Revisa el Art. 99."}, None),
+        ({"grounds": [GUIDE_CHUNK.chunk_id]}, reply(grounds=[GUIDE_CHUNK.chunk_id])),
         ({}, reply()),
     ],
     ids=[
-        "invented-citation",
+        "invented-ground",
+        "invented-related",
         "article-outside-citations",
         "article-in-request",
         "plural",
@@ -110,39 +115,23 @@ def test_only_law_fragments_name_the_rights_they_back(fragment: Chunk, opening: 
         "range",
         "article-in-question",
         "article-in-hint",
+        "own-article-named-without-citing-it",
         "valid",
     ],
 )
 def test_invented_citations_and_articles_fall_back(
     changes: dict[str, Any], expected: dict[str, Any] | None
 ) -> None:
-    result = validate(TriageResult.model_validate(reply(**changes)), RETRIEVED)
+    result = validate(TriageResult.model_validate(reply(**changes)), RETRIEVED, ARTICLES)
 
     assert (result and result.model_dump()) == expected
 
 
-@pytest.mark.parametrize(
-    "citations",
-    [[GUIDE_CHUNK.chunk_id], [OTHER_LAW.chunk_id]],
-    ids=["guide-only", "law-for-another-right"],
-)
-def test_a_right_without_primary_law_behind_it_becomes_unclear(citations: list[str]) -> None:
-    result = validate(
-        TriageResult.model_validate(reply(citations=citations, explanation="Puedes oponerte.")),
-        RETRIEVED,
-    )
+def test_a_right_with_no_article_in_the_corpus_becomes_unclear() -> None:
+    result = validate(TriageResult.model_validate(reply()), RETRIEVED, {})
 
     assert result is not None
     assert (result.kind, result.right_id, result.suggested_request) == (UNCLEAR, None, None)
-
-
-def test_a_repeated_citation_is_cited_once() -> None:
-    result = validate(
-        TriageResult.model_validate(reply(citations=[LAW.chunk_id, LAW.chunk_id])), RETRIEVED
-    )
-
-    assert result is not None
-    assert result.citations == [LAW.chunk_id]
 
 
 def test_personal_data_in_the_reply_is_redacted() -> None:
@@ -151,7 +140,7 @@ def test_personal_data_in_the_reply_is_redacted() -> None:
         suggested_request="Escríbanme a ana@correo.ec",
     )
 
-    result = validate(TriageResult.model_validate(leaked), RETRIEVED)
+    result = validate(TriageResult.model_validate(leaked), RETRIEVED, ARTICLES)
 
     assert result is not None
     assert (result.explanation, result.suggested_request) == (

@@ -18,8 +18,9 @@ mention an article number that does not appear in a fragment you cite.
 an undue charge, a consumer complaint or a labor problem), and give a short general \
 out_of_scope_hint about where to go.
 - Choose kind "{UNCLEAR}" when you cannot tell, and ask one clarifying_question.
-- citations lists the ids of the fragments that support the answer. When kind is "{RIGHT}", \
-cite at least one fragment whose {BACKS} attribute includes the right_id.
+- grounds lists the ids of the fragments that establish the right itself: when kind is \
+"{RIGHT}", the fragment whose {BACKS} attribute includes the right_id and that names that right. \
+related lists other fragments that help explain the case, such as exceptions or principles.
 - Write in plain Spanish, addressing the person as "tú". explanation has at most \
 {MAX_EXPLANATION} characters; suggested_request, the text the person will send to the company, \
 has at most {MAX_REQUEST} characters.
