@@ -25,8 +25,9 @@ async function htmlFiles(dir) {
 }
 
 /** Strict CSP that only allows the inline scripts and styles found in the build. */
-function buildPolicy(scripts, styles, analyticsSrc, apiUrl) {
+function buildPolicy(scripts, styles, analyticsSrc, analyticsHost, apiUrl) {
   const analytics = analyticsSrc ? new URL(analyticsSrc).origin : '';
+  const collector = analyticsHost ? new URL(analyticsHost).origin : '';
   const api = new URL(apiUrl).origin;
   return [
     "default-src 'self'",
@@ -34,7 +35,7 @@ function buildPolicy(scripts, styles, analyticsSrc, apiUrl) {
     ['style-src', "'self'", ...styles].join(' '),
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    ['connect-src', "'self'", api, analytics].filter(Boolean).join(' '),
+    ['connect-src', "'self'", api, analytics, collector].filter(Boolean).join(' '),
     "frame-src 'self' blob:",
     "worker-src 'self'",
     "object-src 'none'",
@@ -60,6 +61,7 @@ const policy = buildPolicy(
   scripts,
   styles,
   process.env.PUBLIC_UMAMI_SRC,
+  process.env.PUBLIC_UMAMI_HOST_URL,
   process.env.PUBLIC_API_URL || DEFAULT_API_URL,
 );
 await writeFile(headersFile, headers.replace('/*\n', `/*\n  Content-Security-Policy: ${policy}\n`));

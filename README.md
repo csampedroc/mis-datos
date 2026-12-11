@@ -112,7 +112,7 @@ Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Analytics
 
-Umami, cookie-free. Set the build-time variables `PUBLIC_UMAMI_SRC` (script URL) and `PUBLIC_UMAMI_WEBSITE_ID`; without them no analytics script is included. In CI they come from repository variables. The CSP allows the analytics origin automatically. Only the events listed in `src/lib/analytics.ts` are sent, and their properties only accept fixed values.
+Umami, cookie-free. Set the build-time variables `PUBLIC_UMAMI_SRC` (script URL), `PUBLIC_UMAMI_WEBSITE_ID` and `PUBLIC_UMAMI_HOST_URL` (where the script sends events: Umami Cloud's script loads from `cloud.umami.is` but posts to `https://gateway.umami.is`); without them no analytics script is included. In CI they come from repository variables. The CSP allows the script origin and the host URL automatically. Only the events listed in `src/lib/analytics.ts` are sent, and their properties only accept fixed values.
 
 ## Deployment
 
