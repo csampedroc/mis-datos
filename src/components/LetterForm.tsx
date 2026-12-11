@@ -8,6 +8,7 @@ import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
 import LetterSheet from './LetterSheet';
 import SignaturePad from './SignaturePad';
+import Watermark from './Watermark';
 import { downloadBlob, MIME } from './files';
 
 const loadPdf = () => import('../lib/pdf');
@@ -195,17 +196,34 @@ export default function LetterForm({
         onChange={(changes) => setForm({ ...form, ...changes })}
         signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
       />
-      <div class="actions">
-        <button type="button" onClick={downloadPdf}>
-          Descargar PDF
-        </button>
-      </div>
-      <p class="hint">Revisa la carta antes de enviarla.</p>
-      <p role="status" aria-live="polite" class={statusIsError ? 'error' : 'success'}>
-        {status}
-      </p>
-      <details class="more-outputs">
-        <summary>Otras formas de enviarla</summary>
+      <section aria-labelledby="download-title">
+        <h2 id="download-title">Descarga la carta</h2>
+        <p class="hint">Revísala antes de enviarla.</p>
+        <div class="actions">
+          <button type="button" onClick={downloadPdf}>
+            Descargar PDF
+          </button>
+          <button type="button" class="secondary" onClick={clearAll}>
+            Borrar solicitud
+          </button>
+        </div>
+        <p role="status" aria-live="polite" class={statusIsError ? 'error' : 'success'}>
+          {status}
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="cedula-title" id="cedula">
+        <h2 id="cedula-title">Prepara la copia de tu cédula</h2>
+        <p>
+          Envíala junto con la carta: la empresa la necesita para confirmar que eres tú (Reglamento
+          General de la LOPDP, art. 13). La marca de agua dice para quién es y hace más difícil que
+          alguien la use para otra cosa.
+        </p>
+        <Watermark letterCompany={form.company_name} />
+      </section>
+
+      <section aria-labelledby="send-title">
+        <h2 id="send-title">Envíala a la empresa</h2>
         <div class="field">
           <label for="f-company_email">
             Correo de protección de datos de la empresa (opcional)
@@ -232,36 +250,40 @@ export default function LetterForm({
         </div>
         <ul class="output-list">
           <li>
-            <button type="button" class="link-button" onClick={copyText}>
+            <button type="button" class="secondary" onClick={copyText}>
               Copiar texto
             </button>
           </li>
           {canShareFiles && (
             <li>
-              <button type="button" class="link-button" onClick={share}>
+              <button type="button" class="secondary" onClick={share}>
                 Compartir el PDF
               </button>
             </li>
           )}
           <li>
-            <a href={buildMailto(form.company_email.trim(), subject, letter)} onClick={openMail}>
+            <a
+              class="button button-secondary"
+              href={buildMailto(form.company_email.trim(), subject, letter)}
+              onClick={openMail}
+            >
               Abrir mi correo
             </a>
           </li>
         </ul>
         <p class="hint">
-          Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
+          Antes de enviar el correo, adjunta el PDF de la carta y la copia de tu cédula.
         </p>
-      </details>
+      </section>
 
       {done && (
         <div class="card">
-          <h2>Antes de enviar</h2>
+          <h3>Antes de enviar</h3>
           <ul class="checklist">
             <li>
               <label class="choice">
                 <input type="checkbox" /> Adjunta la copia de tu cédula (
-                <a href="/cedula">ponle marca de agua</a>).
+                <a href="#cedula">prepárala con marca de agua</a>).
               </label>
             </li>
             <li>
@@ -280,18 +302,12 @@ export default function LetterForm({
               </label>
             </li>
           </ul>
-          <h2>Si la empresa te pide aclarar</h2>
+          <h3>Si la empresa te pide aclarar</h3>
           <p>
             {clarificationNotice} <a href="/plazos#aclaracion">Calcula tu plazo para responder</a>.
           </p>
         </div>
       )}
-
-      <div class="actions">
-        <button type="button" class="secondary" onClick={clearAll}>
-          Borrar todo
-        </button>
-      </div>
     </form>
   );
 }

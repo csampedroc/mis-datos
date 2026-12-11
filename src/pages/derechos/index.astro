@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
 import { RIGHT_IDS, type RightId } from '../../lib/rights';
@@ -17,6 +18,13 @@ const icons = import.meta.glob<string>('../../assets/rights/*.svg', {
   eager: true,
 });
 const iconFor = (id: RightId) => icons[`../../assets/rights/${id}.svg`];
+const PLACEHOLDER_TAIL = /:\s*\[[^\]]*\]\.?$/;
+const requests = Object.fromEntries(
+  (await getCollection('templates')).map(({ data }) => [
+    data.id,
+    data.default_request.replace(PLACEHOLDER_TAIL, '…'),
+  ]),
+);
 
 const { rights } = await loadContent();
 const sorted = [...rights].sort(
@@ -32,27 +40,30 @@ const sorted = [...rights].sort(
   <h1>Tus derechos sobre tus datos personales</h1>
   <p>
     Elige qué quieres que haga la empresa con tus datos. ¿No sabes cuál te toca?{' '}
-    <a href="/asistente">El asistente te ayuda a elegir</a>.
+    <a href="/cuentame">Cuéntalo con tus palabras</a> o{' '}
+    <a href="/asistente">responde unas preguntas</a>.
   </p>
   <ul class="right-grid">
-    {
-      sorted.map(({ data }) => (
-        <li class="right-card">
-          <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
-          <p class="right-verb">{VERBS[data.id]}</p>
+    {sorted.map(({ data }) => (
+      <li class="right-card">
+        <div class="right-paper">
+          <p class="right-label">Tu solicitud dirá</p>
+          <p class="right-request">{requests[data.id]}</p>
+        </div>
+        <div class="right-caption">
           <h2>
-            <a class="right-guide" href={`/derechos/${data.id}`}>
-              {data.title}
-            </a>
+            <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
+            {VERBS[data.id]}
           </h2>
-          <p>
-            {data.summary} <span class="hint">({data.article})</span>
-          </p>
-          <a class="button button-secondary right-create" href={`/solicitud/${data.id}`}>
-            Crear la solicitud
+          <a class="right-create" href={`/solicitud/${data.id}`}>
+            Crear la solicitud <span aria-hidden="true">→</span>
           </a>
-        </li>
-      ))
-    }
+        </div>
+        <p class="right-law">
+          <a href={`/derechos/${data.id}`}>{data.title}</a> ·{' '}
+          <span class="right-article">{data.article}</span>
+        </p>
+      </li>
+    ))}
   </ul>
 </Base>

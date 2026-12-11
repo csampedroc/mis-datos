@@ -22,9 +22,10 @@ const apiUrl = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
 >
   <h1>Cuéntanos qué pasó</h1>
   <p>
-    Escríbelo como se lo contarías a un pana. Un asistente con inteligencia artificial lee tu caso y
-    te dice qué derecho puedes pedir. Antes de enviarlo verás el texto exacto que sale de tu celular
-    o computadora, sin cédulas, correos ni teléfonos, y no lo guardamos.
+    Escríbelo como se lo contarías a un pana o a alguien de tu familia. Un asistente con
+    inteligencia artificial lee tu caso y te dice qué derecho puedes pedir. Antes de enviarlo verás
+    el texto exacto que sale de tu celular o computadora, sin cédulas, correos ni teléfonos, y no lo
+    guardamos.
   </p>
   <Cuentame
     client:load
@@ -33,4 +34,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
     rightTitles={rightTitles}
     deadlineLabels={deadlineLabels}
   />
+  <p>
+    Si prefieres no escribir, <a href="/asistente">responde unas preguntas y te guiamos</a>.
+  </p>
 </Base>

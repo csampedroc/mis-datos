@@ -86,7 +86,7 @@ The rule that keeps it out of AI slop: **concrete beats generic**. Real-looking 
 
 ### Named Rules
 
-- **Coral means act:** only the primary button, the marker strokes and the stamp. Nothing else is coral.
+- **Coral means act:** the primary button, the marker strokes and the stamp. It also marks where you are and what is missing: the keyboard focus ring, the brand's question mark, the current page in the menu and the letter's "Faltan N espacios" counter. On `/derechos`, a page with no primary button, it colors the rights icons. Nothing else is coral.
 - **Sun means attention:** `sun` for text selection, hover highlights and the illustration's alert, nothing decorative.
 
 ## Typography
@@ -113,7 +113,7 @@ Small radii on paper objects (4px letter and message corners), 14px on the butto
 
 ### Buttons
 
-One coral button per screen with a pressed-edge shadow; secondary actions are underlined links.
+One coral button per screen with a pressed-edge shadow; secondary actions are outlined ink buttons. A link goes somewhere (another page, a site, the mail app); anything that acts on the page, such as copying, sharing or clearing, is a button. The rare exception is a text button inside the letter's own sentence ("¿Usas pasaporte?", "Cambiar lo que pides"): it is a real button that keeps the look of the line it edits.
 
 ### Situations
 

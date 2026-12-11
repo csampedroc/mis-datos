@@ -3,7 +3,6 @@ import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
 import {
   CASE_LABEL,
-  showOtherOutputs,
   answerTriage,
   fillLetter,
   fillFilingHelper,
@@ -61,7 +60,6 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     company: 'ZZTESTEMPRESA',
     text: 'ZZTESTTEXTO',
   });
-  await showOtherOutputs(page);
   await page.getByLabel(/Correo de protección de datos/).fill('zztesttexto@example.com');
   await page.getByRole('button', { name: 'Firmar la carta' }).click();
   const canvas = page.getByRole('img', { name: /dibujar tu firma/ });
@@ -103,7 +101,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await page.getByLabel('Foto o PDF de tu cédula').setInputFiles('tests/e2e/fixtures/cedula.png');
   await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Descargar JPG' }).click(),
+    page.getByRole('button', { name: 'Descargar la cédula en JPG' }).click(),
   ]);
   const pdf = await PDFDocument.create();
   pdf.addPage([300, 200]);
@@ -115,7 +113,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await page.getByLabel('Texto de la marca de agua').fill('ZZTESTTEXTO');
   await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+    page.getByRole('button', { name: 'Descargar la cédula en PDF' }).click(),
   ]);
 
   await page.goto('/reclamar');

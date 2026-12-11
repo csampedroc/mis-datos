@@ -4,6 +4,9 @@ interface Props {
   onChange: (png: string | null) => void;
 }
 
+const PEN_INK = '#000';
+const PEN_WIDTH = 2.5;
+
 export default function SignaturePad({ onChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -17,9 +20,9 @@ export default function SignaturePad({ onChange }: Props) {
     canvas.height = canvas.clientHeight * ratio;
     const ctx = canvas.getContext('2d')!;
     ctx.scale(ratio, ratio);
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = PEN_WIDTH;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = PEN_INK;
   }, []);
 
   const point = (event: PointerEvent) => {

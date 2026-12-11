@@ -117,3 +117,10 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
   await send();
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
 });
+
+test('/cuentame offers the guided questions to whoever prefers not to write', async ({ page }) => {
+  await page.goto('/cuentame');
+  await expect(
+    page.getByRole('link', { name: 'responde unas preguntas y te guiamos' }),
+  ).toHaveAttribute('href', '/asistente');
+});
