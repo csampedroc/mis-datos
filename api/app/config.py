@@ -1,4 +1,4 @@
-from pydantic import SecretStr
+from pydantic import PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,3 +19,4 @@ class Settings(BaseSettings):
     cloudflare_api_token: SecretStr | None = None
     llm_model: str = "@cf/mistralai/mistral-small-3.1-24b-instruct"
     llm_timeout_seconds: float = 8.0
+    max_concurrent_triage: PositiveInt = 4

@@ -58,6 +58,11 @@ describe('requestTriage', () => {
       { kind: 'fallback', reason: 'limit' },
     ],
     [
+      'a busy API',
+      replying(TOO_MANY_REQUESTS, '{"kind":"fallback","reason":"busy"}'),
+      { kind: 'fallback', reason: 'busy' },
+    ],
+    [
       'a right without grounds',
       replying(OK, JSON.stringify({ ...RIGHT, grounds: [] })),
       { kind: 'fallback', reason: 'error' },
