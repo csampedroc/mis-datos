@@ -42,6 +42,7 @@ const canonical = new URL(path, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 const umamiSrc = import.meta.env.PUBLIC_UMAMI_SRC;
 const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
 ---
 
 <!doctype html>
@@ -81,6 +82,7 @@ const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
         defer
         src={umamiSrc}
         data-website-id={umamiId}
+        data-host-url={umamiHost}
         data-do-not-track="true"
         data-exclude-search="true"
       />
