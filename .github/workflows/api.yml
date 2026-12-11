@@ -2,10 +2,9 @@ name: API
 
 on:
   pull_request:
-    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', '.github/workflows/api.yml']
   push:
     branches: [main]
-    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', 'ops/**', '.github/workflows/api.yml']
 
 permissions:
   contents: read
@@ -15,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
+  api:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
