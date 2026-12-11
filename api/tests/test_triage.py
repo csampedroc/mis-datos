@@ -9,6 +9,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
+from pydantic import ValidationError
 
 from app.config import Settings
 from app.corpus import GUIDE
@@ -177,6 +178,12 @@ def test_a_case_past_the_concurrency_cap_gets_a_busy_fallback_until_a_slot_frees
 
     assert (busy.status_code, busy.json()) == (HTTPStatus.TOO_MANY_REQUESTS, fallback(BUSY))
     assert (answered, after) == (RIGHT, RIGHT)
+
+
+@pytest.mark.parametrize("cap", [0, -1])
+def test_the_concurrency_cap_lets_at_least_one_case_run(cap: int) -> None:
+    with pytest.raises(ValidationError):
+        Settings(max_concurrent_triage=cap)
 
 
 @pytest.mark.integration
