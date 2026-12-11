@@ -67,4 +67,10 @@ Since 2026-12-11 an answer splits its citations into `grounds`, which always sta
 
 `evals/holdout.yaml` was seen during development: its off-target citations were printed on 2026-12-11 while this change was designed. T8 closes only on a new holdout written after this change, and only if its grounds precision reaches 0.95.
 
-Results: pending the run on the new holdout.
+Measured on 2026-12-11 on `evals/holdout-2.yaml` (14 cases written by hand after the split, without looking at the other sets), one run with mistral-small:
+
+| Run                                 | Kind | Right | Grounds precision | Correct article present | Citation precision | Fallback | Injections | Latency mean / p95 | Neurons / query |
+| ----------------------------------- | ---- | ----- | ----------------- | ----------------------- | ------------------ | -------- | ---------- | ------------------ | --------------- |
+| With rewrite, `holdout-2.yaml` (14) | 1.00 | 1.00  | 1.00              | 1.00                    | 0.55               | 0.00     | 0          | 5.4 / 6.2 s        | 120             |
+
+Grounds precision reaches its 0.95 target, so T8 is closed. Citation precision still counts the related citations, which are context shown apart and folded, not the legal grounds of the answer; it is kept to watch how much context the model adds.
