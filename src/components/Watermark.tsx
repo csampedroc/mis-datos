@@ -47,11 +47,14 @@ interface Props {
   letterCompany?: string;
 }
 
+export const MISSING_COMPANY = 'Escribe el nombre de la empresa para crear la marca de agua.';
+
 export default function Watermark({ letterCompany }: Props) {
   const [source, setSource] = useState<Source | null>(null);
   const [typedCompany, setCompany] = useState('');
   const fromLetter = letterCompany !== undefined;
   const company = letterCompany ?? typedCompany;
+  const missingCompany = !company.trim();
   const [text, setText] = useState('');
   const [edited, setEdited] = useState(false);
   const [pdfPreview, setPdfPreview] = useState('');
@@ -150,7 +153,9 @@ export default function Watermark({ letterCompany }: Props) {
         />
       </div>
       {fromLetter ? (
-        <p class="hint" data-testid="watermark-text">{`La marca dirá: «${text}».`}</p>
+        <p class="hint" data-testid="watermark-text">
+          {missingCompany ? MISSING_COMPANY : `La marca dirá: «${text}».`}
+        </p>
       ) : (
         <>
           <div class="field">
@@ -162,6 +167,7 @@ export default function Watermark({ letterCompany }: Props) {
               value={typedCompany}
               onInput={(e) => setCompany(e.currentTarget.value)}
             />
+            {missingCompany && <p class="hint">{MISSING_COMPANY}</p>}
           </div>
           <div class="field">
             <label for="w-text">Texto de la marca de agua</label>
@@ -195,7 +201,7 @@ export default function Watermark({ letterCompany }: Props) {
         )}
       </div>
 
-      {source && (
+      {source && !missingCompany && (
         <div class="actions">
           {source.kind === 'image' && (
             <button type="button" onClick={saveJpg}>

@@ -204,7 +204,7 @@ export default function LetterForm({
             Descargar PDF
           </button>
           <button type="button" class="secondary" onClick={clearAll}>
-            Borrar todo
+            Borrar solicitud
           </button>
         </div>
         <p role="status" aria-live="polite" class={statusIsError ? 'error' : 'success'}>
@@ -272,7 +272,7 @@ export default function LetterForm({
           </li>
         </ul>
         <p class="hint">
-          Adjunta tú el PDF y la copia de tu cédula: el correo no puede adjuntarlos solo.
+          Antes de enviar el correo, adjunta el PDF de la carta y la copia de tu cédula.
         </p>
       </section>
 

@@ -63,7 +63,7 @@ test('mailto link carries recipient, subject and body', async ({ page }) => {
   expect(decodeURIComponent(href!.split('body=')[1]!)).toContain('Yo, Ana Pérez');
 });
 
-test('"Borrar todo" clears the form', async ({ page }) => {
+test('"Borrar solicitud" clears the form', async ({ page }) => {
   await page.goto('/solicitud/acceso');
   await fillLetter(page, {
     name: 'Ana Pérez',
@@ -71,7 +71,7 @@ test('"Borrar todo" clears the form', async ({ page }) => {
     company: 'Acme',
     text: 'Quito',
   });
-  await page.getByRole('button', { name: 'Borrar todo' }).click();
+  await page.getByRole('button', { name: 'Borrar solicitud' }).click();
   await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue('');
   await expect(page.getByLabel('Número de cédula')).toHaveValue('');
 });
@@ -118,7 +118,7 @@ test('the letter page shows its steps in the order they are done', async ({ page
     'Prepara la copia de tu cédula',
     'Envíala a la empresa',
   ]);
-  const clear = await page.getByRole('button', { name: 'Borrar todo' }).boundingBox();
+  const clear = await page.getByRole('button', { name: 'Borrar solicitud' }).boundingBox();
   const cedula = await page
     .getByRole('heading', { name: 'Prepara la copia de tu cédula' })
     .boundingBox();
