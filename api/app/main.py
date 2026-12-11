@@ -18,13 +18,19 @@ from app.llm.base import LLMProvider
 from app.llm.cloudflare import configured_provider
 from app.metrics import (
     BUDGET_EXHAUSTED,
+    INPUT,
+    LLM_TOKENS,
     NEURON_BUDGET_REMAINING,
     NO_RIGHT,
+    OUTPUT,
+    STAGES,
     TRIAGE_FALLBACKS,
+    TRIAGE_LATENCY,
     TRIAGE_REQUESTS,
 )
 from app.rag.embed import Embedder, FastEmbedder
-from app.triage import ERROR, FALLBACK_KIND, LIMIT, VALIDATION, fallback, triage
+from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
+from app.triage import BUDGET, ERROR, FALLBACK_KIND, LIMIT, VALIDATION, fallback, triage
 
 MAX_DESCRIPTION = 1500
 MS_PER_SECOND = 1000
@@ -49,6 +55,20 @@ def database_ready(database_url: str) -> bool:
     except psycopg.Error:
         return False
     return row is not None
+
+
+def zero_series() -> None:
+    """Create every labeled series at zero, so the first case already shows as an increase."""
+    for right in RIGHT_IDS:
+        TRIAGE_REQUESTS.labels(RIGHT, right)
+    for kind in (OUT_OF_SCOPE, UNCLEAR):
+        TRIAGE_REQUESTS.labels(kind, NO_RIGHT)
+    for reason in (BUDGET, LIMIT, VALIDATION, ERROR):
+        TRIAGE_FALLBACKS.labels(reason)
+    for stage in STAGES:
+        TRIAGE_LATENCY.labels(stage)
+    for direction in (INPUT, OUTPUT):
+        LLM_TOKENS.labels(direction)
 
 
 def counted(body: dict[str, object]) -> dict[str, object]:
@@ -89,6 +109,13 @@ def create_app(
     budget = NeuronBudget(
         config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
     )
+
+    def publish_budget() -> None:
+        NEURON_BUDGET_REMAINING.set(budget.remaining())
+        BUDGET_EXHAUSTED.set(budget.exhausted())
+
+    publish_budget()
+    zero_series()
 
     @app.exception_handler(RequestValidationError)
     def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
@@ -135,8 +162,7 @@ def create_app(
             body.get("right_id"),
             latency,
         )
-        NEURON_BUDGET_REMAINING.set(budget.remaining())
-        BUDGET_EXHAUSTED.set(budget.exhausted())
+        publish_budget()
         return JSONResponse(counted(body))
 
     @app.get(METRICS_PATH)
