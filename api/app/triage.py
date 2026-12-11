@@ -32,8 +32,8 @@ from app.rag.rewrite import Rewrite
 from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
 from app.rag.validate import validate
 
-FallbackReason = Literal["budget", "limit", "validation", "error"]
-BUDGET, LIMIT, VALIDATION, ERROR = get_args(FallbackReason)
+FallbackReason = Literal["budget", "limit", "busy", "validation", "error"]
+BUDGET, LIMIT, BUSY, VALIDATION, ERROR = get_args(FallbackReason)
 FALLBACK_KIND = "fallback"
 EXCERPT_CHARS = 300
 VERSION_CHARS = 12

@@ -1,4 +1,5 @@
 import logging
+import threading
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -30,7 +31,7 @@ from app.metrics import (
 )
 from app.rag.embed import Embedder, FastEmbedder
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
-from app.triage import BUDGET, ERROR, FALLBACK_KIND, LIMIT, VALIDATION, fallback, triage
+from app.triage import BUDGET, BUSY, ERROR, FALLBACK_KIND, LIMIT, VALIDATION, fallback, triage
 
 MAX_DESCRIPTION = 1500
 MS_PER_SECOND = 1000
@@ -63,7 +64,7 @@ def zero_series() -> None:
         TRIAGE_REQUESTS.labels(RIGHT, right)
     for kind in (OUT_OF_SCOPE, UNCLEAR):
         TRIAGE_REQUESTS.labels(kind, NO_RIGHT)
-    for reason in (BUDGET, LIMIT, VALIDATION, ERROR):
+    for reason in (BUDGET, LIMIT, BUSY, VALIDATION, ERROR):
         TRIAGE_FALLBACKS.labels(reason)
     for stage in STAGES:
         TRIAGE_LATENCY.labels(stage)
@@ -106,6 +107,7 @@ def create_app(
         allow_headers=["Content-Type"],
     )
     limiter = RateLimiter()
+    slots = threading.BoundedSemaphore(config.max_concurrent_triage)
     budget = NeuronBudget(
         config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
     )
@@ -138,6 +140,14 @@ def create_app(
         peer = http.client.host if http.client else UNKNOWN_CLIENT
         if not limiter.allow(http.headers.get(CLIENT_IP_HEADER, peer)):
             return JSONResponse(counted(fallback(LIMIT)), status_code=HTTPStatus.TOO_MANY_REQUESTS)
+        if not slots.acquire(blocking=False):
+            return JSONResponse(counted(fallback(BUSY)), status_code=HTTPStatus.TOO_MANY_REQUESTS)
+        try:
+            return answer(request.description)
+        finally:
+            slots.release()
+
+    def answer(description: str) -> JSONResponse:
         started = time.perf_counter()
         body = fallback(ERROR)
         try:
@@ -146,7 +156,7 @@ def create_app(
                     config.database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS
                 ) as conn:
                     body = triage(
-                        request.description,
+                        description,
                         conn,
                         app.state.embedder,
                         llm,

@@ -1,5 +1,7 @@
 import logging
 import math
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from http import HTTPStatus
 from typing import Any
 
@@ -19,7 +21,7 @@ from app.rag.grounds import DETERMINISTIC
 from app.rag.index import create_schema, index_chunks
 from app.rag.retrieve import TOP_K
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
-from app.triage import BUDGET, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
+from app.triage import BUDGET, BUSY, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
 from tests.fakes import FakeProvider, HashEmbedder, chunk
 
 LAW = chunk(
@@ -42,6 +44,7 @@ REWRITE = {"query": ONLY_THE_REWRITE_MATCHES.text}
 COST_NEURONS = 7.0
 REWRITE_AND_ANSWER = 2
 COST = Usage(input_tokens=300, output_tokens=30, neurons=COST_NEURONS)
+HOLD_SECONDS = 10
 VALID = {
     "kind": RIGHT,
     "right_id": "oposicion",
@@ -140,6 +143,40 @@ def test_a_client_over_the_rate_limit_gets_a_fallback(database_url: str) -> None
         HTTPStatus.TOO_MANY_REQUESTS,
         fallback(LIMIT),
     )
+
+
+class HeldProvider(FakeProvider):
+    """Holds every model call until released, so a case keeps its triage slot."""
+
+    def __init__(self, *replies: dict[str, Any]) -> None:
+        super().__init__(*replies)
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def generate_structured(self, system: str, user: str, schema: Any) -> Any:
+        self.entered.set()
+        self.release.wait(HOLD_SECONDS)
+        return super().generate_structured(system, user, schema)
+
+
+@pytest.mark.integration
+def test_a_case_past_the_concurrency_cap_gets_a_busy_fallback_until_a_slot_frees(
+    database_url: str,
+) -> None:
+    provider = HeldProvider(VALID, VALID)
+    api = client(database_url, provider, max_concurrent_triage=1)
+    case = {"description": DESCRIPTION}
+
+    with ThreadPoolExecutor() as pool:
+        first = pool.submit(api.post, "/v1/triage", json=case)
+        assert provider.entered.wait(HOLD_SECONDS)
+        busy = api.post("/v1/triage", json=case)
+        provider.release.set()
+        answered = first.result().json()["kind"]
+    after = api.post("/v1/triage", json=case).json()["kind"]
+
+    assert (busy.status_code, busy.json()) == (HTTPStatus.TOO_MANY_REQUESTS, fallback(BUSY))
+    assert (answered, after) == (RIGHT, RIGHT)
 
 
 @pytest.mark.integration
