@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { MISSING_COMPANY } from '../../src/components/Watermark';
 import { WATERMARK_TEXT_MAX } from '../../src/lib/watermark';
 import { downloadText, fillLetter, watchCsp } from './helpers';
 
@@ -35,6 +36,7 @@ test('watermarks the first page of a PDF', async ({ page }) => {
   source.addPage([300, 200]);
   source.addPage([300, 200]);
   await page.goto('/cedula');
+  await page.getByLabel('Empresa a la que la envías').fill('Acme');
   await page.getByLabel('Foto o PDF de tu cédula').setInputFiles({
     name: 'cedula.pdf',
     mimeType: 'application/pdf',
@@ -74,3 +76,12 @@ test('the letter page prepares the cedula copy for the company in the letter', a
   );
   expect(pdf.body.startsWith('%PDF-')).toBe(true);
 });
+
+for (const path of ['/cedula', '/solicitud/acceso']) {
+  test(`${path} offers no watermarked copy without the company`, async ({ page }) => {
+    await page.goto(path);
+    await page.getByLabel('Foto o PDF de tu cédula').setInputFiles('tests/e2e/fixtures/cedula.jpg');
+    await expect(page.getByText(MISSING_COMPANY)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Descargar la cédula/ })).toHaveCount(0);
+  });
+}
