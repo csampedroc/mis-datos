@@ -90,6 +90,12 @@ def create_app(
         config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
     )
 
+    def publish_budget() -> None:
+        NEURON_BUDGET_REMAINING.set(budget.remaining())
+        BUDGET_EXHAUSTED.set(budget.exhausted())
+
+    publish_budget()
+
     @app.exception_handler(RequestValidationError)
     def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
         return JSONResponse(
@@ -135,8 +141,7 @@ def create_app(
             body.get("right_id"),
             latency,
         )
-        NEURON_BUDGET_REMAINING.set(budget.remaining())
-        BUDGET_EXHAUSTED.set(budget.exhausted())
+        publish_budget()
         return JSONResponse(counted(body))
 
     @app.get(METRICS_PATH)
