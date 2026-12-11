@@ -16,3 +16,16 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.22.1
+    profiles: [metrics]
+    environment:
+      GRAFANA_CLOUD_PROMETHEUS_URL: ${GRAFANA_CLOUD_PROMETHEUS_URL:-}
+      GRAFANA_CLOUD_PROMETHEUS_USER: ${GRAFANA_CLOUD_PROMETHEUS_USER:-}
+      GRAFANA_CLOUD_TOKEN: ${GRAFANA_CLOUD_TOKEN:-}
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+    depends_on:
+      - api
+    restart: unless-stopped

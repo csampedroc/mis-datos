@@ -71,5 +71,5 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
-      - run: scp ops/docker-compose.yml ops/docker-compose.prod.yml "$DEPLOY_TARGET:misdatos/"
+      - run: scp -r ops/docker-compose.yml ops/docker-compose.prod.yml ops/alloy "$DEPLOY_TARGET:misdatos/"
       - run: ssh "$DEPLOY_TARGET" "cd misdatos && $COMPOSE pull && $COMPOSE up -d --remove-orphans"
