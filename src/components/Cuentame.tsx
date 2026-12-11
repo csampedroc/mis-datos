@@ -4,7 +4,13 @@ import type { TreeNode } from '../lib/decision-tree';
 import { savePrefill } from '../lib/prefill';
 import { LABELS, redact } from '../lib/redact';
 import type { RightId } from '../lib/rights';
-import { MAX_DESCRIPTION, requestTriage, type Answer, type TriageResult } from '../lib/triage';
+import {
+  MAX_DESCRIPTION,
+  requestTriage,
+  type Answer,
+  type Citation,
+  type TriageResult,
+} from '../lib/triage';
 import DecisionTree from './DecisionTree';
 
 interface Props {
@@ -23,6 +29,8 @@ const EXAMPLES = [
   'Cerré mi cuenta en una tienda en línea y quiero que borren mis datos.',
 ];
 const UNCLEAR_ROUNDS = 1;
+export const GROUNDS_TITLE = 'Fundamento legal';
+export const RELATED_SUMMARY = 'Relacionado';
 const AI_LABEL = 'Orientación generada con IA a partir de la ley. No es asesoría legal.';
 const STEP_HEADING = 'cuentame-step';
 const CASE_TEXT = 'case-text';
@@ -42,6 +50,16 @@ function Redacted({ text }: { text: string }) {
           REDACTION_LABELS.includes(part) ? <mark key={index}>{part}</mark> : part,
         )}
     </p>
+  );
+}
+
+function cite(citation: Citation) {
+  return (
+    <details key={citation.chunk_id}>
+      <summary>{citation.article ?? citation.title}</summary>
+      <p>{citation.excerpt}</p>
+      <a href={citation.url}>Leer el texto oficial</a>
+    </details>
   );
 }
 
@@ -188,13 +206,16 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
                 Te corresponde: {rightTitles[answer.right_id]}
               </h2>
               <p>{answer.explanation}</p>
-              {answer.citations.map((citation) => (
-                <details key={citation.chunk_id}>
-                  <summary>{citation.article ?? citation.title}</summary>
-                  <p>{citation.excerpt}</p>
-                  <a href={citation.url}>Leer el texto oficial</a>
+              <section aria-labelledby="grounds-title">
+                <h3 id="grounds-title">{GROUNDS_TITLE}</h3>
+                {answer.grounds.map(cite)}
+              </section>
+              {answer.related.length > 0 && (
+                <details class="fold">
+                  <summary>{`${RELATED_SUMMARY} (${answer.related.length})`}</summary>
+                  {answer.related.map(cite)}
                 </details>
-              ))}
+              )}
               {deadlineLabels[answer.right_id] && (
                 <p>
                   Plazo de respuesta de la empresa: {deadlineLabels[answer.right_id]}.{' '}

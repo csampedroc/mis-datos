@@ -6,6 +6,7 @@ import pytest
 
 from app.corpus import (
     CORPUS_DIR,
+    GUIDE,
     Amendment,
     Source,
     amend,
@@ -15,6 +16,7 @@ from app.corpus import (
     load_chunks,
     write_processed,
 )
+from app.rag.schema import RIGHT_IDS
 
 NOISE = [r"^\d{1,3}$", r"^Registro Oficial$"]
 
@@ -173,3 +175,12 @@ def test_corpus_has_every_expected_article_once() -> None:
     assert "al CSIRT correspondiente" in amended[0].text
     assert {c.source for c in chunks} == {"lopdp", "reglamento", "guide"}
     assert {c.law_chunk_id for c in chunks if c.law_chunk_id} <= set(ids)
+
+
+def test_each_right_maps_to_a_law_article_tagged_with_that_right() -> None:
+    chunks = {c.chunk_id: c for c in load_chunks(CORPUS_DIR)}
+
+    articles = {g.rights[0]: chunks[g.law_chunk_id] for g in chunks.values() if g.law_chunk_id}
+
+    assert set(articles) == set(RIGHT_IDS)
+    assert all(right in a.rights and a.source != GUIDE for right, a in articles.items())
