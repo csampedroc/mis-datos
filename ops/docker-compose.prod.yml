@@ -10,6 +10,11 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    read_only: true
+    mem_limit: 256m
     command: ['tunnel', '--no-autoupdate', 'run']
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}
@@ -20,6 +25,13 @@ services:
   alloy:
     image: grafana/alloy:v1.22.1
     profiles: [metrics]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    user: alloy
+    read_only: true
+    tmpfs: [/tmp, '/var/lib/alloy/data:uid=473']
+    mem_limit: 512m
     environment:
       GRAFANA_CLOUD_PROMETHEUS_URL: ${GRAFANA_CLOUD_PROMETHEUS_URL:-}
       GRAFANA_CLOUD_PROMETHEUS_USER: ${GRAFANA_CLOUD_PROMETHEUS_USER:-}
