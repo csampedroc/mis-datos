@@ -107,7 +107,7 @@ jobs:
           path: .lighthouseci/
           retention-days: 7
 
-  check:
+  ci:
     needs: [scope, site, lighthouse]
     if: always()
     runs-on: ubuntu-latest
