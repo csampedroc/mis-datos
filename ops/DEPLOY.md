@@ -36,6 +36,8 @@ The site runs on Cloudflare Workers as static assets. The API, Postgres and `clo
 
    The `index` service runs the ingest before `api` starts. The first run downloads the embedding model into the `models` volume. Later runs embed only changed chunks.
 
+   Every service drops all Linux capabilities (Postgres keeps the five its entrypoint needs to own its data directory), cannot gain privileges, runs on a read-only filesystem with `tmpfs` where it writes, and has a memory and process limit. Alloy runs as its own `alloy` user (uid 473), so its `tmpfs` belongs to that uid. A service that fails with `Read-only file system` or `Permission denied` after an image upgrade needs that path added to its `tmpfs`.
+
 ## GitHub
 
 `.github/workflows/deploy.yml` runs after the API workflow passes on `main`, or by hand. It pushes the `linux/amd64` and `linux/arm64` image to `ghcr.io/<owner>/misdatos-api`, copies the compose files to the VM and restarts the stack.

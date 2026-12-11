@@ -1,6 +1,12 @@
 name: misdatos
 
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  pids_limit: 256
+
 x-api: &api
+  <<: *hardened
   image: misdatos-api:local
   build:
     context: ../api
@@ -13,10 +19,18 @@ x-api: &api
     MISDATOS_CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
   volumes:
     - models:/models
+  read_only: true
+  tmpfs: [/tmp]
+  mem_limit: 3g
 
 services:
   postgres:
+    <<: *hardened
     image: pgvector/pgvector:pg16
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    read_only: true
+    tmpfs: [/tmp, /var/run/postgresql]
+    mem_limit: 1g
     environment:
       POSTGRES_USER: misdatos
       POSTGRES_DB: misdatos
