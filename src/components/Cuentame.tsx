@@ -20,7 +20,7 @@ interface Props {
   deadlineLabels: Partial<Record<RightId, string>>;
 }
 
-type Step = 'write' | 'review' | 'loading' | 'answer' | 'tree';
+type Step = 'write' | 'loading' | 'answer' | 'tree';
 
 const EXAMPLES = [
   'Un banco me llama todos los días para ofrecerme una tarjeta que nunca pedí.',
@@ -107,6 +107,14 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
     setThanked(true);
   };
 
+  const restart = () => {
+    setText('');
+    setAnswer(null);
+    setQuestion(null);
+    setUnclearRounds(0);
+    show('write');
+  };
+
   const toGenerator = (right: RightId, suggested: string | null) => {
     if (suggested) savePrefill(right, suggested);
     track('ai_to_generator', { right_id: right });
@@ -118,7 +126,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            show('review');
+            send();
           }}
         >
           {question && step === 'write' && (
@@ -146,9 +154,17 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
               {text.length} / {MAX_DESCRIPTION} caracteres
             </p>
           </div>
+          {text.trim() && (
+            <>
+              <p class="hint">
+                Esto es lo que se enviará. Lo resaltado se reemplazó para proteger tus datos.
+              </p>
+              <Redacted text={redact(text)} />
+            </>
+          )}
           <div class="actions">
             <button type="submit" disabled={!text.trim()}>
-              Revisar antes de enviar
+              Enviar
             </button>
             <button
               type="button"
@@ -159,24 +175,6 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
             </button>
           </div>
         </form>
-      )}
-
-      {step === 'review' && (
-        <div>
-          <h2 id={STEP_HEADING} tabIndex={-1}>
-            Esto es exactamente lo que se enviará
-          </h2>
-          <p class="hint">Lo resaltado se reemplazó para proteger tus datos.</p>
-          <Redacted text={redact(text)} />
-          <div class="actions">
-            <button type="button" onClick={send}>
-              Enviar
-            </button>
-            <button type="button" class="secondary" onClick={() => show('write')}>
-              Editar
-            </button>
-          </div>
-        </div>
       )}
 
       {step === 'loading' && (
@@ -258,6 +256,11 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
               </button>
             </div>
           )}
+          <div class="actions">
+            <button type="button" class="secondary" onClick={restart}>
+              Contar otro caso
+            </button>
+          </div>
         </div>
       )}
     </section>

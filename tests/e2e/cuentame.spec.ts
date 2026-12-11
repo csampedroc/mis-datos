@@ -53,7 +53,6 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   await waitForHydration(page);
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
   await expect(page.locator('mark')).toHaveText(LABELS.cedula);
   await page.getByRole('button', { name: 'Enviar' }).click();
 
@@ -95,7 +94,6 @@ test('with the API down the question tree takes over and the text stays', async 
   await waitForHydration(page);
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
   await page.getByRole('button', { name: 'Enviar' }).click();
 
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
@@ -115,18 +113,15 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
   await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
   await page.goto('/cuentame');
   await waitForHydration(page);
-  const send = async () => {
-    await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
-    await page.getByRole('button', { name: 'Enviar' }).click();
-  };
+  const send = page.getByRole('button', { name: 'Enviar' });
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await send();
+  await send.click();
   await expect(page.getByRole('heading', { name: 'Necesitamos un detalle más' })).toBeVisible();
   await expect(page.getByText(/Cuéntanos un poco más/)).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
 
-  await send();
+  await send.click();
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
 });
 
@@ -142,7 +137,6 @@ test('the answer shows its legal grounds first and folds the related law', async
   await page.goto('/cuentame');
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Revisar antes de enviar' }).click();
   await page.getByRole('button', { name: 'Enviar' }).click();
 
   const grounds = page.getByRole('region', { name: GROUNDS_TITLE });
@@ -151,4 +145,16 @@ test('the answer shows its legal grounds first and folds the related law', async
   await expect(page.getByText('Art. 18')).toBeHidden();
   await page.getByText(RELATED_SUMMARY).click();
   await expect(page.getByText('Art. 18')).toBeVisible();
+});
+
+test('after an answer, another case starts from an empty text', async ({ page }) => {
+  await page.route(TRIAGE_URL, (route) => answerTriage(route, ANSWER));
+  await page.goto('/cuentame');
+  await waitForHydration(page);
+  await page.getByLabel(CASE_LABEL).fill(CASE);
+  await page.getByRole('button', { name: 'Enviar' }).click();
+
+  await page.getByRole('button', { name: 'Contar otro caso' }).click();
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
+  await expect(page.getByLabel(CASE_LABEL)).toBeFocused();
 });
