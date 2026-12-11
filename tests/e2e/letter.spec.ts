@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import cityData from '../../src/data/cities.json' with { type: 'json' };
 import { downloadText, fillLetter, waitForHydration, watchCsp } from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
@@ -123,4 +124,13 @@ test('the letter page shows its steps in the order they are done', async ({ page
     .getByRole('heading', { name: 'Prepara la copia de tu cédula' })
     .boundingBox();
   expect(clear!.y).toBeLessThan(cedula!.y);
+});
+
+test('the city blank suggests the INEC cantons and their head towns', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  const list = await page.getByLabel('Ciudad').getAttribute('list');
+  const values = await page
+    .locator(`datalist[id="${list}"] option`)
+    .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  expect(values).toEqual(cityData.cities);
 });
