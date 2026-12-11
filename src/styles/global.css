@@ -510,10 +510,8 @@ fieldset {
 }
 
 .right-label {
-  font: 700 0.75rem / 1 var(--font-body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+  font: 700 0.875rem / 1 var(--font-body);
+  color: var(--color-text);
   margin-bottom: 0.5rem;
 }
 
