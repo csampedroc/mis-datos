@@ -1,6 +1,6 @@
 # Evals
 
-`cases.yaml` holds the development cases and `holdout.yaml` the cases kept apart to check a change against cases it was not tuned on. `run_retrieval.py` measures retrieval without the LLM; `run_e2e.py` asks the LLM and spends Workers AI neurons. Results and their dates are in `RESULTS.md`.
+`cases.yaml` holds the development cases and `holdout.yaml` the cases kept apart to check a change against cases it was not tuned on. `holdout.yaml` was seen while the grounds/related split was designed, so `holdout-2.yaml` (14 cases, written by hand without looking at the other sets) checks that change. `run_retrieval.py` measures retrieval without the LLM; `run_e2e.py` asks the LLM and spends Workers AI neurons. Results and their dates are in `RESULTS.md`.
 
 ## Grounds and related citations
 

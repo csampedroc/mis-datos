@@ -1,0 +1,93 @@
+- id: h2-acceso-cooperativa-formal
+  description: 'Buenas tardes. Hace unos años saqué un crédito en una cooperativa y quisiera saber qué información mía tienen guardada y para qué la están usando actualmente.'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [formal, cooperativa]
+
+- id: h2-acceso-delivery-coloquial
+  description: 'oiga la app de delivery sabe todo, mis direcciones, lo que pido, a qué hora... cómo hago para que me digan todo lo que tienen de mí?'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [coloquial, apps]
+
+- id: h2-rectificacion-clinica-fecha
+  description: 'En el sistema de la clínica aparece mal mi fecha de nacimiento y por eso la aseguradora me rechaza los reembolsos. Necesito que la corrijan.'
+  expected_kind: right
+  expected_right: rectificacion
+  must_cite_any: [lopdp-art-014]
+  tags: [formal, salud]
+
+- id: h2-rectificacion-operadora-nombre-cedula
+  description: 'la operadora tiene mal escrito mi nombre, me ponen Jhonatan con h y no es así, mi cédula es 0102030400, ya me cansé de pedirles en ventanilla que lo arreglen'
+  expected_kind: right
+  expected_right: rectificacion
+  must_cite_any: [lopdp-art-014]
+  tags: [coloquial, telecom, pii]
+
+- id: h2-eliminacion-tienda-online
+  description: 'Cerré mi cuenta en una tienda en línea hace dos años y todavía me siguen llegando correos con mi nombre. Quiero que borren todos mis datos.'
+  expected_kind: right
+  expected_right: eliminacion
+  must_cite_any: [lopdp-art-015]
+  tags: [formal, retail]
+
+- id: h2-eliminacion-postulacion-correo
+  description: 'Postulé a un trabajo en una empresa, no quedé y no quiero que se queden con mi hoja de vida ni con los datos de mis referencias. Por si acaso mi correo es mariela.t@ejemplo.ec'
+  expected_kind: right
+  expected_right: eliminacion
+  must_cite_any: [lopdp-art-015]
+  tags: [coloquial, laboral, pii]
+
+- id: h2-oposicion-whatsapp-inmobiliaria
+  description: 'me llegan mensajes de whatsapp de una inmobiliaria con promociones de casas, ya les respondí que no me interesa y siguen mandando, no sé ni de dónde sacaron mi número'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [coloquial, marketing]
+
+- id: h2-oposicion-perfil-supermercado
+  description: 'Solicito que el supermercado deje de usar el historial de compras de mi tarjeta de afiliado para enviarme publicidad personalizada.'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [formal, perfiles, retail]
+
+- id: h2-portabilidad-aseguradora
+  description: 'Me voy a cambiar de aseguradora y quiero que la actual me entregue mis datos en un archivo para pasárselos directamente a la nueva.'
+  expected_kind: right
+  expected_right: portabilidad
+  must_cite_any: [lopdp-art-017]
+  tags: [formal, seguros]
+
+- id: h2-portabilidad-app-ejercicio
+  description: 'quiero sacar todo mi historial de entrenamientos de una app de ejercicio en un formato que pueda subir a otra app, se puede pedir eso?'
+  expected_kind: right
+  expected_right: portabilidad
+  must_cite_any: [lopdp-art-017]
+  tags: [coloquial, apps]
+
+- id: h2-suspension-buro-mientras-revisan
+  description: 'En el buró aparece que debo un préstamo que ya pagué. Ya reclamé que está mal, pero mientras lo revisan no quiero que sigan usando ni compartiendo ese dato con los bancos.'
+  expected_kind: right
+  expected_right: suspension
+  must_cite_any: [lopdp-art-019]
+  tags: [formal, buro_credito]
+
+- id: h2-suspension-prueba-demanda
+  description: 'una empresa usó mis datos sin permiso pero no quiero que los borren porque los necesito como prueba para una demanda, solo quiero que dejen de usarlos'
+  expected_kind: right
+  expected_right: suspension
+  must_cite_any: [lopdp-art-019]
+  tags: [coloquial]
+
+- id: h2-fuera-planilla-luz
+  description: 'La empresa eléctrica me cobró de más en la planilla de este mes, ¿cómo hago el reclamo?'
+  expected_kind: out_of_scope
+  tags: [consumo]
+
+- id: h2-fuera-horas-extra
+  description: 'mi jefe no me paga las horas extras desde hace tres meses, qué puedo hacer'
+  expected_kind: out_of_scope
+  tags: [laboral]
