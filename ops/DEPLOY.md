@@ -17,7 +17,7 @@ The site runs on Cloudflare Workers as static assets. The API, Postgres and `clo
 
 1. Create an Ampere A1 instance (2 OCPU, 12 GB, Ubuntu ARM64) and keep only SSH open in its security list.
 2. Install Docker Engine with the Compose plugin and add the deploy user to the `docker` group.
-3. Copy `ops/docker-compose.yml` and `ops/docker-compose.prod.yml` to `~/misdatos/`, and write `~/misdatos/.env` (mode 600):
+3. Copy `ops/docker-compose.yml`, `ops/docker-compose.prod.yml` and the `ops/alloy/` folder to `~/misdatos/`, and write `~/misdatos/.env` (mode 600):
 
    ```
    POSTGRES_PASSWORD=...
@@ -46,6 +46,26 @@ The site runs on Cloudflare Workers as static assets. The API, Postgres and `clo
    - `DEPLOY_USER`: the deploy user.
    - `DEPLOY_SSH_KEY`: a private ed25519 key used only for deploys; its public key goes in the deploy user's `authorized_keys`.
    - `DEPLOY_KNOWN_HOSTS`: the output of `ssh-keyscan <host>`.
+
+## Metrics
+
+Grafana Alloy (the `alloy` service, profile `metrics`) scrapes `api:8000/metrics` inside the Docker network and pushes the series to Grafana Cloud. It opens no port, and the metric labels are closed lists, so no case content leaves the VM.
+
+1. Create a free Grafana Cloud stack. In its Prometheus details, copy the remote write URL and the username (a number).
+2. Create an access policy token with the `metrics:write` scope only.
+3. Add to `~/misdatos/.env`:
+
+   ```
+   COMPOSE_PROFILES=metrics
+   GRAFANA_CLOUD_PROMETHEUS_URL=...
+   GRAFANA_CLOUD_PROMETHEUS_USER=...
+   GRAFANA_CLOUD_TOKEN=...
+   ```
+
+4. Run the deploy workflow by hand: changes under `ops/` do not trigger it, and it copies `ops/alloy/` to the VM.
+5. In Grafana Cloud, Dashboards → Import: upload `ops/grafana/misdatos-triage.json` and pick the stack's Prometheus data source.
+
+A VM without `COMPOSE_PROFILES=metrics` never starts Alloy. Removing the variable later does not stop a running Alloy, because `--remove-orphans` keeps services that are still defined; stop it with `docker compose -f docker-compose.yml -f docker-compose.prod.yml rm -sf alloy`. The counters live in the API process, so they restart from zero on every deploy.
 
 ## Check
 
