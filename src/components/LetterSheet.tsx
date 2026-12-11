@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { CEDULA_LENGTH } from '../lib/cedula';
 import { SHEET_BLANKS } from '../lib/letter';
 import { templateParts } from '../lib/template';
+import cityData from '../data/cities.json' with { type: 'json' };
 import type { Errors, FormState } from './LetterForm';
 
 type Blank = (typeof SHEET_BLANKS)[number];
@@ -33,6 +34,7 @@ const DATA_LABEL = 'Descripción de los datos (opcional)';
 const DATE_LABEL = 'Fecha de la carta';
 const REQUEST_LABEL = 'Qué pides';
 const BLANK_PADDING = 3;
+const CITY_LIST = 'cities';
 
 function blanksLeft(form: FormState): string {
   const left = SHEET_BLANKS.filter((key) => !form[key].trim()).length;
@@ -93,6 +95,15 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
         >
           {isCedula ? '¿Usas pasaporte?' : '¿Usas cédula?'}
         </button>
+      </>
+    ) : key === 'city' ? (
+      <>
+        {input(key, LABELS[key], PLACEHOLDERS[key], { list: CITY_LIST, autocomplete: 'off' })}
+        <datalist id={CITY_LIST}>
+          {cityData.cities.map((city) => (
+            <option key={city} value={city} />
+          ))}
+        </datalist>
       </>
     ) : (
       input(key, LABELS[key], PLACEHOLDERS[key])
