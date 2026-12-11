@@ -48,14 +48,14 @@ pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-| Command                            | What it does                                                                                            |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm build`                       | Builds to `dist/` and writes the CSP into `dist/_headers`                                               |
-| `pnpm check`                       | Type-checks Astro and TypeScript files                                                                  |
-| `pnpm lint`                        | ESLint                                                                                                  |
-| `pnpm test` / `pnpm test:coverage` | Unit tests (coverage of `src/lib/` must stay ≥ 85 %)                                                    |
-| `pnpm test:e2e`                    | Playwright on mobile and desktop, against `dist/` served with the real headers (run `pnpm build` first) |
-| `pnpm exec lhci autorun`           | Lighthouse CI on mobile (run `pnpm build` first)                                                        |
+| Command                                                             | What it does                                                                                            |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                                        | Builds to `dist/` and writes the CSP into `dist/_headers`                                               |
+| `pnpm check`                                                        | Type-checks Astro and TypeScript files                                                                  |
+| `pnpm lint`                                                         | ESLint                                                                                                  |
+| `pnpm test` / `pnpm test:coverage`                                  | Unit tests (coverage of `src/lib/` must stay ≥ 85 %)                                                    |
+| `pnpm test:e2e`                                                     | Playwright on mobile and desktop, against `dist/` served with the real headers (run `pnpm build` first) |
+| `pnpm exec lhci autorun --collect.url=http://localhost:4330/plazos` | Lighthouse CI on mobile for the given pages (run `pnpm build` first; repeat `--collect.url` per page)   |
 
 ## Where things live
 
@@ -116,7 +116,7 @@ Umami, cookie-free. Set the build-time variables `PUBLIC_UMAMI_SRC` (script URL)
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build, Playwright and Lighthouse CI on every PR and on `main`, then deploys to Cloudflare Workers with `wrangler.jsonc` (a preview version per PR, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; `ops/DEPLOY.md` has the setup, including the redirect from `www.misdatos.ec` to `misdatos.ec`.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build, Playwright and Lighthouse CI (three parallel jobs of two pages each) on every PR and on `main`; a PR that only changes `api/`, `corpus/`, `evals/` or `ops/` skips them, and the `check` job reports the result either way. Then it deploys to Cloudflare Workers with `wrangler.jsonc` (a preview version per PR, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; `ops/DEPLOY.md` has the setup, including the redirect from `www.misdatos.ec` to `misdatos.ec`.
 
 ## Licenses
 

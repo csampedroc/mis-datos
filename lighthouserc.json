@@ -3,14 +3,6 @@
     "collect": {
       "startServerCommand": "PORT=4330 node tests/e2e/static-server.mjs",
       "startServerReadyPattern": "Serving",
-      "url": [
-        "http://localhost:4330/",
-        "http://localhost:4330/asistente",
-        "http://localhost:4330/derechos/eliminacion",
-        "http://localhost:4330/solicitud/acceso",
-        "http://localhost:4330/plazos",
-        "http://localhost:4330/reclamar"
-      ],
       "numberOfRuns": 3,
       "settings": { "formFactor": "mobile", "chromeFlags": "--headless=new --no-sandbox" }
     },
