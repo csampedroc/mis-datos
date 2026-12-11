@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app.corpus import GUIDE, Chunk
 from app.rag.index import COLUMNS, vector_literal
+from app.rag.schema import RIGHT_IDS
 
 TOP_K = 6
 CANDIDATES = 20
@@ -128,3 +129,14 @@ def retrieve(
         for i, score in scores.items()
     ]
     return diversify(lead_with_law(ranked, laws), limit)
+
+
+def right_articles(conn: psycopg.Connection) -> dict[str, Chunk]:
+    """The law article each right's reviewed guide rests on, keyed by right id."""
+    guides = fetch(conn, [f"{GUIDE}-{right}" for right in RIGHT_IDS])
+    laws = fetch(conn, [g.law_chunk_id for g in guides.values() if g.law_chunk_id])
+    return {
+        g.chunk_id.removeprefix(f"{GUIDE}-"): laws[g.law_chunk_id]
+        for g in guides.values()
+        if g.law_chunk_id in laws
+    }

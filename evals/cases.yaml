@@ -87,6 +87,9 @@
   expected_kind: right
   expected_right: eliminacion
   must_cite_any: [lopdp-art-015]
+  acceptable_citations:
+    - chunk_id: lopdp-art-010-p2
+      reason: 'The case describes data kept after its purpose ended, which breaks the conservation principle in art. 10 (i); art. 15 num. 1 allows deletion when the processing does not comply with the principles of the law.'
   tags: [biometria]
 
 - id: eliminacion-coloquial-concurso

@@ -15,6 +15,7 @@ from app.llm.base import AllowanceExhausted, Usage
 from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
 from app.metrics import STAGES
 from app.privacy.redact import CEDULA
+from app.rag.grounds import DETERMINISTIC
 from app.rag.index import create_schema, index_chunks
 from app.rag.retrieve import TOP_K
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
@@ -45,7 +46,8 @@ VALID = {
     "kind": RIGHT,
     "right_id": "oposicion",
     "explanation": "Puedes oponerte a la publicidad.",
-    "citations": [LAW.chunk_id],
+    "grounds": [GUIDE_CHUNK.chunk_id],
+    "related": [],
     "suggested_request": "Dejen de llamarme con publicidad.",
 }
 
@@ -70,19 +72,23 @@ def post(database_url: str, provider: FakeProvider, body: dict[str, Any], **over
 
 
 @pytest.mark.integration
-def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) -> None:
+def test_the_right_is_grounded_on_its_article_and_other_citations_are_related(
+    database_url: str,
+) -> None:
     body = post(database_url, FakeProvider(VALID), {"description": DESCRIPTION}).json()
 
     assert (body["kind"], body["right_id"]) == (RIGHT, "oposicion")
-    assert body["citations"] == [
+    assert body["grounds"] == [
         {
             "chunk_id": LAW.chunk_id,
             "article": LAW.article,
             "title": LAW.title,
             "url": LAW.url,
             "excerpt": LAW.text[:EXCERPT_CHARS],
+            "source": DETERMINISTIC,
         }
     ]
+    assert [c["chunk_id"] for c in body["related"]] == [GUIDE_CHUNK.chunk_id]
     assert body["corpus_version"]
 
 
@@ -90,7 +96,7 @@ def test_a_backed_answer_returns_its_citations_with_excerpts(database_url: str) 
 @pytest.mark.parametrize(
     ("reply", "description", "overrides", "expected", "llm_calls"),
     [
-        (VALID | {"citations": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 2),
+        (VALID | {"related": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 2),
         (VALID, DESCRIPTION, {"min_similarity": NOTHING_RELEVANT}, {"kind": OUT_OF_SCOPE}, 0),
         (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, fallback(BUDGET), 0),
         (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 2),
@@ -189,7 +195,7 @@ def sample(name: str, **labels: str) -> float:
     [
         (VALID, [("triage_requests_total", {"kind": RIGHT, "right_id": VALID["right_id"]})]),
         (
-            VALID | {"citations": ["lopdp-art-099"]},
+            VALID | {"related": ["lopdp-art-099"]},
             [
                 ("triage_fallback_total", {"reason": VALIDATION}),
                 ("citation_rejections_total", {}),

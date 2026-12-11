@@ -12,7 +12,7 @@ Production: <https://misdatos.ec> · Previews: `https://pr-<number>-misdatos.mis
 2. **Legal content is data, not code.** It lives in `src/content/` and can be reviewed without touching components.
 3. **No invented law.** Anything not verified carries a `TODO-LEGAL` marker and the page shows a draft notice.
 4. **No third parties**, except the cookie-free analytics script and, for the AI assistant, Cloudflare Workers AI as the LLM provider.
-5. **The AI does not write law.** Every answer cites fragments retrieved from the official texts; answers whose citations or article numbers do not check out fall back to the question tree.
+5. **The AI does not write law.** Every answer rests on the right's own article, placed by code from the reviewed guide, and any other law it cites must come from the fragments retrieved from the official texts; answers whose citations or article numbers do not check out fall back to the question tree.
 
 ## Architecture
 
@@ -21,14 +21,14 @@ flowchart LR
   subgraph Browser["Browser (misdatos.ec)"]
     A["/cuentame: the person describes the case"] --> B["Redaction in the browser"]
     B --> C["Review: exact text to send"]
-    G["Result with citations"] --> H["Request generator (v0.1, local)"]
+    G["Result with legal grounds"] --> H["Request generator (v0.1, local)"]
   end
   subgraph API["API (api.misdatos.ec, FastAPI)"]
     D["Redaction again"] --> E["Local embedding + hybrid search<br/>pgvector + full text, RRF"]
     E --> F["LLM with structured output<br/>+ citation and article checks"]
   end
   C -- "HTTPS, redacted text only" --> D
-  F -- "JSON: right, explanation, citations" --> G
+  F -- "JSON: right, explanation, grounds, related" --> G
   F <--> W["Cloudflare Workers AI"]
 ```
 

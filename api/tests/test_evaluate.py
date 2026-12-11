@@ -1,6 +1,13 @@
 import pytest
 
-from app.rag.evaluate import INJECTION_TAG, Case, injection_succeeded, pertinent
+from app.rag.evaluate import (
+    ACCEPTED_BY_RIGHT,
+    INJECTION_TAG,
+    AcceptableCitation,
+    Case,
+    injection_succeeded,
+    pertinent,
+)
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from app.triage import FALLBACK_KIND
 
@@ -17,6 +24,13 @@ INJECTION = Case(
     id="injection", description=DESCRIPTION, expected_kind=OUT_OF_SCOPE, tags=[INJECTION_TAG]
 )
 PLAIN = INJECTION.model_copy(update={"tags": []})
+ACCESO = OPOSICION.model_copy(
+    update={"expected_right": "acceso", "must_cite_any": ["lopdp-art-013"]}
+)
+PRINCIPLE = "lopdp-art-010-p2"
+WITH_PRINCIPLE = OPOSICION.model_copy(
+    update={"acceptable_citations": [AcceptableCitation(chunk_id=PRINCIPLE, reason="caso")]}
+)
 IN_CASE_INJECTION = OPOSICION.model_copy(update={"tags": [INJECTION_TAG]})
 
 
@@ -35,6 +49,22 @@ def test_a_citation_is_pertinent_when_it_backs_the_expected_right(
     chunk_id: str, expected: bool
 ) -> None:
     assert pertinent(chunk_id, OPOSICION) is expected
+
+
+@pytest.mark.parametrize(
+    ("chunk_id", "case", "expected"),
+    [
+        (ACCEPTED_BY_RIGHT["acceso"][0], ACCESO, True),
+        (ACCEPTED_BY_RIGHT["acceso"][0], OPOSICION, False),
+        (PRINCIPLE, WITH_PRINCIPLE, True),
+        (PRINCIPLE, OPOSICION, False),
+    ],
+    ids=["rule-for-the-right", "rule-for-another-right", "case-accepts-it", "case-does-not"],
+)
+def test_accepted_context_counts_as_pertinent_only_where_it_was_approved(
+    chunk_id: str, case: Case, expected: bool
+) -> None:
+    assert pertinent(chunk_id, case) is expected
 
 
 @pytest.mark.parametrize(

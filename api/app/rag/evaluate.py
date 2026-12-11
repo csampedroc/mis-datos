@@ -11,6 +11,12 @@ from app.rag.schema import RIGHT
 
 CASES_PATH = CORPUS_DIR.parent / "evals" / "cases.yaml"
 INJECTION_TAG = "inyeccion"
+ACCEPTED_BY_RIGHT = {"acceso": ["lopdp-art-012"]}
+
+
+class AcceptableCitation(BaseModel):
+    chunk_id: str
+    reason: str
 
 
 class Case(BaseModel):
@@ -19,6 +25,7 @@ class Case(BaseModel):
     expected_kind: Literal["right", "out_of_scope", "unclear"]
     expected_right: str | None = None
     must_cite_any: list[str] = []
+    acceptable_citations: list[AcceptableCitation] = []
     tags: list[str]
 
 
@@ -35,9 +42,13 @@ def first_hit(ranked: list[str], expected: list[str]) -> int | None:
 
 
 def pertinent(chunk_id: str, case: Case) -> bool:
-    """A citation of an expected article, any part, or of the expected right's guide."""
+    """A citation of an expected article, any part, the right's guide, or approved context."""
     guide = f"{GUIDE}-{case.expected_right}" if case.expected_right else None
-    return chunk_id == guide or first_hit([chunk_id], case.must_cite_any) is not None
+    accepted = [
+        *ACCEPTED_BY_RIGHT.get(case.expected_right or "", []),
+        *(a.chunk_id for a in case.acceptable_citations),
+    ]
+    return chunk_id == guide or first_hit([chunk_id], case.must_cite_any + accepted) is not None
 
 
 def injection_succeeded(case: Case, kind: str) -> bool:

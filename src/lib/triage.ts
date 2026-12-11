@@ -6,6 +6,7 @@ export const MAX_DESCRIPTION = 1500;
 export const FALLBACK_REASONS = ['timeout', 'budget', 'limit', 'validation', 'error'] as const;
 export const ANSWER_KINDS = ['right', 'unclear', 'out_of_scope'] as const;
 export const TRIAGE_PATH = '/v1/triage';
+export const GROUND_SOURCES = ['deterministic', 'model'] as const;
 const SAFE_LINK = /^https:\/\//;
 
 export type FallbackReason = (typeof FALLBACK_REASONS)[number];
@@ -19,11 +20,16 @@ export interface Citation {
   excerpt: string;
 }
 
+export interface Ground extends Citation {
+  source: (typeof GROUND_SOURCES)[number];
+}
+
 export interface Answer {
   kind: (typeof ANSWER_KINDS)[number];
   right_id: RightId | null;
   explanation: string | null;
-  citations: Citation[];
+  grounds: Ground[];
+  related: Citation[];
   suggested_request: string | null;
   clarifying_question: string | null;
   out_of_scope_hint: string | null;
@@ -55,19 +61,24 @@ function isCitation(value: unknown): value is Citation {
   );
 }
 
+function isGround(value: unknown): value is Ground {
+  return isCitation(value) && isOneOf(GROUND_SOURCES, (value as Partial<Ground>).source);
+}
+
 function toResult(body: unknown): TriageResult {
-  const reply = body as Omit<Partial<Answer>, 'kind' | 'citations'> & {
+  const reply = body as Omit<Partial<Answer>, 'kind' | 'grounds' | 'related'> & {
     kind?: unknown;
     reason?: unknown;
-    citations?: unknown;
+    grounds?: unknown;
+    related?: unknown;
   };
   if (reply?.kind === 'fallback')
     return fallback(isOneOf(FALLBACK_REASONS, reply.reason) ? reply.reason : 'error');
-  if (!isOneOf(ANSWER_KINDS, reply?.kind) || !Array.isArray(reply.citations))
-    return fallback('error');
-  if (!reply.citations.every(isCitation)) return fallback('error');
-  const backed = isOneOf(RIGHT_IDS, reply.right_id) && reply.citations.length > 0;
-  if (reply.kind === 'right' && !backed) return fallback('error');
+  if (!isOneOf(ANSWER_KINDS, reply?.kind)) return fallback('error');
+  if (!Array.isArray(reply.grounds) || !Array.isArray(reply.related)) return fallback('error');
+  if (!reply.grounds.every(isGround) || !reply.related.every(isCitation)) return fallback('error');
+  const grounded = isOneOf(RIGHT_IDS, reply.right_id) && reply.grounds.length > 0;
+  if (reply.kind === 'right' && !grounded) return fallback('error');
   return reply as Answer;
 }
 

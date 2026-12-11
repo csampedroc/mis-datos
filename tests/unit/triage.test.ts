@@ -12,15 +12,17 @@ const RIGHT = {
   kind: 'right',
   right_id: 'oposicion',
   explanation: 'Puedes oponerte.',
-  citations: [
+  grounds: [
     {
       chunk_id: 'lopdp-art-016',
       article: 'Art. 16',
       title: 'Derecho de oposición',
       url: 'https://example.org',
       excerpt: 'El titular…',
+      source: 'deterministic',
     },
   ],
+  related: [],
   suggested_request: 'Dejen de llamarme.',
   clarifying_question: null,
   out_of_scope_hint: null,
@@ -56,13 +58,21 @@ describe('requestTriage', () => {
       { kind: 'fallback', reason: 'limit' },
     ],
     [
-      'a right without citations',
-      replying(OK, JSON.stringify({ ...RIGHT, citations: [] })),
+      'a right without grounds',
+      replying(OK, JSON.stringify({ ...RIGHT, grounds: [] })),
       { kind: 'fallback', reason: 'error' },
     ],
     [
-      'a broken citation',
-      replying(OK, JSON.stringify({ ...RIGHT, citations: [null] })),
+      'a broken related citation',
+      replying(OK, JSON.stringify({ ...RIGHT, related: [null] })),
+      { kind: 'fallback', reason: 'error' },
+    ],
+    [
+      'a ground of unknown origin',
+      replying(
+        OK,
+        JSON.stringify({ ...RIGHT, grounds: [{ ...RIGHT.grounds[0], source: 'guess' }] }),
+      ),
       { kind: 'fallback', reason: 'error' },
     ],
     [
@@ -71,7 +81,7 @@ describe('requestTriage', () => {
         OK,
         JSON.stringify({
           ...RIGHT,
-          citations: [{ ...RIGHT.citations[0], url: 'javascript:alert(1)' }],
+          grounds: [{ ...RIGHT.grounds[0], url: 'javascript:alert(1)' }],
         }),
       ),
       { kind: 'fallback', reason: 'error' },
