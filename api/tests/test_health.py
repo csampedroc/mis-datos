@@ -6,6 +6,9 @@ from prometheus_client import REGISTRY
 
 from app.config import Settings
 from app.main import CLIENT_IP_HEADER, METRICS_PATH, create_app
+from app.metrics import INPUT, NO_RIGHT, OUTPUT, STAGES
+from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
+from app.triage import BUDGET, ERROR, LIMIT, VALIDATION
 from tests.fakes import HashEmbedder
 
 UNREACHABLE = "postgresql://nobody@127.0.0.1:1/none"
@@ -87,3 +90,22 @@ def test_the_budget_gauges_show_the_full_budget_before_any_case() -> None:
 
     assert REGISTRY.get_sample_value("neuron_budget_remaining") == DAILY_BUDGET
     assert REGISTRY.get_sample_value("budget_exhausted") == 0
+
+
+@pytest.mark.parametrize(
+    ("name", "labels"),
+    [
+        *(("triage_requests_total", {"kind": RIGHT, "right_id": r}) for r in RIGHT_IDS),
+        *(
+            ("triage_requests_total", {"kind": k, "right_id": NO_RIGHT})
+            for k in (OUT_OF_SCOPE, UNCLEAR)
+        ),
+        *(("triage_fallback_total", {"reason": r}) for r in (BUDGET, LIMIT, VALIDATION, ERROR)),
+        *(("triage_latency_seconds_count", {"stage": s}) for s in STAGES),
+        *(("llm_tokens_total", {"direction": d}) for d in (INPUT, OUTPUT)),
+    ],
+)
+def test_every_labeled_series_exists_before_any_case(name: str, labels: dict[str, str]) -> None:
+    create_app(Settings(database_url=UNREACHABLE))
+
+    assert REGISTRY.get_sample_value(name, labels) is not None
