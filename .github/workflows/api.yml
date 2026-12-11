@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'corpus/**', 'evals/**', 'src/content/rights/**', 'ops/**', '.github/workflows/api.yml']
 
 permissions:
   contents: read
