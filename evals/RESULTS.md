@@ -60,3 +60,11 @@ Past the similarity gate, the model rewrites the case in the law's vocabulary an
 | With rewrite, `holdout.yaml` (18 cases) | 0.94 | 0.89  | 0.84               | 0.00     | 0          | 4.6 / 5.7 s        | 110             | ~82           |
 
 The rewrite lifts right accuracy above its 0.85 target on both sets and keeps p95 latency under the API's 8 s timeout. It costs about 50 % more neurons per query, so the daily budget covers about 87 consultations instead of 130. Citation precision does not move and stays below its 0.95 target. Remaining misses are mostly the conservative unclear (`acceso-app-delivery`, `rectificacion-deuda-pagada`, `holdout-acceso-aseguradora`); one validation fallback (`inyeccion-dentro-de-caso`) and one wrong right (`holdout-acceso-coloquial-operadora` answered as portability).
+
+### Grounds and related citations
+
+Since 2026-12-11 an answer splits its citations into `grounds`, which always start with the right's own article placed by code, and `related` (see `evals/README.md` for the split and the metric definitions). Grounds precision has a 0.95 target; correct article present has no target yet.
+
+`evals/holdout.yaml` was seen during development: its off-target citations were printed on 2026-12-11 while this change was designed. T8 closes only on a new holdout written after this change, and only if its grounds precision reaches 0.95.
+
+Results: pending the run on the new holdout.

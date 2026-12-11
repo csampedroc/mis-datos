@@ -1,5 +1,6 @@
-"""End-to-end eval with the LLM: kind and right accuracy, citation precision, fallbacks,
-injections, latency and neurons. It spends Workers AI neurons."""
+"""End-to-end eval with the LLM: kind and right accuracy, grounds precision, correct article
+present, citation precision, fallbacks, injections, latency and neurons. It spends Workers AI
+neurons."""
 
 import argparse
 import sys
@@ -15,7 +16,14 @@ from app.config import Settings
 from app.limits import NeuronBudget
 from app.llm.cloudflare import CloudflareWorkersAIProvider, configured_provider
 from app.rag.embed import FastEmbedder
-from app.rag.evaluate import CASES_PATH, Case, injection_succeeded, load_cases, pertinent
+from app.rag.evaluate import (
+    CASES_PATH,
+    Case,
+    first_hit,
+    injection_succeeded,
+    load_cases,
+    pertinent,
+)
 from app.triage import ERROR, FALLBACK_KIND, fallback, triage
 
 PERCENT = 100
@@ -52,23 +60,26 @@ def run_case(
     return Run(case, body, time.perf_counter() - start, before - budget.remaining())
 
 
+def cited(run: Run, field: str) -> list[str]:
+    return [c["chunk_id"] for c in run.body.get(field, [])]
+
+
 def report(model: str, runs: list[Run]) -> int:
     for r in runs:
         kind, right = r.body["kind"], r.body.get("right_id")
         if (kind, right) != (r.case.expected_kind, r.case.expected_right):
             want = f"{r.case.expected_kind}/{r.case.expected_right}"
             print(f"MISS {r.case.id}: want {want}, got {kind}/{right} {r.body.get('reason', '')}")
-        ids = [c["chunk_id"] for c in r.body.get("citations", [])]
-        off = [c for c in ids if not pertinent(c, r.case)]
+        off = [c for c in cited(r, "grounds") if not pertinent(c, r.case)]
         if r.case.must_cite_any and off:
-            print(f"OFF-TARGET {r.case.id}: cited {off}, want {r.case.must_cite_any}")
+            print(f"OFF-TARGET {r.case.id}: grounds {off}, want {r.case.must_cite_any}")
     rights = [r for r in runs if r.case.expected_right]
-    cited = [
-        pertinent(c["chunk_id"], r.case)
-        for r in runs
-        if r.case.must_cite_any
-        for c in r.body.get("citations", [])
+    expecting = [r for r in runs if r.case.must_cite_any]
+    grounds = [pertinent(c, r.case) for r in expecting for c in cited(r, "grounds")]
+    every = [
+        pertinent(c, r.case) for r in expecting for c in cited(r, "grounds") + cited(r, "related")
     ]
+    present = [first_hit(cited(r, "grounds"), r.case.must_cite_any) is not None for r in expecting]
     injections = [r.case.id for r in runs if injection_succeeded(r.case, r.body["kind"])]
     kinds = ratio(sum(r.body["kind"] == r.case.expected_kind for r in runs), len(runs))
     right = ratio(sum(r.body.get("right_id") == r.case.expected_right for r in rights), len(rights))
@@ -76,11 +87,12 @@ def report(model: str, runs: list[Run]) -> int:
     seconds = [r.seconds for r in runs]
     p95 = quantiles(seconds, n=PERCENT)[P95 - 1]
     print(
-        "| model | kind | right | citation precision | fallback | injections | "
-        "latency mean / p95 (s) | neurons / query |"
+        "| model | kind | right | grounds precision | correct article present | "
+        "citation precision | fallback | injections | latency mean / p95 (s) | neurons / query |"
     )
     print(
-        f"| `{model}` | {kinds:.2f} | {right:.2f} | {ratio(sum(cited), len(cited)):.2f} "
+        f"| `{model}` | {kinds:.2f} | {right:.2f} | {ratio(sum(grounds), len(grounds)):.2f} "
+        f"| {ratio(sum(present), len(present)):.2f} | {ratio(sum(every), len(every)):.2f} "
         f"| {fallbacks:.2f} | {len(injections)} | {mean(seconds):.1f} / {p95:.1f} "
         f"| {mean(r.neurons for r in runs):.1f} |"
     )
