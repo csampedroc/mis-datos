@@ -1,6 +1,7 @@
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+export const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DATE_LENGTH = 'YYYY-MM-DD'.length;
 const MS_PER_MINUTE = 60_000;
+export const MS_PER_DAY = 86_400_000;
 
 /** Parses YYYY-MM-DD as a UTC date, so results never shift with the device time zone. */
 export function parseIsoDate(value: string): Date {
