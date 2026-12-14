@@ -150,7 +150,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Answers by kind",
+      "title": "Answers per day by kind",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -163,7 +163,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars"
+          }
         },
         "overrides": []
       },
@@ -174,15 +178,16 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (kind) (rate(triage_requests_total[5m]))",
+          "expr": "round(sum by (kind) (increase(triage_requests_total[$__interval])))",
           "legendFormat": "{{kind}}"
         }
-      ]
+      ],
+      "interval": "1d"
     },
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Fallbacks by reason",
+      "title": "Fallbacks per day by reason",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -195,7 +200,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars"
+          }
         },
         "overrides": []
       },
@@ -206,10 +215,11 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (reason) (rate(triage_fallback_total[5m]))",
+          "expr": "round(sum by (reason) (increase(triage_fallback_total[$__interval])))",
           "legendFormat": "{{reason}}"
         }
-      ]
+      ],
+      "interval": "1d"
     },
     {
       "id": 7,
