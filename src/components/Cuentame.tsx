@@ -164,7 +164,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
           )}
           <div class="actions">
             <button type="submit" disabled={!text.trim()}>
-              Enviar
+              Consultar
             </button>
             <button
               type="button"
