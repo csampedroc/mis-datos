@@ -26,6 +26,8 @@ const NAMED_ENTITIES: Record<string, string> = {
   Ntilde: 'Ñ',
   uuml: 'ü',
 };
+const TAG = /<[^>]*>?/g;
+const ANGLE_BRACKETS = /[<>]/g;
 const HEX = 16;
 const DECIMAL = 10;
 
@@ -38,10 +40,21 @@ function decodeEntities(text: string): string {
   });
 }
 
+function stripTags(html: string): string {
+  let previous;
+  let text = html;
+  do {
+    previous = text;
+    text = text.replace(TAG, '');
+  } while (text !== previous);
+  return text;
+}
+
 /** Visible text of an HTML page, one block element per line. */
 export function htmlToText(html: string): string {
   const withoutCode = html.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
-  const text = decodeEntities(withoutCode.replace(BLOCK_END, '\n').replace(/<[^>]+>/g, ''));
+  const untagged = stripTags(withoutCode.replace(BLOCK_END, '\n'));
+  const text = decodeEntities(untagged).replace(ANGLE_BRACKETS, '');
   return text
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())

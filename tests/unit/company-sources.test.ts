@@ -7,6 +7,13 @@ describe('htmlToText', () => {
       '<style>p{}</style><p>Escr&iacute;benos a <b>datos@ejemplo.com</b>.</p><script>x()</script><div>Fin&nbsp;&#8211; ok</div>';
     expect(htmlToText(html)).toBe('Escríbenos a datos@ejemplo.com.\nFin – ok');
   });
+
+  it.each(['&lt;script&gt;x()&lt;/script&gt;', '<scr<script>ipt>x()</script>', '<<b>img src=x>'])(
+    'never returns markup, even escaped or nested: %s',
+    (html) => {
+      expect(htmlToText(html)).not.toMatch(/[<>]/);
+    },
+  );
 });
 
 describe('findEmails', () => {
