@@ -1,0 +1,15 @@
+slug: equisuiza
+name: 'Equisuiza'
+legal_name: 'EQUISUIZA SEGUROS S. A.'
+sector: seguros
+rights_channels:
+  - type: email
+    value: 'privacidad@equisuiza.com'
+privacy_notice_url: https://equisuiza.com/seguridad-de-la-informacion/proteccion-de-datos-personales-y-privacidad/
+source_urls:
+  - https://equisuiza.com/seguridad-de-la-informacion/proteccion-de-datos-personales-y-privacidad/
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide usar su formulario de ejercicio de derechos.'

@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { file, glob } from 'astro/loaders';
+import { companySchema } from './lib/companies';
 import { MIN_OPTIONS } from './lib/decision-tree';
 import { RIGHT_IDS, TODO_LEGAL } from './lib/rights';
 
@@ -87,4 +88,17 @@ const holidays = defineCollection({
   }),
 });
 
-export const collections = { rights, templates, escalation, decisionTree, deadlines, holidays };
+const companies = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/companies' }),
+  schema: companySchema,
+});
+
+export const collections = {
+  rights,
+  templates,
+  escalation,
+  decisionTree,
+  deadlines,
+  holidays,
+  companies,
+};

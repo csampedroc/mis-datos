@@ -14,6 +14,7 @@ interface Props {
   errors: Errors;
   onChange: (changes: Partial<FormState>) => void;
   signaturePad: ComponentChildren;
+  companyNames: string[];
 }
 
 const LABELS: Record<Exclude<Blank, 'id_number'>, string> = {
@@ -35,6 +36,7 @@ const DATE_LABEL = 'Fecha de la carta';
 const REQUEST_LABEL = 'Qué pides';
 const BLANK_PADDING = 3;
 const CITY_LIST = 'cities';
+const COMPANY_LIST = 'companies';
 
 function blanksLeft(form: FormState): string {
   const left = SHEET_BLANKS.filter((key) => !form[key].trim()).length;
@@ -43,7 +45,14 @@ function blanksLeft(form: FormState): string {
 }
 
 /** The company letter itself, with its blanks filled in place. */
-export default function LetterSheet({ template, form, errors, onChange, signaturePad }: Props) {
+export default function LetterSheet({
+  template,
+  form,
+  errors,
+  onChange,
+  signaturePad,
+  companyNames,
+}: Props) {
   const [describing, setDescribing] = useState(false);
   const [editingRequest, setEditingRequest] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -76,6 +85,17 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
     </>
   );
 
+  const suggested = (key: Exclude<Blank, 'id_number'>, list: string, options: string[]) => (
+    <>
+      {input(key, LABELS[key], PLACEHOLDERS[key], { list, autocomplete: 'off' })}
+      <datalist id={list}>
+        {options.map((option) => (
+          <option key={option} value={option} />
+        ))}
+      </datalist>
+    </>
+  );
+
   const blank = (key: Blank) =>
     key === 'id_number' ? (
       <>
@@ -97,14 +117,9 @@ export default function LetterSheet({ template, form, errors, onChange, signatur
         </button>
       </>
     ) : key === 'city' ? (
-      <>
-        {input(key, LABELS[key], PLACEHOLDERS[key], { list: CITY_LIST, autocomplete: 'off' })}
-        <datalist id={CITY_LIST}>
-          {cityData.cities.map((city) => (
-            <option key={city} value={city} />
-          ))}
-        </datalist>
-      </>
+      suggested(key, CITY_LIST, cityData.cities)
+    ) : key === 'company_name' ? (
+      suggested(key, COMPANY_LIST, companyNames)
     ) : (
       input(key, LABELS[key], PLACEHOLDERS[key])
     );

@@ -1,0 +1,14 @@
+slug: banco-guayaquil
+name: 'Banco Guayaquil'
+sector: banca
+rights_channels:
+  - type: email
+    value: 'protecciondatospersonales@bancoguayaquil.com'
+privacy_notice_url: https://www.bancoguayaquil.com/conocenos/proteccion-datos-personales/
+source_urls:
+  - https://www.bancoguayaquil.com/conocenos/proteccion-datos-personales/
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide una solicitud escrita con un mínimo de información que detalla su aviso de privacidad.'

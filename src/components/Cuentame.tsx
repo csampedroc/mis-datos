@@ -9,6 +9,7 @@ import {
   requestTriage,
   type Answer,
   type Citation,
+  type FallbackReason,
   type TriageResult,
 } from '../lib/triage';
 import DecisionTree from './DecisionTree';
@@ -32,6 +33,18 @@ const UNCLEAR_ROUNDS = 1;
 export const GROUNDS_TITLE = 'Fundamento legal';
 export const RELATED_SUMMARY = 'Relacionado';
 const AI_LABEL = 'Orientación generada con IA a partir de la ley. No es asesoría legal.';
+export const TREE_TITLES = {
+  unclear: 'No pude entender bien tu caso',
+  unavailable: 'El asistente no está disponible ahora',
+  limit: 'Llegaste al límite de consultas por ahora',
+};
+const TREE_TITLE_BY_REASON: Partial<Record<FallbackReason, string>> = {
+  validation: TREE_TITLES.unclear,
+  limit: TREE_TITLES.limit,
+};
+export const GUIDED_QUESTIONS = 'responde unas preguntas y te guiamos';
+export const NEXT_EXAMPLE = 'Ver otro ejemplo';
+export const ADD_DETAIL = 'Agrégalo a tu texto y vuelve a consultar.';
 const STEP_HEADING = 'cuentame-step';
 const CASE_TEXT = 'case-text';
 const GENERIC_QUESTION =
@@ -71,6 +84,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
   const [unclearRounds, setUnclearRounds] = useState(0);
   const [example, setExample] = useState(0);
   const [thanked, setThanked] = useState(false);
+  const [treeTitle, setTreeTitle] = useState(TREE_TITLES.unclear);
 
   const show = (next: Step) => {
     setStep(next);
@@ -82,11 +96,15 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
   const settle = (result: TriageResult) => {
     if (result.kind === 'fallback') {
       track('ai_fallback', { reason: result.reason });
+      setTreeTitle(TREE_TITLE_BY_REASON[result.reason] ?? TREE_TITLES.unavailable);
       return show('tree');
     }
     track('ai_result', { kind: result.kind, right_id: result.right_id ?? NO_RIGHT });
     if (result.kind === 'unclear') {
-      if (unclearRounds >= UNCLEAR_ROUNDS) return show('tree');
+      if (unclearRounds >= UNCLEAR_ROUNDS) {
+        setTreeTitle(TREE_TITLES.unclear);
+        return show('tree');
+      }
       setUnclearRounds(unclearRounds + 1);
       setQuestion(result.clarifying_question ?? GENERIC_QUESTION);
       return show('write');
@@ -135,6 +153,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
                 Necesitamos un detalle más
               </h2>
               <p>{question}</p>
+              <p>{ADD_DETAIL}</p>
             </div>
           )}
           <div class="field">
@@ -164,15 +183,17 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
           )}
           <div class="actions">
             <button type="submit" disabled={!text.trim()}>
-              Enviar
+              Consultar
             </button>
-            <button
-              type="button"
-              class="secondary"
-              onClick={() => setExample((example + 1) % EXAMPLES.length)}
-            >
-              Ver otro ejemplo
-            </button>
+            {!text && (
+              <button
+                type="button"
+                class="secondary"
+                onClick={() => setExample((example + 1) % EXAMPLES.length)}
+              >
+                {NEXT_EXAMPLE}
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -186,7 +207,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
       {step === 'tree' && (
         <div>
           <h2 id={STEP_HEADING} tabIndex={-1}>
-            No pude entender bien tu caso
+            {treeTitle}
           </h2>
           <p>
             Responde unas preguntas y te llevamos a tu solicitud. Lo que escribiste sigue arriba.
@@ -262,6 +283,11 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
             </button>
           </div>
         </div>
+      )}
+      {step !== 'tree' && (
+        <p>
+          Si prefieres no escribir, <a href="/asistente">{GUIDED_QUESTIONS}</a>.
+        </p>
       )}
     </section>
   );

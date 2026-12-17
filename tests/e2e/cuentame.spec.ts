@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
-import { GROUNDS_TITLE, RELATED_SUMMARY } from '../../src/components/Cuentame';
+import { expect, test, type Route } from '@playwright/test';
+import {
+  ADD_DETAIL,
+  GROUNDS_TITLE,
+  GUIDED_QUESTIONS,
+  NEXT_EXAMPLE,
+  RELATED_SUMMARY,
+  TREE_TITLES,
+} from '../../src/components/Cuentame';
 import { LABELS } from '../../src/lib/redact';
 import {
   CASE_LABEL,
@@ -54,7 +61,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
   await expect(page.locator('mark')).toHaveText(LABELS.cedula);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   await expect(
     page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
@@ -88,17 +95,49 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   noCspViolations();
 });
 
-test('with the API down the question tree takes over and the text stays', async ({ page }) => {
-  await page.route(TRIAGE_URL, (route) => route.abort());
+const FALLBACKS: [string, (route: Route) => Promise<void>, string][] = [
+  ['the API is down', (route) => route.abort(), TREE_TITLES.unavailable],
+  [
+    'the API is busy',
+    (route) => answerTriage(route, { kind: 'fallback', reason: 'busy' }),
+    TREE_TITLES.unavailable,
+  ],
+  [
+    'the person reached the consultation limit',
+    (route) => answerTriage(route, { kind: 'fallback', reason: 'limit' }),
+    TREE_TITLES.limit,
+  ],
+  [
+    'the API rejects the text',
+    (route) => answerTriage(route, { kind: 'fallback', reason: 'validation' }),
+    TREE_TITLES.unclear,
+  ],
+];
+
+for (const [situation, respond, title] of FALLBACKS) {
+  test(`when ${situation} the tree takes over with its reason and the text stays`, async ({
+    page,
+  }) => {
+    await page.route(TRIAGE_URL, respond);
+    await page.goto('/cuentame');
+    await waitForHydration(page);
+
+    await page.getByLabel(CASE_LABEL).fill(CASE);
+    await page.getByRole('button', { name: 'Consultar' }).click();
+
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
+    await expect(page.getByRole('link', { name: 'Que borren mis datos' })).toBeVisible();
+    await expect(page.getByRole('link', { name: GUIDED_QUESTIONS })).toBeHidden();
+  });
+}
+
+test('the next example is offered only while the text is empty', async ({ page }) => {
   await page.goto('/cuentame');
   await waitForHydration(page);
-
+  await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeVisible();
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Enviar' }).click();
-
-  await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
-  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
-  await expect(page.getByRole('link', { name: 'Que borren mis datos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeHidden();
 });
 
 test('an unclear case gets one follow-up question, then the tree', async ({ page }) => {
@@ -113,23 +152,25 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
   await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
   await page.goto('/cuentame');
   await waitForHydration(page);
-  const send = page.getByRole('button', { name: 'Enviar' });
+  const send = page.getByRole('button', { name: 'Consultar' });
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
   await send.click();
   await expect(page.getByRole('heading', { name: 'Necesitamos un detalle más' })).toBeVisible();
   await expect(page.getByText(/Cuéntanos un poco más/)).toBeVisible();
+  await expect(page.getByText(ADD_DETAIL)).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
 
   await send.click();
-  await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: TREE_TITLES.unclear })).toBeVisible();
 });
 
 test('/cuentame offers the guided questions to whoever prefers not to write', async ({ page }) => {
   await page.goto('/cuentame');
-  await expect(
-    page.getByRole('link', { name: 'responde unas preguntas y te guiamos' }),
-  ).toHaveAttribute('href', '/asistente');
+  await expect(page.getByRole('link', { name: GUIDED_QUESTIONS })).toHaveAttribute(
+    'href',
+    '/asistente',
+  );
 });
 
 test('the answer shows its legal grounds first and folds the related law', async ({ page }) => {
@@ -137,7 +178,7 @@ test('the answer shows its legal grounds first and folds the related law', async
   await page.goto('/cuentame');
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   const grounds = page.getByRole('region', { name: GROUNDS_TITLE });
   await expect(grounds.getByText('Art. 16')).toBeVisible();
@@ -152,7 +193,7 @@ test('after an answer, another case starts from an empty text', async ({ page })
   await page.goto('/cuentame');
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   await page.getByRole('button', { name: 'Contar otro caso' }).click();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');

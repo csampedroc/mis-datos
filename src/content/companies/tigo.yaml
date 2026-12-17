@@ -1,0 +1,17 @@
+slug: tigo
+name: 'Tigo'
+legal_name: 'Otecel S.A.'
+sector: telecom
+rights_channels:
+  - type: email
+    value: 'dpo.ec@tigo.com.ec'
+    notes: 'Canal del delegado de protección de datos.'
+dpo:
+  name: null
+  email: 'dpo.ec@tigo.com.ec'
+privacy_notice_url: 'https://www.tigo.com.ec/centro-de-transparencia/politica'
+source_urls:
+  - 'https://www.tigo.com.ec/centro-de-transparencia/politica'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

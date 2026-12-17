@@ -1,0 +1,13 @@
+slug: ecuasanitas
+name: 'Ecuasanitas'
+legal_name: 'ECUASANITAS S.A.'
+sector: salud
+rights_channels:
+  - type: email
+    value: 'protecciondedatos@ecuasanitas.com'
+privacy_notice_url: 'https://www.ecuasanitas.com/assets/files/POLITICA_DE_PROTECCION_DE_DATOS.pdf'
+source_urls:
+  - 'https://www.ecuasanitas.com/assets/files/POLITICA_DE_PROTECCION_DE_DATOS.pdf'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

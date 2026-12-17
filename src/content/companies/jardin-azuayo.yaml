@@ -1,0 +1,13 @@
+slug: jardin-azuayo
+name: 'Cooperativa Jardín Azuayo'
+legal_name: 'Cooperativa de Ahorro y Crédito Jardín Azuayo Ltda.'
+sector: cooperativas
+rights_channels:
+  - type: email
+    value: 'reclamos@jardinazuayo.fin.ec'
+privacy_notice_url: 'https://www.jardinazuayo.fin.ec/wp-content/uploads/2025/01/POLITICA-DE-PROTECCION-DE-DATOS-GENERALES.pdf'
+source_urls:
+  - 'https://www.jardinazuayo.fin.ec/wp-content/uploads/2025/01/POLITICA-DE-PROTECCION-DE-DATOS-GENERALES.pdf'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

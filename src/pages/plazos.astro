@@ -3,16 +3,14 @@ import ClarificationCalculator from '../components/ClarificationCalculator';
 import DeadlineCalculator from '../components/DeadlineCalculator';
 import Base from '../layouts/Base.astro';
 import { loadContent } from '../lib/content';
-import { isPendingSource, RIGHT_IDS } from '../lib/rights';
+import { isPendingSource } from '../lib/rights';
 
 const { rights, deadlines, holidays } = await loadContent();
-const options = [...rights]
-  .sort((a, b) => RIGHT_IDS.indexOf(a.data.id) - RIGHT_IDS.indexOf(b.data.id))
-  .map(({ data }) => ({
-    id: data.id,
-    title: data.title,
-    rule: deadlines.find((d) => d.id === data.deadline_rule)?.data ?? null,
-  }));
+const options = rights.map(({ data }) => ({
+  id: data.id,
+  title: data.title,
+  rule: deadlines.find((d) => d.id === data.deadline_rule)?.data ?? null,
+}));
 const clarification = deadlines.find((d) => d.id === 'clarification_10')!.data;
 const holidayDates = holidays.flatMap((year) => year.data.dates.map((d) => d.date));
 const loadedYears = holidays
