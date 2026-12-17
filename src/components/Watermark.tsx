@@ -28,6 +28,7 @@ const RADIANS_PER_DEGREE = Math.PI / DEGREES_PER_HALF_TURN;
 const JPEG_QUALITY = 0.92;
 const IMAGE_TYPES: readonly string[] = [MIME.jpeg, MIME.png];
 const CHANNEL_MAX = 255;
+const COMPANY_LIST = 'w-companies';
 const FILL_RGB = Object.values(WATERMARK_COLOR)
   .map((channel) => Math.round(channel * CHANNEL_MAX))
   .join(', ');
@@ -53,9 +54,11 @@ function drawImageWithMark(canvas: HTMLCanvasElement, image: HTMLImageElement, t
 interface Props {
   /** Company of the letter on the same page; its text is then fixed. */
   letterCompany?: string;
+  /** Directory names suggested when the company is typed. */
+  companyNames?: string[];
 }
 
-export default function Watermark({ letterCompany }: Props) {
+export default function Watermark({ letterCompany, companyNames = [] }: Props) {
   const [source, setSource] = useState<Source | null>(null);
   const [typedCompany, setCompany] = useState('');
   const fromLetter = letterCompany !== undefined;
@@ -172,9 +175,15 @@ export default function Watermark({ letterCompany }: Props) {
               id="w-company"
               type="text"
               autocomplete="off"
+              list={COMPANY_LIST}
               value={typedCompany}
               onInput={(e) => setCompany(e.currentTarget.value)}
             />
+            <datalist id={COMPANY_LIST}>
+              {companyNames.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             {missingCompany && <p class="hint">{MISSING_COMPANY}</p>}
           </div>
           <div class="field">
