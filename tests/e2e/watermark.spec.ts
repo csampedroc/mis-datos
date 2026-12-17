@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { MISSING_COMPANY } from '../../src/components/Watermark';
 import { WATERMARK_TEXT_MAX } from '../../src/lib/watermark';
-import { downloadText, fillLetter, watchCsp } from './helpers';
+import { downloadText, fillLetter, waitForHydration, watchCsp } from './helpers';
 
 for (const file of ['cedula.jpg', 'cedula.png']) {
   test(`watermarks a ${file} and downloads JPG and PDF`, async ({ page }) => {
@@ -52,6 +52,7 @@ test('watermarks the first page of a PDF', async ({ page }) => {
 
 test('the watermark text takes no more characters than the limit', async ({ page }) => {
   await page.goto('/cedula');
+  await waitForHydration(page);
   const text = page.getByLabel('Texto de la marca de agua');
   await text.fill('x'.repeat(WATERMARK_TEXT_MAX + 1));
   await expect(text).toHaveValue('x'.repeat(WATERMARK_TEXT_MAX));
