@@ -42,7 +42,7 @@ function decodeEntities(text: string): string {
 /** Visible text of an HTML page, one block element per line. */
 export function htmlToText(html: string): string {
   const withoutCode = html.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
-  const untagged = withoutCode.replace(BLOCK_END, '\n').replace(/<[^>]+>/g, '');
+  const untagged = withoutCode.replace(BLOCK_END, '\n').replace(/<[^>]*>?/g, '');
   const text = decodeEntities(untagged).replace(ANGLE_BRACKETS, '');
   return text
     .split('\n')
