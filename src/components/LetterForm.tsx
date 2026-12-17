@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import downloadIcon from '../assets/icons/download.svg?raw';
+import copyIcon from '../assets/icons/copy.svg?raw';
+import mailIcon from '../assets/icons/mail.svg?raw';
+import shareIcon from '../assets/icons/share-2.svg?raw';
 import { track } from '../lib/analytics';
 import type { DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
@@ -12,6 +16,7 @@ import LetterSheet from './LetterSheet';
 import SignaturePad from './SignaturePad';
 import Watermark from './Watermark';
 import { downloadBlob, MIME } from './files';
+import Icon from './Icon';
 
 const loadPdf = () => import('../lib/pdf');
 
@@ -233,6 +238,7 @@ export default function LetterForm({
         <p class="hint">Revísala antes de enviarla.</p>
         <div class="actions">
           <button type="button" onClick={downloadPdf}>
+            <Icon svg={downloadIcon} />
             Descargar PDF
           </button>
           <button type="button" class="secondary" onClick={clearAll}>
@@ -299,26 +305,29 @@ export default function LetterForm({
         </div>
         <ul class="output-list">
           <li>
+            <a
+              class="button"
+              href={buildMailto(form.company_email.trim(), subject, letter)}
+              onClick={openMail}
+            >
+              <Icon svg={mailIcon} />
+              Abrir mi correo
+            </a>
+          </li>
+          <li>
             <button type="button" class="secondary" onClick={copyText}>
+              <Icon svg={copyIcon} />
               Copiar texto
             </button>
           </li>
           {canShareFiles && (
             <li>
               <button type="button" class="secondary" onClick={share}>
+                <Icon svg={shareIcon} />
                 Compartir el PDF
               </button>
             </li>
           )}
-          <li>
-            <a
-              class="button button-secondary"
-              href={buildMailto(form.company_email.trim(), subject, letter)}
-              onClick={openMail}
-            >
-              Abrir mi correo
-            </a>
-          </li>
         </ul>
         <p class="hint">
           Antes de enviar el correo, adjunta el PDF de la carta y la copia de tu cédula.

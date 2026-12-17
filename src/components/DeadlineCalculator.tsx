@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import calendarIcon from '../assets/icons/calendar-plus.svg?raw';
 import { track } from '../lib/analytics';
 import { formatLongDate, parseIsoDate, todayIso } from '../lib/dates';
 import {
@@ -9,6 +10,7 @@ import {
 } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
 import { downloadBlob, MIME } from './files';
+import Icon from './Icon';
 
 interface Props {
   rights: {
@@ -159,6 +161,7 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
               />
             </div>
             <button type="button" onClick={downloadIcs}>
+              <Icon svg={calendarIcon} />
               Añadir a mi calendario (.ics)
             </button>
             <p class="hint">El aviso llega un día antes de la fecha prudente.</p>

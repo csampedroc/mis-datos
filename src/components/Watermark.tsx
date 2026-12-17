@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import downloadIcon from '../assets/icons/download.svg?raw';
 import { track } from '../lib/analytics';
 import { todayIso } from '../lib/dates';
 import {
@@ -9,8 +10,15 @@ import {
   WATERMARK_COLOR,
   WATERMARK_TEXT_MAX,
   watermarkMetrics,
+  FILE_TOO_LARGE,
+  fitWithin,
+  MAX_FILE_BYTES,
+  MISSING_COMPANY,
+  PROTECTED_PDF,
+  UNREADABLE_PDF,
 } from '../lib/watermark';
 import { downloadBlob, MIME } from './files';
+import Icon from './Icon';
 
 type Source = { kind: 'image'; image: HTMLImageElement } | { kind: 'pdf'; bytes: ArrayBuffer };
 
@@ -25,11 +33,11 @@ const FILL_RGB = Object.values(WATERMARK_COLOR)
   .join(', ');
 
 function drawImageWithMark(canvas: HTMLCanvasElement, image: HTMLImageElement, text: string) {
-  const { naturalWidth: width, naturalHeight: height } = image;
+  const [width, height] = fitWithin(image.naturalWidth, image.naturalHeight);
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(image, 0, 0);
+  ctx.drawImage(image, 0, 0, width, height);
   const { fontSize, step } = watermarkMetrics(width);
   ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
   ctx.fillStyle = `rgba(${FILL_RGB}, ${WATERMARK_OPACITY})`;
@@ -46,8 +54,6 @@ interface Props {
   /** Company of the letter on the same page; its text is then fixed. */
   letterCompany?: string;
 }
-
-export const MISSING_COMPANY = 'Escribe el nombre de la empresa para crear la marca de agua.';
 
 export default function Watermark({ letterCompany }: Props) {
   const [source, setSource] = useState<Source | null>(null);
@@ -71,16 +77,17 @@ export default function Watermark({ letterCompany }: Props) {
       drawImageWithMark(canvasRef.current, source.image, text);
     if (source?.kind !== 'pdf') return;
     let url = '';
-    loadPdf()
-      .then(({ watermarkPdf }) => watermarkPdf(source.bytes, text))
-      .then((bytes) =>
-        setPdfPreview(
-          (url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: MIME.pdf }))),
+    loadPdf().then(({ watermarkPdf, ProtectedPdfError }) =>
+      watermarkPdf(source.bytes, text)
+        .then((bytes) =>
+          setPdfPreview(
+            (url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: MIME.pdf }))),
+          ),
+        )
+        .catch((error) =>
+          setError(error instanceof ProtectedPdfError ? PROTECTED_PDF : UNREADABLE_PDF),
         ),
-      )
-      .catch(() =>
-        setError('No pudimos leer este PDF. Prueba con una foto o un PDF sin contraseña.'),
-      );
+    );
     return () => url && URL.revokeObjectURL(url);
   }, [source, text]);
 
@@ -89,6 +96,7 @@ export default function Watermark({ letterCompany }: Props) {
     setError('');
     setSource(null);
     if (!file) return;
+    if (file.size > MAX_FILE_BYTES) return setError(FILE_TOO_LARGE);
     if (file.type === MIME.pdf) return setSource({ kind: 'pdf', bytes: await file.arrayBuffer() });
     if (!IMAGE_TYPES.includes(file.type)) return setError('Usa un archivo JPG, PNG o PDF.');
     const image = new Image();
@@ -205,6 +213,7 @@ export default function Watermark({ letterCompany }: Props) {
         <div class="actions">
           {source.kind === 'image' && (
             <button type="button" onClick={saveJpg}>
+              <Icon svg={downloadIcon} />
               Descargar la cédula en JPG
             </button>
           )}
@@ -213,6 +222,7 @@ export default function Watermark({ letterCompany }: Props) {
             class={source.kind === 'image' ? 'secondary' : ''}
             onClick={savePdf}
           >
+            <Icon svg={downloadIcon} />
             Descargar la cédula en PDF
           </button>
           <button type="button" class="secondary" onClick={clearAll}>
