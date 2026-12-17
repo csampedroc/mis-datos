@@ -1,0 +1,18 @@
+slug: banco-internacional
+name: 'Banco Internacional'
+sector: banca
+rights_channels:
+  - type: email
+    value: 'delegadop@bancointernacional.ec'
+    notes: 'Canal del delegado de protección de datos.'
+dpo:
+  name: null
+  email: 'delegadop@bancointernacional.ec'
+privacy_notice_url: 'https://www.bancointernacional.com.ec/politica-de-privacidad/'
+source_urls:
+  - 'https://www.bancointernacional.com.ec/politica-de-privacidad/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide usar su formulario de ejercicio de derechos, que se descarga desde su aviso de privacidad.'

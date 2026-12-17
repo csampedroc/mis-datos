@@ -1,0 +1,12 @@
+slug: pedidosya
+name: 'PedidosYa'
+sector: apps
+rights_channels:
+  - type: email
+    value: 'protecciondedatos.ecuador@pedidosya.com'
+privacy_notice_url: 'https://www.pedidosya.com.ec/about/privacy_policies'
+source_urls:
+  - 'https://www.pedidosya.com.ec/about/privacy_policies'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

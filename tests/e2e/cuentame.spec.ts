@@ -54,7 +54,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
   await expect(page.locator('mark')).toHaveText(LABELS.cedula);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   await expect(
     page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
@@ -94,7 +94,7 @@ test('with the API down the question tree takes over and the text stays', async 
   await waitForHydration(page);
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   await expect(page.getByRole('heading', { name: 'No pude entender bien tu caso' })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
@@ -113,7 +113,7 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
   await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
   await page.goto('/cuentame');
   await waitForHydration(page);
-  const send = page.getByRole('button', { name: 'Enviar' });
+  const send = page.getByRole('button', { name: 'Consultar' });
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
   await send.click();
@@ -137,7 +137,7 @@ test('the answer shows its legal grounds first and folds the related law', async
   await page.goto('/cuentame');
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   const grounds = page.getByRole('region', { name: GROUNDS_TITLE });
   await expect(grounds.getByText('Art. 16')).toBeVisible();
@@ -152,7 +152,7 @@ test('after an answer, another case starts from an empty text', async ({ page })
   await page.goto('/cuentame');
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Consultar' }).click();
 
   await page.getByRole('button', { name: 'Contar otro caso' }).click();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');

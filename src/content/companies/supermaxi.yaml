@@ -1,0 +1,14 @@
+slug: supermaxi
+name: 'Supermaxi'
+sector: retail
+rights_channels:
+  - type: email
+    value: 'privacidad@favorita.com'
+privacy_notice_url: 'https://www.supermaxi.com/politicas-de-privacidad'
+source_urls:
+  - 'https://www.supermaxi.com/politicas-de-privacidad'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide usar su formulario de ejercicio de derechos, completo y firmado.'

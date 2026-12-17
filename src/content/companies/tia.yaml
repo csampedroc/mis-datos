@@ -1,0 +1,12 @@
+slug: tia
+name: 'Tía'
+sector: retail
+rights_channels:
+  - type: email
+    value: 'privacidad@tia.com.ec'
+privacy_notice_url: 'https://www.tia.com.ec/politica-privacidad-datos'
+source_urls:
+  - 'https://www.tia.com.ec/politica-privacidad-datos'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

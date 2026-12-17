@@ -1,0 +1,19 @@
+slug: banco-pichincha
+name: 'Banco Pichincha'
+legal_name: 'Banco Pichincha C.A.'
+sector: banca
+rights_channels:
+  - type: email
+    value: 'banco@pichincha.com'
+  - type: email
+    value: 'dpo@pichincha.com'
+    notes: 'Canal del delegado de protección de datos.'
+dpo:
+  name: null
+  email: 'dpo@pichincha.com'
+privacy_notice_url: 'https://www.pichincha.com/sites/default/files/documents/2026-12/politica-general-proteccion-datos-personales-banco-pichincha.pdf'
+source_urls:
+  - 'https://www.pichincha.com/sites/default/files/documents/2026-12/politica-general-proteccion-datos-personales-banco-pichincha.pdf'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

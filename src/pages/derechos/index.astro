@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
-import { RIGHT_IDS, type RightId } from '../../lib/rights';
+import type { RightId } from '../../lib/rights';
 
 const VERBS: Record<RightId, string> = {
   acceso: 'Saber',
@@ -27,9 +27,6 @@ const requests = Object.fromEntries(
 );
 
 const { rights } = await loadContent();
-const sorted = [...rights].sort(
-  (a, b) => RIGHT_IDS.indexOf(a.data.id) - RIGHT_IDS.indexOf(b.data.id),
-);
 ---
 
 <Base
@@ -44,7 +41,7 @@ const sorted = [...rights].sort(
     <a href="/asistente">responde unas preguntas</a>.
   </p>
   <ul class="right-grid">
-    {sorted.map(({ data }) => (
+    {rights.map(({ data }) => (
       <li class="right-card">
         <div class="right-paper">
           <p class="right-label">Tu solicitud dirá</p>

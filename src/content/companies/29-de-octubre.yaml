@@ -1,0 +1,12 @@
+slug: 29-de-octubre
+name: 'Cooperativa 29 de Octubre'
+sector: cooperativas
+rights_channels:
+  - type: email
+    value: 'protecciondedatos@29deoctubre.fin.ec'
+privacy_notice_url: 'https://www.29deoctubre.fin.ec/servicios/politica-datos-personales'
+source_urls:
+  - 'https://www.29deoctubre.fin.ec/servicios/politica-datos-personales'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

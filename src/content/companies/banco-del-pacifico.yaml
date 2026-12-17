@@ -1,0 +1,13 @@
+slug: banco-del-pacifico
+name: 'Banco del Pacífico'
+sector: banca
+rights_channels:
+  - type: email
+    value: 'protecciondatospersonales@pacifico.fin.ec'
+    notes: 'Canal del delegado de protección de datos.'
+privacy_notice_url: 'https://www.bancodelpacifico.com/proteccion-de-datos-personales'
+source_urls:
+  - 'https://www.bancodelpacifico.com/proteccion-de-datos-personales'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

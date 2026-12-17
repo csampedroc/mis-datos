@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
+import type { DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
+import { findByName } from '../lib/directory';
 import { buildMailto, SIGNATURE_MARK } from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
@@ -20,7 +22,10 @@ interface Props {
   defaultRequest: string;
   /** Reglamento art. 14 notice shown after generating the letter. */
   clarificationNotice: string;
+  companies: DirectoryEntry[];
 }
+
+const COMPANY_PARAM = 'empresa';
 
 const emptyForm = (defaultRequest: string) => ({
   full_name: '',
@@ -65,12 +70,17 @@ function validate(form: FormState): Errors {
   return errors;
 }
 
+/** A directory company whose main channel is an email fills the recipient. */
+const withCompany = (state: FormState, company: DirectoryEntry | undefined): FormState =>
+  company?.channel.type === 'email' ? { ...state, company_email: company.channel.value } : state;
+
 export default function LetterForm({
   rightId,
   template,
   subject,
   defaultRequest,
   clarificationNotice,
+  companies,
 }: Props) {
   const [form, setForm] = useState(() => emptyForm(defaultRequest));
   const [signature, setSignature] = useState<string | null>(null);
@@ -83,8 +93,29 @@ export default function LetterForm({
 
   useEffect(() => {
     const suggested = takePrefill(rightId);
-    if (suggested) setForm((current) => ({ ...current, request: suggested }));
+    const slug = new URLSearchParams(location.search).get(COMPANY_PARAM);
+    const company = companies.find((entry) => entry.slug === slug);
+    setForm((current) =>
+      withCompany(
+        {
+          ...current,
+          request: suggested ?? current.request,
+          company_name: company?.name ?? current.company_name,
+        },
+        company,
+      ),
+    );
   }, []);
+
+  const company = findByName(companies, form.company_name);
+  const update = (changes: Partial<FormState>) => {
+    const next = { ...form, ...changes };
+    setForm(
+      changes.company_name === undefined
+        ? next
+        : withCompany(next, findByName(companies, next.company_name)),
+    );
+  };
 
   const letterFor = (signatureLine: string) =>
     fillTemplate(template, {
@@ -193,8 +224,9 @@ export default function LetterForm({
         template={template}
         form={form}
         errors={errors}
-        onChange={(changes) => setForm({ ...form, ...changes })}
+        onChange={update}
         signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
+        companyNames={companies.map((entry) => entry.name)}
       />
       <section aria-labelledby="download-title">
         <h2 id="download-title">Descarga la carta</h2>
@@ -224,12 +256,29 @@ export default function LetterForm({
 
       <section aria-labelledby="send-title">
         <h2 id="send-title">Envíala a la empresa</h2>
+        {company?.channel.type === 'web_form' && (
+          <p>
+            Esta empresa recibe solicitudes por formulario: copia el texto de tu carta y adjunta el
+            PDF allí.{' '}
+            <a href={company.channel.value} rel="noopener">
+              Abrir el formulario de {company.name}
+            </a>
+          </p>
+        )}
+        {company && company.requirements.length > 0 && (
+          <ul>
+            {company.requirements.map((requirement) => (
+              <li key={requirement}>{requirement}</li>
+            ))}
+          </ul>
+        )}
         <div class="field">
           <label for="f-company_email">
             Correo de protección de datos de la empresa (opcional)
           </label>
           <p class="hint" id="h-company_email">
-            Búscalo en la política de privacidad de la empresa.
+            Búscalo en el <a href="/empresas">directorio de empresas</a> o en la política de
+            privacidad de la empresa.
           </p>
           <input
             id="f-company_email"

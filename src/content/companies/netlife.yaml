@@ -1,0 +1,14 @@
+slug: netlife
+name: 'Netlife'
+sector: telecom
+rights_channels:
+  - type: email
+    value: 'datospersonales@netlife.net.ec'
+privacy_notice_url: 'https://netlife.ec/politica-tratamiento-datos-personales/'
+source_urls:
+  - 'https://netlife.ec/politica-tratamiento-datos-personales/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide usar su formato de solicitud.'

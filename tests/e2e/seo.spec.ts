@@ -7,7 +7,7 @@ import {
 } from '../../src/lib/seo';
 import { builtPages, DIST } from './helpers';
 
-const GUIDE = /^\/derechos\/.+/;
+const GUIDE = /^\/(derechos|empresas)\/.+/;
 const TITLE = /<title>([^<]*)<\/title>/;
 const DESCRIPTION = /<meta name="description" content="([^"]*)"/;
 

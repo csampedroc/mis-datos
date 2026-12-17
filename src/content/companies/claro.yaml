@@ -1,0 +1,19 @@
+slug: claro
+name: 'Claro'
+legal_name: 'CONECEL'
+sector: telecom
+rights_channels:
+  - type: web_form
+    value: 'https://www.claro.com.ec/personas/privacidad/atencion-de-derechos/'
+  - type: email
+    value: 'privacidad@claro.com.ec'
+    notes: 'Canal del delegado de protección de datos.'
+dpo:
+  name: null
+  email: 'privacidad@claro.com.ec'
+privacy_notice_url: 'https://www.claro.com.ec/personas/privacidad/'
+source_urls:
+  - 'https://www.claro.com.ec/personas/privacidad/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
