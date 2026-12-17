@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
-import { MISSING_COMPANY } from '../../src/components/Watermark';
-import { WATERMARK_TEXT_MAX } from '../../src/lib/watermark';
+import {
+  FILE_TOO_LARGE,
+  MAX_FILE_BYTES,
+  MISSING_COMPANY,
+  PROTECTED_PDF,
+  WATERMARK_TEXT_MAX,
+} from '../../src/lib/watermark';
 import { downloadText, fillLetter, watchCsp } from './helpers';
 
 for (const file of ['cedula.jpg', 'cedula.png']) {
@@ -48,6 +53,25 @@ test('watermarks the first page of a PDF', async ({ page }) => {
   const out = await PDFDocument.load(Buffer.from(body, 'latin1'));
   expect(out.getPageCount()).toBe(1);
   await expect(page.getByRole('button', { name: 'Descargar la cédula en JPG' })).toHaveCount(0);
+});
+
+test('a PDF protected against changes asks for a photo instead', async ({ page }) => {
+  await page.goto('/cedula');
+  await page.getByLabel('Empresa a la que la envías').fill('Acme');
+  await page
+    .getByLabel('Foto o PDF de tu cédula')
+    .setInputFiles('tests/e2e/fixtures/cedula-protected.pdf');
+  await expect(page.getByRole('alert')).toHaveText(PROTECTED_PDF);
+});
+
+test('a file over the size limit is refused before reading it', async ({ page }) => {
+  await page.goto('/cedula');
+  await page.getByLabel('Foto o PDF de tu cédula').setInputFiles({
+    name: 'cedula.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.alloc(MAX_FILE_BYTES + 1),
+  });
+  await expect(page.getByRole('alert')).toHaveText(FILE_TOO_LARGE);
 });
 
 test('the watermark text takes no more characters than the limit', async ({ page }) => {

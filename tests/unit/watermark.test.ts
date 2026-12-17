@@ -1,7 +1,12 @@
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { jpegToPdf, watermarkPdf } from '../../src/lib/pdf';
-import { defaultWatermarkText, tilePositions } from '../../src/lib/watermark';
+import {
+  defaultWatermarkText,
+  fitWithin,
+  MAX_IMAGE_SIDE,
+  tilePositions,
+} from '../../src/lib/watermark';
 
 describe('defaultWatermarkText', () => {
   it.each([
@@ -9,6 +14,16 @@ describe('defaultWatermarkText', () => {
     ['  ', 'Solo para solicitud LOPDP a [empresa] — 07/12/2026'],
   ])('company %j', (company, expected) => {
     expect(defaultWatermarkText(company, '2026-12-07')).toBe(expected);
+  });
+});
+
+describe('fitWithin', () => {
+  it.each([
+    [800, 600, [800, 600]],
+    [MAX_IMAGE_SIDE * 2, MAX_IMAGE_SIDE, [MAX_IMAGE_SIDE, MAX_IMAGE_SIDE / 2]],
+    [MAX_IMAGE_SIDE, MAX_IMAGE_SIDE * 4, [MAX_IMAGE_SIDE / 4, MAX_IMAGE_SIDE]],
+  ])('%i x %i keeps the proportions and the longest side under the limit', (w, h, expected) => {
+    expect(fitWithin(w, h)).toEqual(expected);
   });
 });
 

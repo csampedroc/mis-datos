@@ -108,12 +108,16 @@ export async function buildLetterPdf(text: string, signaturePng?: string): Promi
   return pdf.save();
 }
 
+/** Raised for an encrypted PDF, even one that opens without a password. */
+export class ProtectedPdfError extends Error {}
+
 /** Returns a one-page PDF (the source's first page) with the tiled text on top. */
 export async function watermarkPdf(
   bytes: ArrayBuffer | Uint8Array,
   text: string,
 ): Promise<Uint8Array> {
-  const source = await PDFDocument.load(bytes);
+  const source = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  if (source.isEncrypted) throw new ProtectedPdfError();
   const out = await PDFDocument.create();
   const [page] = await out.copyPages(source, [0]);
   out.addPage(page);
