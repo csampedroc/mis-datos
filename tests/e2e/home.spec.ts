@@ -21,9 +21,11 @@ test('the main button asks what to request in the assistant', async ({ page }) =
   await expect(page).toHaveURL('/asistente');
 });
 
-test('the secondary link says an AI assistant reads the case', async ({ page }) => {
+test('the secondary link opens Cuentame, which says an AI assistant reads the case', async ({
+  page,
+}) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Cuéntale tu caso a nuestro asistente con IA' }).click();
+  await page.getByRole('link', { name: 'Cuéntanos qué pasó', exact: true }).click();
   await expect(page).toHaveURL('/cuentame');
   await expect(
     page.getByText(/Un asistente con inteligencia artificial lee tu caso/),

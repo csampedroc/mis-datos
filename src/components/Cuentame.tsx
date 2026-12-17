@@ -38,6 +38,7 @@ export const TREE_TITLES = {
   unavailable: 'El asistente no está disponible ahora',
 };
 const REJECTED_INPUT: FallbackReason = 'validation';
+export const GUIDED_QUESTIONS = 'responde unas preguntas y te guiamos';
 export const NEXT_EXAMPLE = 'Ver otro ejemplo';
 export const ADD_DETAIL = 'Agrégalo a tu texto y vuelve a consultar.';
 const STEP_HEADING = 'cuentame-step';
@@ -280,6 +281,11 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
             </button>
           </div>
         </div>
+      )}
+      {step !== 'tree' && (
+        <p>
+          Si prefieres no escribir, <a href="/asistente">{GUIDED_QUESTIONS}</a>.
+        </p>
       )}
     </section>
   );

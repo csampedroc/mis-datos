@@ -2,6 +2,7 @@ import { expect, test, type Route } from '@playwright/test';
 import {
   ADD_DETAIL,
   GROUNDS_TITLE,
+  GUIDED_QUESTIONS,
   NEXT_EXAMPLE,
   RELATED_SUMMARY,
   TREE_TITLES,
@@ -122,6 +123,7 @@ for (const [situation, respond, title] of FALLBACKS) {
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
     await expect(page.getByRole('link', { name: 'Que borren mis datos' })).toBeVisible();
+    await expect(page.getByRole('link', { name: GUIDED_QUESTIONS })).toBeHidden();
   });
 }
 
@@ -160,9 +162,10 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
 
 test('/cuentame offers the guided questions to whoever prefers not to write', async ({ page }) => {
   await page.goto('/cuentame');
-  await expect(
-    page.getByRole('link', { name: 'responde unas preguntas y te guiamos' }),
-  ).toHaveAttribute('href', '/asistente');
+  await expect(page.getByRole('link', { name: GUIDED_QUESTIONS })).toHaveAttribute(
+    'href',
+    '/asistente',
+  );
 });
 
 test('the answer shows its legal grounds first and folds the related law', async ({ page }) => {
