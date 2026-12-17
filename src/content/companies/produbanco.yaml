@@ -1,0 +1,16 @@
+slug: produbanco
+name: 'Produbanco'
+sector: banca
+rights_channels:
+  - type: email
+    value: 'protecciondedatos@produbanco.com'
+  - type: in_person
+    value: 'Cualquier oficina o agencia de Produbanco'
+privacy_notice_url: 'https://www.produbanco.com.ec/normas-de-transparencia/cumplimiento-normativo-transparencia/proteccion-de-datos-personales/'
+source_urls:
+  - 'https://www.produbanco.com.ec/normas-de-transparencia/cumplimiento-normativo-transparencia/proteccion-de-datos-personales/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide usar su formulario: impreso y firmado a mano en una agencia, o con firma electrónica por correo.'

@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SECTOR_LABELS } from '../../lib/companies';
+import { LOCALE, searchKey } from '../../lib/search-key';
+
+const companies = (await getCollection('companies'))
+  .map(({ data }) => data)
+  .sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+---
+
+<Base
+  title="Directorio de empresas: a dónde enviar tu solicitud"
+  description="Encuentra el canal oficial de cada empresa en Ecuador para pedir, corregir o borrar tus datos personales según la LOPDP, con la fuente de cada dato."
+>
+  <h1>Directorio de empresas</h1>
+  <p>
+    El canal que cada empresa publica en su aviso de privacidad para recibir solicitudes de datos
+    personales. Cada dato enlaza a su fuente.
+  </p>
+  <div class="field">
+    <label for="company-search">Busca por nombre o sector</label>
+    <input id="company-search" type="search" autocomplete="off" data-company-search />
+  </div>
+  <ul class="company-list">
+    {companies.map((company) => (
+      <li data-search={searchKey(`${company.name} ${SECTOR_LABELS[company.sector]}`)}>
+        <a href={`/empresas/${company.slug}`}>{company.name}</a>{' '}
+        <span class="hint">{SECTOR_LABELS[company.sector]}</span>
+      </li>
+    ))}
+  </ul>
+  <p role="status" data-company-empty hidden>
+    No encontramos esa empresa. Busca su canal en su aviso de privacidad.
+  </p>
+</Base>
+
+<script>
+  import { searchKey } from '../../lib/search-key';
+
+  const input = document.querySelector<HTMLInputElement>('[data-company-search]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+  const empty = document.querySelector<HTMLElement>('[data-company-empty]')!;
+  input.addEventListener('input', () => {
+    const query = searchKey(input.value);
+    for (const item of items) item.hidden = !item.dataset.search!.includes(query);
+    empty.hidden = items.some((item) => !item.hidden);
+  });
+</script>

@@ -1,0 +1,16 @@
+slug: directv
+name: 'DirecTV'
+sector: telecom
+rights_channels:
+  - type: email
+    value: 'dataprivacy@directv.com.ec'
+  - type: in_person
+    value: 'Balcón de servicio en sus oficinas'
+privacy_notice_url: 'https://www.directvla.com/ec/politicas-de-privacidad'
+source_urls:
+  - 'https://www.directvla.com/ec/politicas-de-privacidad'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
+known_requirements:
+  - 'Pide acreditar tu identidad.'

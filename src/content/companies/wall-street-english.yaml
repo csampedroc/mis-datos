@@ -1,0 +1,12 @@
+slug: wall-street-english
+name: 'Wall Street English'
+sector: educacion
+rights_channels:
+  - type: email
+    value: 'info@wallstreetenglish.com.ec'
+privacy_notice_url: 'https://www.wallstreetenglish.com.ec/politicaprivacidad/'
+source_urls:
+  - 'https://www.wallstreetenglish.com.ec/politicaprivacidad/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

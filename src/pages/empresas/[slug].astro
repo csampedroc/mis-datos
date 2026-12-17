@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import copyIcon from '../../assets/icons/copy.svg?raw';
+import Base from '../../layouts/Base.astro';
+import {
+  CHANNEL_LABELS,
+  companyJsonLd,
+  effectiveStatus,
+  LINKED_CHANNELS,
+  SECTOR_LABELS,
+} from '../../lib/companies';
+import { loadContent } from '../../lib/content';
+import { formatLongDate } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const companies = await getCollection('companies');
+  return companies.map(({ data }) => ({ params: { slug: data.slug }, props: { company: data } }));
+}
+
+const CORRECTIONS_EMAIL = 'hola@misdatos.ec';
+const STATUS_NOTICES = {
+  needs_review:
+    'Este canal aún no ha sido revisado por una persona. Confírmalo en el aviso de privacidad de la empresa antes de enviar tu solicitud.',
+  unreachable:
+    'No pudimos abrir el aviso de privacidad de esta empresa en la última revisión. El canal puede haber cambiado.',
+} as const;
+
+const { company } = Astro.props;
+const status = effectiveStatus(company, new Date());
+if (status !== company.status) {
+  console.warn(`${company.slug}: verified ${company.verified_at}, now shown as ${status}`);
+}
+const { rights } = await loadContent();
+const [primary] = company.rights_channels;
+const pageUrl = new URL(`/empresas/${company.slug}`, Astro.site);
+const jsonLd = companyJsonLd(company, pageUrl, new URL('/empresas', Astro.site));
+---
+
+<Base
+  title={`Cómo pedir tus datos a ${company.name} (LOPDP)`}
+  description={`Canal oficial para pedir, corregir o borrar tus datos personales en ${company.name}, y cómo generar tu solicitud gratis según la LOPDP de Ecuador.`}
+  jsonLd={jsonLd}
+>
+  <p class="hint">
+    <a href="/empresas">Empresas</a> · {SECTOR_LABELS[company.sector]}
+  </p>
+  <h1>Cómo pedir tus datos a {company.name}</h1>
+  {status !== 'verified' && (
+    <div class="notice notice-draft" role="note">
+      <p>{STATUS_NOTICES[status]}</p>
+    </div>
+  )}
+  <h2>Canal de derechos</h2>
+  <ul class="channels">
+    {company.rights_channels.map((channel) => (
+      <li>
+        <strong>{CHANNEL_LABELS[channel.type]}:</strong>{' '}
+        {channel.type === 'email' ? (
+          <a href={`mailto:${channel.value}`}>{channel.value}</a>
+        ) : channel.type === 'web_form' ? (
+          <a href={channel.value} rel="noopener">
+            Abrir el formulario
+          </a>
+        ) : (
+          <span>{channel.value}</span>
+        )}
+        {channel.type in LINKED_CHANNELS && (
+          <button
+            type="button"
+            class="copy"
+            data-copy={channel.value}
+            aria-label={`Copiar ${channel.value}`}
+            title="Copiar"
+            set:html={copyIcon}
+          />
+        )}
+        {channel.notes && <p class="hint">{channel.notes}</p>}
+      </li>
+    ))}
+  </ul>
+  <p role="status" data-copy-status></p>
+  {company.known_requirements.length > 0 && (
+    <>
+      <h2>Ten en cuenta</h2>
+      <ul>
+        {company.known_requirements.map((requirement) => (
+          <li>{requirement}</li>
+        ))}
+      </ul>
+    </>
+  )}
+  <h2>Pasos</h2>
+  <ol class="company-steps">
+    <li>
+      Elige qué quieres pedir:
+      <ul class="right-links">
+        {rights.map(({ data }) => (
+          <li>
+            <a href={`/solicitud/${data.id}?empresa=${company.slug}`}>{data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </li>
+    <li>Genera tu carta con tus datos.</li>
+    <li>
+      {primary!.type === 'email'
+        ? `Envíala a ${primary!.value}.`
+        : `Envíala por ${CHANNEL_LABELS[primary!.type].toLowerCase()}, con el canal de arriba.`}
+    </li>
+  </ol>
+  <p class="hint">
+    Verificado el {formatLongDate(company.verified_at)} · Fuente:{' '}
+    <a href={company.privacy_notice_url} rel="noopener">
+      aviso de privacidad de {company.name}
+    </a>
+  </p>
+  <p class="hint">
+    ¿Trabajas en esta empresa y hay un error? Escríbenos a{' '}
+    <a href={`mailto:${CORRECTIONS_EMAIL}`}>{CORRECTIONS_EMAIL}</a>
+  </p>
+</Base>
+
+<script>
+  const COPIED = 'Copiado.';
+  const COPY_FAILED = 'No se pudo copiar. Selecciona el texto y cópialo a mano.';
+  const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        status.textContent = COPIED;
+      } catch {
+        status.textContent = COPY_FAILED;
+      }
+    });
+  }
+</script>
+
+<style>
+  .channels {
+    overflow-wrap: anywhere;
+  }
+
+  .copy,
+  .copy:hover {
+    margin-left: 0.25rem;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: var(--color-primary);
+    vertical-align: middle;
+  }
+
+  .company-steps > li + li {
+    margin-top: 0.75rem;
+  }
+
+  .right-links {
+    margin-top: 0.5rem;
+  }
+
+  .right-links li + li {
+    margin-top: 0.35rem;
+  }
+</style>

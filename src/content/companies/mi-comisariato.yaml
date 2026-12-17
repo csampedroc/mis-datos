@@ -1,0 +1,12 @@
+slug: mi-comisariato
+name: 'Mi Comisariato'
+sector: retail
+rights_channels:
+  - type: email
+    value: 'privacidad@elrosado.com'
+privacy_notice_url: 'https://micomisariato.com/politicas-de-privacidad/'
+source_urls:
+  - 'https://micomisariato.com/politicas-de-privacidad/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

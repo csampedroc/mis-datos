@@ -1,0 +1,16 @@
+slug: saludsa
+name: 'Salud S.A.'
+sector: salud
+rights_channels:
+  - type: email
+    value: 'protecciondedatos@saludsa.com.ec'
+    notes: 'Canal del delegado de protección de datos.'
+dpo:
+  name: null
+  email: 'protecciondedatos@saludsa.com.ec'
+privacy_notice_url: 'https://www.saludsa.com/wp-content/uploads/2026/02/Poli%CC%81tica-de-privacidad.pdf'
+source_urls:
+  - 'https://www.saludsa.com/wp-content/uploads/2026/02/Poli%CC%81tica-de-privacidad.pdf'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

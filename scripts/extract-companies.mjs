@@ -65,7 +65,7 @@ function draft(candidate, result) {
     `rights_channels:${channels.length ? `\n${channels.join('\n')}` : ` [] # ${TODO_DATA}: ${result.outcome}`}`,
     `privacy_notice_url: ${yamlString(sourceUrl)}`,
     `source_urls: [${yamlString(sourceUrl)}]`,
-    `verified_at: ${todayIso()}`,
+    `verified_at: ${yamlString(todayIso())}`,
     'verified_by: automated',
     'status: needs_review',
     '',

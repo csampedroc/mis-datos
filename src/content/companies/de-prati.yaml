@@ -1,0 +1,13 @@
+slug: de-prati
+name: 'De Prati'
+legal_name: 'Almacenes De Prati S.A.'
+sector: retail
+rights_channels:
+  - type: email
+    value: 'privacidad@deprati.com.ec'
+privacy_notice_url: 'https://www.deprati.com.ec/PoliticaDePrivacidad'
+source_urls:
+  - 'https://www.deprati.com.ec/PoliticaDePrivacidad'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

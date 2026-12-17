@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_VERIFIED_AGE_DAYS, companySchema, effectiveStatus } from '../../src/lib/companies';
+import {
+  MAX_VERIFIED_AGE_DAYS,
+  companyJsonLd,
+  companySchema,
+  effectiveStatus,
+} from '../../src/lib/companies';
 import { MS_PER_DAY, parseIsoDate, toIsoDate } from '../../src/lib/dates';
 
 const valid = () => ({
@@ -16,14 +21,21 @@ const valid = () => ({
 });
 
 describe('companySchema', () => {
-  it('accepts a company whose contact has a source', () => {
-    expect(companySchema.safeParse(valid()).success).toBe(true);
+  it.each([
+    ['with its legal name', {}],
+    ['without a published legal name', { legal_name: undefined }],
+  ])('accepts a company whose contact has a source, %s', (_, change) => {
+    expect(companySchema.safeParse({ ...valid(), ...change }).success).toBe(true);
   });
 
   it.each([
     ['a contact without a source', { source_urls: [] }],
     ['no rights channel', { rights_channels: [] }],
     ['an invalid email channel', { rights_channels: [{ type: 'email', value: 'not-an-email' }] }],
+    [
+      'a form channel without a URL',
+      { rights_channels: [{ type: 'web_form', value: 'formulario' }] },
+    ],
     ['an opinion field', { rating: 2 }],
     ['an invalid verification date', { verified_at: '01/12/2026' }],
   ])('rejects %s', (_, change) => {
@@ -41,5 +53,45 @@ describe('effectiveStatus', () => {
     ['unreachable', MAX_VERIFIED_AGE_DAYS + 1, 'unreachable'],
   ] as const)('a %s company checked %i days ago is %s', (status, age, expected) => {
     expect(effectiveStatus({ status, verified_at: daysAgo(age) }, today)).toBe(expected);
+  });
+});
+
+describe('companyJsonLd', () => {
+  it('lists the email and form channels as data protection contacts, plus the breadcrumb', () => {
+    const company = companySchema.parse({
+      ...valid(),
+      rights_channels: [
+        { type: 'email', value: 'datos@ejemplo.com' },
+        { type: 'web_form', value: 'https://ejemplo.com/derechos' },
+        { type: 'phone', value: '1700 000 000' },
+      ],
+    });
+    const page = new URL('https://misdatos.ec/empresas/banco-ejemplo');
+    const directory = new URL('https://misdatos.ec/empresas');
+    expect(companyJsonLd(company, page, directory)).toEqual({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          name: 'Banco Ejemplo',
+          legalName: 'Banco Ejemplo S.A.',
+          contactPoint: [
+            { '@type': 'ContactPoint', contactType: 'data protection', email: 'datos@ejemplo.com' },
+            {
+              '@type': 'ContactPoint',
+              contactType: 'data protection',
+              url: 'https://ejemplo.com/derechos',
+            },
+          ],
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Empresas', item: directory.href },
+            { '@type': 'ListItem', position: 2, name: 'Banco Ejemplo', item: page.href },
+          ],
+        },
+      ],
+    });
   });
 });

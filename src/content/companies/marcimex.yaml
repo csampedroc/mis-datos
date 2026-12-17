@@ -1,0 +1,14 @@
+slug: marcimex
+name: 'Marcimex'
+sector: retail
+rights_channels:
+  - type: email
+    value: 'privacidadconsenso@consenso.com.ec'
+  - type: email
+    value: 'privacidadconsenso@consensocorp.com'
+privacy_notice_url: 'https://www.marcimex.com/politica-datos-personales'
+source_urls:
+  - 'https://www.marcimex.com/politica-datos-personales'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified

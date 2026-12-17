@@ -1,0 +1,12 @@
+slug: equifax
+name: 'Equifax Ecuador'
+sector: buro_credito
+rights_channels:
+  - type: email
+    value: 'protecciondatos.ec@equifax.com'
+privacy_notice_url: 'https://www.equifax.ec/legal/politica-de-privacidad/'
+source_urls:
+  - 'https://www.equifax.ec/legal/politica-de-privacidad/'
+verified_at: '2026-12-17'
+verified_by: manual
+status: verified
