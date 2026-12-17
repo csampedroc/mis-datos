@@ -1,5 +1,15 @@
 import { parseIsoDate } from './dates';
 
+export const MISSING_COMPANY = 'Escribe el nombre de la empresa para crear la marca de agua.';
+export const PROTECTED_PDF =
+  'Este PDF está protegido contra cambios y no podemos ponerle la marca. Sube una foto o una captura de pantalla de tu cédula.';
+export const UNREADABLE_PDF = 'No pudimos leer este PDF. Prueba con una foto de tu cédula.';
+const BYTES_PER_KB = 1024;
+const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
+const MAX_FILE_MB = 10;
+export const MAX_FILE_BYTES = MAX_FILE_MB * BYTES_PER_MB;
+export const FILE_TOO_LARGE = `El archivo pesa más de ${MAX_FILE_MB} MB. Sube una foto o un PDF más liviano.`;
+export const MAX_IMAGE_SIDE = 4096;
 export const WATERMARK_TEXT_MAX = 80;
 export const WATERMARK_ANGLE = -30;
 export const WATERMARK_OPACITY = 0.3;
@@ -20,6 +30,12 @@ export function defaultWatermarkText(company: string, dateIso: string): string {
 }
 
 /** Grid of text origins wider than the page so rotated text still reaches every corner. */
+/** Size that fits the longest side within MAX_IMAGE_SIDE, keeping the proportions. */
+export function fitWithin(width: number, height: number): [number, number] {
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(width, height));
+  return [Math.round(width * scale), Math.round(height * scale)];
+}
+
 export function tilePositions(width: number, height: number, step: number): [number, number][] {
   const reach = Math.hypot(width, height);
   const points: [number, number][] = [];

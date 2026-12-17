@@ -760,6 +760,10 @@ fieldset {
   padding: 0.5rem 0;
 }
 
+.icon {
+  display: inline-flex;
+}
+
 .output-list {
   display: flex;
   flex-wrap: wrap;

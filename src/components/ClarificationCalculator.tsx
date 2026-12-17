@@ -1,9 +1,11 @@
 import { useState } from 'preact/hooks';
+import calendarIcon from '../assets/icons/calendar-plus.svg?raw';
 import { track } from '../lib/analytics';
 import { formatLongDate, parseIsoDate } from '../lib/dates';
 import { addBusinessDays, missingHolidayYears } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
 import { downloadBlob, MIME } from './files';
+import Icon from './Icon';
 
 interface Props {
   rule: { business_days: number; source: string; note?: string | undefined };
@@ -92,6 +94,7 @@ export default function ClarificationCalculator({ rule, holidays, loadedHolidayY
               />
             </div>
             <button type="button" onClick={downloadIcs}>
+              <Icon svg={calendarIcon} />
               Añadir mi plazo al calendario (.ics)
             </button>
             <p class="hint">El aviso llega un día antes de que venza tu plazo.</p>
