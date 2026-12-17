@@ -83,6 +83,13 @@ export const companySchema = z
 
 export type Company = z.infer<typeof companySchema>;
 
+export interface DirectoryEntry {
+  slug: string;
+  name: string;
+  channel: Pick<z.infer<typeof channel>, 'type' | 'value'>;
+  requirements: string[];
+}
+
 /** A verified company not checked for MAX_VERIFIED_AGE_DAYS counts as needing review. */
 export function effectiveStatus(
   company: Pick<Company, 'status' | 'verified_at'>,
@@ -120,5 +127,16 @@ export function companyJsonLd(company: Company, pageUrl: URL, directoryUrl: URL)
         ],
       },
     ],
+  };
+}
+
+/** What the letter generator needs from a company: its main channel and published requirements. */
+export function toDirectoryEntry(company: Company): DirectoryEntry {
+  const { type, value } = company.rights_channels[0]!;
+  return {
+    slug: company.slug,
+    name: company.name,
+    channel: { type, value },
+    requirements: company.known_requirements,
   };
 }

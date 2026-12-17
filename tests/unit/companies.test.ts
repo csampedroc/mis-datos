@@ -4,6 +4,7 @@ import {
   companyJsonLd,
   companySchema,
   effectiveStatus,
+  toDirectoryEntry,
 } from '../../src/lib/companies';
 import { MS_PER_DAY, parseIsoDate, toIsoDate } from '../../src/lib/dates';
 
@@ -92,6 +93,25 @@ describe('companyJsonLd', () => {
           ],
         },
       ],
+    });
+  });
+});
+
+describe('toDirectoryEntry', () => {
+  it('offers the first published channel and the requirements', () => {
+    const company = companySchema.parse({
+      ...valid(),
+      rights_channels: [
+        { type: 'web_form', value: 'https://ejemplo.com/derechos' },
+        { type: 'email', value: 'dpo@ejemplo.com' },
+      ],
+      known_requirements: ['Pide usar su formulario.'],
+    });
+    expect(toDirectoryEntry(company)).toEqual({
+      slug: 'banco-ejemplo',
+      name: 'Banco Ejemplo',
+      channel: { type: 'web_form', value: 'https://ejemplo.com/derechos' },
+      requirements: ['Pide usar su formulario.'],
     });
   });
 });

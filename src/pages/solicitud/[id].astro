@@ -1,6 +1,8 @@
 ---
 import LetterForm from '../../components/LetterForm';
 import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { toDirectoryEntry } from '../../lib/companies';
 import { loadContent } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -17,6 +19,7 @@ export async function getStaticPaths() {
 }
 
 const { guide, template, clarificationNotice } = Astro.props;
+const companies = (await getCollection('companies')).map(({ data }) => toDirectoryEntry(data));
 ---
 
 <Base
@@ -36,5 +39,6 @@ const { guide, template, clarificationNotice } = Astro.props;
     subject={template.data.subject}
     defaultRequest={template.data.default_request}
     clarificationNotice={clarificationNotice}
+    companies={companies}
   />
 </Base>
