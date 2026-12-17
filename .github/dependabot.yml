@@ -8,12 +8,16 @@ updates:
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
     groups:
-      dev-dependencies:
-        dependency-type: development
+      npm:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
   - package-ecosystem: docker
     directory: /api
     schedule:
@@ -29,3 +33,7 @@ updates:
     directory: /api
     schedule:
       interval: weekly
+    groups:
+      uv:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
