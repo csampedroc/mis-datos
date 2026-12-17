@@ -103,6 +103,11 @@ const FALLBACKS: [string, (route: Route) => Promise<void>, string][] = [
     TREE_TITLES.unavailable,
   ],
   [
+    'the person reached the consultation limit',
+    (route) => answerTriage(route, { kind: 'fallback', reason: 'limit' }),
+    TREE_TITLES.limit,
+  ],
+  [
     'the API rejects the text',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'validation' }),
     TREE_TITLES.unclear,

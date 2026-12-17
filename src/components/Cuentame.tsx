@@ -36,8 +36,12 @@ const AI_LABEL = 'Orientación generada con IA a partir de la ley. No es asesor�
 export const TREE_TITLES = {
   unclear: 'No pude entender bien tu caso',
   unavailable: 'El asistente no está disponible ahora',
+  limit: 'Llegaste al límite de consultas por ahora',
 };
-const REJECTED_INPUT: FallbackReason = 'validation';
+const TREE_TITLE_BY_REASON: Partial<Record<FallbackReason, string>> = {
+  validation: TREE_TITLES.unclear,
+  limit: TREE_TITLES.limit,
+};
 export const GUIDED_QUESTIONS = 'responde unas preguntas y te guiamos';
 export const NEXT_EXAMPLE = 'Ver otro ejemplo';
 export const ADD_DETAIL = 'Agrégalo a tu texto y vuelve a consultar.';
@@ -92,9 +96,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
   const settle = (result: TriageResult) => {
     if (result.kind === 'fallback') {
       track('ai_fallback', { reason: result.reason });
-      setTreeTitle(
-        result.reason === REJECTED_INPUT ? TREE_TITLES.unclear : TREE_TITLES.unavailable,
-      );
+      setTreeTitle(TREE_TITLE_BY_REASON[result.reason] ?? TREE_TITLES.unavailable);
       return show('tree');
     }
     track('ai_result', { kind: result.kind, right_id: result.right_id ?? NO_RIGHT });
