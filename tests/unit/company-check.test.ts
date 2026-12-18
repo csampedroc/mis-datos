@@ -27,19 +27,21 @@ const cfEncoded = (email: string) =>
 
 type Call = { method: string; path: string; body: { title?: string; body?: string } };
 
-const pages: Record<string, (res: ServerResponse) => void> = {
-  '/robots.txt': (res) => res.end('User-agent: *\nDisallow: /private'),
-  '/with-email': (res) => res.end(`<p>Escríbenos a ${EMAIL}</p>`),
-  '/without-email': (res) => res.end('<p>Contáctanos por el formulario.</p>'),
-  '/rendered': (res) => res.end(`<script>self.data={"label":"${EMAIL}"}</script>`),
-  '/cloudflare': (res) =>
-    res.end(`<a class="__cf_email__" data-cfemail="${cfEncoded(EMAIL)}">[email protected]</a>`),
-  '/gone': (res) => ((res.statusCode = HTTP_NOT_FOUND), res.end()),
-  '/slow': () => undefined,
-  '/stalls': (res) => res.write('<p>'),
-  '/private': (res) => res.end(`<p>${EMAIL}</p>`),
-  '/notice.pdf': (res) => (res.setHeader('content-type', 'application/pdf'), res.end('%PDF-')),
-};
+const pages = new Map<string, (res: ServerResponse) => void>(
+  Object.entries({
+    '/robots.txt': (res) => res.end('User-agent: *\nDisallow: /private'),
+    '/with-email': (res) => res.end(`<p>Escríbenos a ${EMAIL}</p>`),
+    '/without-email': (res) => res.end('<p>Contáctanos por el formulario.</p>'),
+    '/rendered': (res) => res.end(`<script>self.data={"label":"${EMAIL}"}</script>`),
+    '/cloudflare': (res) =>
+      res.end(`<a class="__cf_email__" data-cfemail="${cfEncoded(EMAIL)}">[email protected]</a>`),
+    '/gone': (res) => ((res.statusCode = HTTP_NOT_FOUND), res.end()),
+    '/slow': () => undefined,
+    '/stalls': (res) => res.write('<p>'),
+    '/private': (res) => res.end(`<p>${EMAIL}</p>`),
+    '/notice.pdf': (res) => (res.setHeader('content-type', 'application/pdf'), res.end('%PDF-')),
+  }),
+);
 
 let server: Server;
 let base: string;
@@ -59,7 +61,10 @@ beforeAll(async () => {
       calls.push({ method: req.method!, path, body: await readBody(req) });
       res.statusCode = req.method === 'POST' ? HTTP_CREATED : HTTP_OK;
       res.end(JSON.stringify(req.method === 'GET' ? openIssues : {}));
-    } else pages[path]!(res);
+    } else {
+      const page = pages.get(path);
+      if (typeof page === 'function') page(res);
+    }
   });
   await new Promise<void>((resolve) => server.listen(0, resolve));
   base = `http://localhost:${(server.address() as AddressInfo).port}`;
