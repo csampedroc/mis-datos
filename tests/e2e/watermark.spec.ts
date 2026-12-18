@@ -102,6 +102,20 @@ test('the letter page prepares the cedula copy for the company in the letter', a
   expect(pdf.body.startsWith('%PDF-')).toBe(true);
 });
 
+test('the cedula page suggests the same companies as the letter', async ({ page }) => {
+  const suggestions = async (label: string) => {
+    const list = await page.getByLabel(label).getAttribute('list');
+    return page
+      .locator(`datalist[id="${list}"] option`)
+      .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  };
+  await page.goto('/solicitud/acceso');
+  const letterCompanies = await suggestions('Nombre de la empresa');
+  await page.goto('/cedula');
+  expect(letterCompanies.length).toBeGreaterThan(0);
+  expect(await suggestions('Empresa a la que la envías')).toEqual(letterCompanies);
+});
+
 for (const path of ['/cedula', '/solicitud/acceso']) {
   test(`${path} offers no watermarked copy without the company`, async ({ page }) => {
     await page.goto(path);

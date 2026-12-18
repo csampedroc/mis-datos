@@ -83,6 +83,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     .evaluate((a) => a.dispatchEvent(new MouseEvent('click', { cancelable: true })));
 
   await page.goto('/plazos?derecho=oposicion&fecha=2026-12-24');
+  await waitForHydration(page);
   await page.getByRole('button', { name: 'Calcular', exact: true }).click();
   await page.getByLabel(/Nombre de la empresa/).fill('ZZTESTEMPRESA');
   await Promise.all([
@@ -98,6 +99,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   ]);
 
   await page.goto('/cedula');
+  await waitForHydration(page);
   await page.getByLabel('Empresa a la que la envías').fill('ZZTESTEMPRESA');
   await page.getByLabel('Foto o PDF de tu cédula').setInputFiles('tests/e2e/fixtures/cedula.png');
   await Promise.all([

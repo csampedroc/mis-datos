@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Watermark from '../components/Watermark';
 import Base from '../layouts/Base.astro';
 import { todayIso } from '../lib/dates';
@@ -6,6 +7,7 @@ import { defaultWatermarkText } from '../lib/watermark';
 
 const TITLE = '¿Qué marca de agua poner en la copia de tu cédula?';
 const example = defaultWatermarkText('', todayIso());
+const companyNames = (await getCollection('companies')).map(({ data }) => data.name);
 ---
 
 <Base
@@ -22,5 +24,5 @@ const example = defaultWatermarkText('', todayIso());
     Basta con poner la empresa: la herramienta escribe para qué es la copia, para quién y la fecha,
     por ejemplo <q>{example}</q>. Si prefieres otro texto, puedes cambiarlo.
   </p>
-  <Watermark client:load />
+  <Watermark client:load companyNames={companyNames} />
 </Base>
