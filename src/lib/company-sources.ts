@@ -1,6 +1,7 @@
 const AGENT_TOKEN = 'misdatos-verifier';
 export const USER_AGENT = `${AGENT_TOKEN} (+https://misdatos.ec/acerca)`;
 export const QUOTE_MAX = 240;
+const PDF = /application\/pdf|\.pdf($|\?)/i;
 
 const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const IMAGE_SUFFIX = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
@@ -113,4 +114,9 @@ export function robotsAllows(robots: string, path: string): boolean {
   const longest = Math.max(-1, ...matching.map((rule) => rule.path.length));
   const winners = matching.filter((rule) => rule.path.length === longest);
   return winners.length === 0 || winners.some((rule) => rule.allow);
+}
+
+/** Whether a fetched source is a PDF, by its content type or final URL. */
+export function isPdfResponse(response: Response): boolean {
+  return PDF.test(response.headers.get('content-type') ?? '') || PDF.test(response.url);
 }
