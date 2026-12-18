@@ -1,14 +1,19 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { USER_AGENT, findEmails, htmlToText, robotsAllows } from '../src/lib/company-sources.ts';
+import {
+  USER_AGENT,
+  findEmails,
+  htmlToText,
+  isPdfResponse,
+  robotsAllows,
+} from '../src/lib/company-sources.ts';
 import { todayIso } from '../src/lib/dates.ts';
 
 const USAGE = 'Usage: node scripts/extract-companies.mjs <candidates.json> <output-dir>';
 const TIMEOUT_MS = 15_000;
 const DELAY_MS = 3_000;
 const HTTP_OK = 200;
-const PDF = /application\/pdf|\.pdf($|\?)/i;
 const TODO_DATA = 'TODO-DATA';
 
 const [candidatesPath, outDir] = process.argv.slice(2);
@@ -40,8 +45,7 @@ async function inspect(url) {
   if (!robotsAllows(await robotsFor(origin), pathname + search)) return { outcome: 'robots' };
   const response = await get(url);
   if (response.status !== HTTP_OK) return { outcome: `http ${response.status}` };
-  if (PDF.test(response.headers.get('content-type') ?? '') || PDF.test(response.url))
-    return { outcome: 'pdf', finalUrl: response.url };
+  if (isPdfResponse(response)) return { outcome: 'pdf', finalUrl: response.url };
   return {
     outcome: 'ok',
     finalUrl: response.url,
