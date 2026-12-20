@@ -33,7 +33,9 @@ describe('evaluateResponse', () => {
   ])(
     'an answer on $respondedOn is late only after the earliest deadline',
     ({ respondedOn, flags }) => {
-      expect(evaluateResponse(facts({ respondedOn }), TERMS, LATER).flags).toEqual(flags);
+      const outcome = evaluateResponse(facts({ respondedOn }), TERMS, LATER);
+      expect(outcome.flags).toEqual(flags);
+      expect(outcome.companyLimit).toBeNull();
     },
   );
 
@@ -81,6 +83,7 @@ describe('evaluateResponse', () => {
       );
       expect(outcome.flags).toEqual(flags);
       expect(outcome.clarifyBy).toBe(clarifyBy);
+      expect(outcome.companyLimit).toBe('2026-12-28');
     },
   );
 });

@@ -1,3 +1,4 @@
+import { parseIsoDate } from './dates';
 import {
   addBusinessDays,
   computeDeadline,
@@ -24,9 +25,45 @@ export interface ResponseTerms {
   holidays: readonly string[];
 }
 
+export const DATE_ERRORS = {
+  sentOn: 'Elige la fecha en que enviaste tu solicitud.',
+  respondedOn: 'Elige la fecha en que la empresa respondió.',
+  order: 'La respuesta no puede ser anterior a tu solicitud.',
+  future: 'La fecha no puede ser posterior a hoy.',
+};
+
+export interface DateError {
+  field: 'sentOn' | 'respondedOn';
+  text: string;
+}
+
+const isDate = (value: string) => {
+  try {
+    parseIsoDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** First problem with the dates the person typed, or null when they can be checked. */
+export function findDateError(
+  { sentOn, respondedOn }: Pick<ResponseFacts, 'sentOn' | 'respondedOn'>,
+  today: string,
+): DateError | null {
+  if (!isDate(sentOn)) return { field: 'sentOn', text: DATE_ERRORS.sentOn };
+  if (sentOn > today) return { field: 'sentOn', text: DATE_ERRORS.future };
+  if (respondedOn === null) return null;
+  if (!isDate(respondedOn)) return { field: 'respondedOn', text: DATE_ERRORS.respondedOn };
+  if (respondedOn < sentOn) return { field: 'respondedOn', text: DATE_ERRORS.order };
+  if (respondedOn > today) return { field: 'respondedOn', text: DATE_ERRORS.future };
+  return null;
+}
+
 export interface RuleOutcome {
   flags: RuleFlag[];
   answerDeadline: DeadlineResult | null;
+  companyLimit: string | null;
   clarifyBy: string | null;
 }
 
@@ -38,11 +75,11 @@ export function evaluateResponse(
 ): RuleOutcome {
   const answerDeadline =
     terms.answer && computeDeadline(terms.answer, facts.sentOn, terms.holidays);
-  const outcome = (flags: RuleFlag[], clarifyBy: string | null = null) => ({
-    flags,
-    answerDeadline,
-    clarifyBy,
-  });
+  const outcome = (
+    flags: RuleFlag[],
+    companyLimit: string | null = null,
+    clarifyBy: string | null = null,
+  ) => ({ flags, answerDeadline, companyLimit, clarifyBy });
   if (!facts.respondedOn)
     return outcome(answerDeadline && today > answerDeadline.prudent ? ['no_response'] : []);
   if (!facts.asksClarification)
@@ -55,11 +92,11 @@ export function evaluateResponse(
   const flags: RuleFlag[] = [];
   if (facts.respondedOn > companyLimit) flags.push('late_clarification');
   if (facts.secondClarification) flags.push('second_clarification');
-  if (flags.length) return outcome(flags);
+  if (flags.length) return outcome(flags, companyLimit);
   const clarifyBy = addBusinessDays(
     facts.respondedOn,
     terms.personClarificationDays,
     terms.holidays,
   );
-  return outcome(['clarification_deadline'], clarifyBy);
+  return outcome(['clarification_deadline'], companyLimit, clarifyBy);
 }

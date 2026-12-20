@@ -2,20 +2,9 @@
 import ClarificationCalculator from '../components/ClarificationCalculator';
 import DeadlineCalculator from '../components/DeadlineCalculator';
 import Base from '../layouts/Base.astro';
-import { loadContent } from '../lib/content';
-import { isPendingSource } from '../lib/rights';
+import { loadCalculatorContent } from '../lib/content';
 
-const { rights, deadlines, holidays } = await loadContent();
-const options = rights.map(({ data }) => ({
-  id: data.id,
-  title: data.title,
-  rule: deadlines.find((d) => d.id === data.deadline_rule)?.data ?? null,
-}));
-const clarification = deadlines.find((d) => d.id === 'clarification_10')!.data;
-const holidayDates = holidays.flatMap((year) => year.data.dates.map((d) => d.date));
-const loadedYears = holidays
-  .filter((year) => year.data.dates.length > 0 && !isPendingSource(year.data.source))
-  .map((year) => year.id);
+const { rights, clarification, holidays, loadedHolidayYears } = await loadCalculatorContent();
 ---
 
 <Base
@@ -25,9 +14,9 @@ const loadedYears = holidays
   <h1>¿Hasta cuándo debe responder la empresa?</h1>
   <DeadlineCalculator
     client:load
-    rights={options}
-    holidays={holidayDates}
-    loadedHolidayYears={loadedYears}
+    rights={rights}
+    holidays={holidays}
+    loadedHolidayYears={loadedHolidayYears}
   />
   <h2 id="aclaracion">¿La empresa te pidió aclarar tu solicitud?</h2>
   <p>
@@ -37,7 +26,7 @@ const loadedYears = holidays
   <ClarificationCalculator
     client:load
     rule={clarification}
-    holidays={holidayDates}
-    loadedHolidayYears={loadedYears}
+    holidays={holidays}
+    loadedHolidayYears={loadedHolidayYears}
   />
 </Base>
