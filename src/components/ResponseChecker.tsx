@@ -81,7 +81,7 @@ export default function ResponseChecker({
         today,
       ),
     );
-    track('deadline_calculated');
+    track('response_checked');
   };
 
   const downloadIcs = () => {
