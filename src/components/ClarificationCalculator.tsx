@@ -5,6 +5,7 @@ import { formatLongDate, parseIsoDate } from '../lib/dates';
 import { addBusinessDays, missingHolidayYears } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
 import { downloadBlob, MIME } from './files';
+import HolidayNotice from './HolidayNotice';
 import Icon from './Icon';
 
 interface Props {
@@ -76,13 +77,7 @@ export default function ClarificationCalculator({ rule, holidays, loadedHolidayY
             <p>
               {rule.note} ({rule.source}).
             </p>
-            {pendingYears.length > 0 && (
-              <p class="notice notice-draft" role="note">
-                Aún no están cargados los feriados nacionales de {pendingYears.join(' y ')}: el
-                cálculo en días hábiles solo descuenta sábados y domingos. Revisa el calendario
-                oficial de feriados.
-              </p>
-            )}
+            <HolidayNotice years={pendingYears} />
             <div class="field">
               <label for="c-company">Empresa que te pidió aclarar (opcional)</label>
               <input

@@ -364,6 +364,11 @@ export default function LetterForm({
           <p>
             {clarificationNotice} <a href="/plazos#aclaracion">Calcula tu plazo para responder</a>.
           </p>
+          <h3>Cuando la empresa responda</h3>
+          <p>
+            <a href="/respuesta">Revisa si respondió a tiempo</a> y si pidió aclaración dentro del
+            plazo.
+          </p>
         </div>
       )}
     </form>

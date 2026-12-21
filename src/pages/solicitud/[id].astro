@@ -3,11 +3,11 @@ import LetterForm from '../../components/LetterForm';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { toDirectoryEntry } from '../../lib/companies';
-import { loadContent } from '../../lib/content';
+import { CLARIFICATION_RULE_ID, loadContent } from '../../lib/content';
 
 export async function getStaticPaths() {
   const { rights, templates, deadlines } = await loadContent();
-  const rule = deadlines.find((d) => d.id === 'clarification_10')!.data;
+  const rule = deadlines.find((d) => d.id === CLARIFICATION_RULE_ID)!.data;
   const clarificationNotice = `${rule.company_note} ${rule.note} (${rule.source}).`;
   return rights.map((guide) => {
     const template = templates.find((t) => t.data.id === guide.data.id)!;

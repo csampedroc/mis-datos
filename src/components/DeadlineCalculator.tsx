@@ -10,6 +10,7 @@ import {
 } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
 import { downloadBlob, MIME } from './files';
+import HolidayNotice from './HolidayNotice';
 import Icon from './Icon';
 
 interface Props {
@@ -139,13 +140,7 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
                 {formatLongDate(result.earliest)}.
               </p>
             )}
-            {pendingYears.length > 0 && (
-              <p class="notice notice-draft" role="note">
-                Aún no están cargados los feriados nacionales de {pendingYears.join(' y ')}: el
-                cálculo en días hábiles solo descuenta sábados y domingos. Revisa el calendario
-                oficial de feriados.
-              </p>
-            )}
+            <HolidayNotice years={pendingYears} />
             <p class="hint">
               El Gobierno puede declarar feriados adicionales por decreto. Si hubo alguno en este
               período, la fecha en días hábiles se corre.

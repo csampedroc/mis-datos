@@ -1,0 +1,27 @@
+---
+import ResponseChecker from '../components/ResponseChecker';
+import Base from '../layouts/Base.astro';
+import { CLARIFICATION_RULE_ID, loadCalculatorContent } from '../lib/content';
+
+const { rights, clarification, holidays, loadedHolidayYears } = await loadCalculatorContent();
+const { business_days, company_business_days, source } = clarification;
+if (!company_business_days) throw new Error(`${CLARIFICATION_RULE_ID} needs company_business_days`);
+---
+
+<Base
+  title="¿La empresa respondió a tiempo? Revisa su respuesta"
+  description="Revisa con las fechas de tu solicitud si la empresa respondió en plazo o pidió aclaración en el término del Reglamento de la LOPDP. Todo se calcula en tu navegador."
+>
+  <h1>¿La empresa respondió a tiempo?</h1>
+  <p>
+    Indica las fechas de tu solicitud y de la respuesta. Las fechas se revisan en tu navegador y no
+    se envían a ningún servidor.
+  </p>
+  <ResponseChecker
+    client:load
+    rights={rights}
+    clarification={{ business_days, company_business_days, source }}
+    holidays={holidays}
+    loadedHolidayYears={loadedHolidayYears}
+  />
+</Base>
