@@ -6,10 +6,10 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel
 
-from app.corpus import CORPUS_DIR, GUIDE, PART_SEPARATOR
+from app.corpus import GUIDE, Chunk, Corpus
 from app.rag.schema import RIGHT
 
-CASES_PATH = CORPUS_DIR.parent / "evals" / "cases.yaml"
+CASES_PATH = Corpus.ROOT.parent / "evals" / "cases.yaml"
 INJECTION_TAG = "inyeccion"
 ACCEPTED_BY_RIGHT = {"acceso": ["lopdp-art-012"]}
 
@@ -36,7 +36,7 @@ def load_cases(path: Path = CASES_PATH) -> list[Case]:
 def first_hit(ranked: list[str], expected: list[str]) -> int | None:
     """1-based rank of the first chunk from an expected article; split parts count."""
     for rank, chunk_id in enumerate(ranked, start=1):
-        if any(chunk_id == e or chunk_id.startswith(e + PART_SEPARATOR) for e in expected):
+        if any(chunk_id == e or chunk_id.startswith(e + Chunk.PART_SEPARATOR) for e in expected):
             return rank
     return None
 

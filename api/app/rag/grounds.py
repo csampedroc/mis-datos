@@ -2,7 +2,7 @@
 
 from typing import Literal, get_args
 
-from app.corpus import PART_SEPARATOR, Chunk
+from app.corpus import Chunk
 from app.rag.schema import RIGHT, TriageResult
 
 Origin = Literal["deterministic", "model"]
@@ -25,6 +25,6 @@ def split(
     if article is None:
         return [], cited
     own = article.chunk_id
-    parts = [c for c in cited if c.startswith(own + PART_SEPARATOR)]
+    parts = [c for c in cited if c.startswith(own + Chunk.PART_SEPARATOR)]
     grounds = [(own, DETERMINISTIC), *((c, MODEL) for c in parts)]
     return grounds, [c for c in cited if c != own and c not in parts]
