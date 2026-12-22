@@ -13,17 +13,27 @@ from pydantic import ValidationError
 
 from app.config import Settings
 from app.corpus import GUIDE
-from app.limits import SHORT_LIMIT
+from app.limits import RateLimiter
 from app.llm.base import AllowanceExhausted, Usage
-from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
+from app.main import METRICS_PATH, create_app
 from app.metrics import STAGES
 from app.privacy.redact import CEDULA
 from app.rag.grounds import DETERMINISTIC
-from app.rag.index import create_schema, index_chunks
-from app.rag.retrieve import TOP_K
+from app.rag.index import Index
+from app.rag.retrieve import Retriever
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
-from app.triage import BUDGET, BUSY, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
-from tests.fakes import FakeProvider, HashEmbedder, chunk
+from app.triage import (
+    BUDGET,
+    BUSY,
+    ERROR,
+    LIMIT,
+    VALIDATION,
+    Citation,
+    TriageRequest,
+    TriageResponse,
+)
+from tests.factories import chunk
+from tests.fakes import FakeProvider, HashEmbedder
 
 LAW = chunk(
     "lopdp-art-016",
@@ -39,7 +49,8 @@ DESCRIPTION = f"Soy {NAME_SENTINEL}, cédula {CEDULA_SENTINEL}. Me llaman con pu
 ONLY_THE_REWRITE_MATCHES = chunk("lopdp-art-050", "zeta omega", rights=["oposicion"])
 FIRST_FILLER = 100
 FILLERS = [
-    chunk(f"lopdp-art-{n:03d}", DESCRIPTION) for n in range(FIRST_FILLER, FIRST_FILLER + TOP_K + 1)
+    chunk(f"lopdp-art-{n:03d}", DESCRIPTION)
+    for n in range(FIRST_FILLER, FIRST_FILLER + Retriever.TOP_K + 1)
 ]
 REWRITE = {"query": ONLY_THE_REWRITE_MATCHES.text}
 COST_NEURONS = 7.0
@@ -59,8 +70,8 @@ VALID = {
 @pytest.fixture
 def database_url(blank_db_url: str) -> str:
     with psycopg.connect(blank_db_url, autocommit=True) as conn:
-        create_schema(conn, HashEmbedder.dim)
-        index_chunks(conn, [LAW, GUIDE_CHUNK], HashEmbedder())
+        Index(conn).create_schema(HashEmbedder.dim)
+        Index(conn).sync([LAW, GUIDE_CHUNK], HashEmbedder())
     return blank_db_url
 
 
@@ -88,7 +99,7 @@ def test_the_right_is_grounded_on_its_article_and_other_citations_are_related(
             "article": LAW.article,
             "title": LAW.title,
             "url": LAW.url,
-            "excerpt": LAW.text[:EXCERPT_CHARS],
+            "excerpt": LAW.text[: Citation.EXCERPT_CHARS],
             "source": DETERMINISTIC,
         }
     ]
@@ -100,12 +111,24 @@ def test_the_right_is_grounded_on_its_article_and_other_citations_are_related(
 @pytest.mark.parametrize(
     ("reply", "description", "overrides", "expected", "llm_calls"),
     [
-        (VALID | {"related": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 2),
+        (
+            VALID | {"related": ["lopdp-art-099"]},
+            DESCRIPTION,
+            {},
+            TriageResponse.fallback(VALIDATION),
+            2,
+        ),
         (VALID, DESCRIPTION, {"min_similarity": NOTHING_RELEVANT}, {"kind": OUT_OF_SCOPE}, 0),
-        (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, fallback(BUDGET), 0),
-        (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 2),
-        (AllowanceExhausted(), DESCRIPTION, {}, fallback(BUDGET), 2),
-        (VALID, "x" * (MAX_DESCRIPTION + 1), {}, fallback(VALIDATION), 0),
+        (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, TriageResponse.fallback(BUDGET), 0),
+        (RuntimeError("provider down"), DESCRIPTION, {}, TriageResponse.fallback(ERROR), 2),
+        (AllowanceExhausted(), DESCRIPTION, {}, TriageResponse.fallback(BUDGET), 2),
+        (
+            VALID,
+            "x" * (TriageRequest.MAX_DESCRIPTION + 1),
+            {},
+            TriageResponse.fallback(VALIDATION),
+            0,
+        ),
     ],
     ids=[
         "rejected-answer",
@@ -134,15 +157,15 @@ def test_triage_falls_back_with_its_reason_or_skips_the_model(
 
 @pytest.mark.integration
 def test_a_client_over_the_rate_limit_gets_a_fallback(database_url: str) -> None:
-    api = client(database_url, FakeProvider(*[VALID] * SHORT_LIMIT))
-    for _ in range(SHORT_LIMIT):
+    api = client(database_url, FakeProvider(*[VALID] * RateLimiter.SHORT_LIMIT))
+    for _ in range(RateLimiter.SHORT_LIMIT):
         api.post("/v1/triage", json={"description": DESCRIPTION})
 
     response = api.post("/v1/triage", json={"description": DESCRIPTION})
 
     assert (response.status_code, response.json()) == (
         HTTPStatus.TOO_MANY_REQUESTS,
-        fallback(LIMIT),
+        TriageResponse.fallback(LIMIT),
     )
 
 
@@ -176,7 +199,10 @@ def test_a_case_past_the_concurrency_cap_gets_a_busy_fallback_until_a_slot_frees
         answered = first.result().json()["kind"]
     after = api.post("/v1/triage", json=case).json()["kind"]
 
-    assert (busy.status_code, busy.json()) == (HTTPStatus.TOO_MANY_REQUESTS, fallback(BUSY))
+    assert (busy.status_code, busy.json()) == (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        TriageResponse.fallback(BUSY),
+    )
     assert (answered, after) == (RIGHT, RIGHT)
 
 
@@ -205,7 +231,7 @@ def test_the_server_redacts_the_description_before_the_model_sees_it(
     ("provider", "body"),
     [
         (FakeProvider(RuntimeError(DESCRIPTION)), {"description": DESCRIPTION}),
-        (FakeProvider(), {"description": "x" * MAX_DESCRIPTION + DESCRIPTION}),
+        (FakeProvider(), {"description": "x" * TriageRequest.MAX_DESCRIPTION + DESCRIPTION}),
         (FakeProvider(), {"description": [DESCRIPTION]}),
         (FakeProvider(VALID), {"description": DESCRIPTION}),
     ],
@@ -262,8 +288,8 @@ def test_metrics_count_each_outcome_and_time_each_stage(
 @pytest.fixture
 def crowded_url(blank_db_url: str) -> str:
     with psycopg.connect(blank_db_url, autocommit=True) as conn:
-        create_schema(conn, HashEmbedder.dim)
-        index_chunks(conn, [LAW, ONLY_THE_REWRITE_MATCHES, *FILLERS], HashEmbedder())
+        Index(conn).create_schema(HashEmbedder.dim)
+        Index(conn).sync([LAW, ONLY_THE_REWRITE_MATCHES, *FILLERS], HashEmbedder())
     return blank_db_url
 
 

@@ -4,23 +4,12 @@ import psycopg
 import pytest
 
 from app.corpus import GUIDE, Chunk
-from app.rag.embed import prefixed
-from app.rag.evaluate import first_hit
-from app.rag.index import create_schema, index_chunks
-from app.rag.retrieve import (
-    MAX_GUIDE_CHUNKS,
-    RRF_K,
-    TOP_K,
-    Hit,
-    diversify,
-    fuse,
-    lead_with_law,
-    lexical,
-    retrieve,
-    rrf,
-    top_similarity,
-)
-from tests.fakes import HashEmbedder, chunk
+from app.rag.embed import FastEmbedder
+from app.rag.evaluate import Case
+from app.rag.index import Index
+from app.rag.retrieve import Hit, Retriever
+from tests.factories import chunk
+from tests.fakes import HashEmbedder
 
 ORIGINAL_SIMILARITY = 0.9
 REWRITE_SIMILARITY = 0.5
@@ -31,18 +20,18 @@ def hits(*chunks: Chunk) -> list[Hit]:
 
 
 def test_rrf_adds_reciprocal_ranks_across_lists() -> None:
-    scores = rrf([["a", "b", "c"], ["c", "a"]])
+    scores = Retriever.rrf([["a", "b", "c"], ["c", "a"]])
 
     assert list(scores) == ["a", "c", "b"]
-    assert scores["a"] == pytest.approx(1 / (RRF_K + 1) + 1 / (RRF_K + 2))
-    assert scores["b"] == pytest.approx(1 / (RRF_K + 2))
+    assert scores["a"] == pytest.approx(1 / (Retriever.RRF_K + 1) + 1 / (Retriever.RRF_K + 2))
+    assert scores["b"] == pytest.approx(1 / (Retriever.RRF_K + 2))
 
 
 def test_diversify_caps_guide_chunks_so_law_fills_the_rest() -> None:
     guides = [chunk(f"guide-{n}", "x", GUIDE) for n in ("acceso", "oposicion", "eliminacion")]
     laws = [chunk(f"lopdp-art-{n:03d}", "x") for n in range(1, 6)]
 
-    kept = diversify(hits(*guides, *laws))
+    kept = Retriever.diversify(hits(*guides, *laws))
 
     assert [h.chunk.chunk_id for h in kept] == [
         "guide-acceso",
@@ -55,19 +44,19 @@ def test_diversify_caps_guide_chunks_so_law_fills_the_rest() -> None:
 
 
 def test_fuse_adds_what_only_the_rewrite_found_and_keeps_the_original_similarity() -> None:
-    laws = [chunk(f"lopdp-art-{n:03d}", "x") for n in range(1, TOP_K + 2)]
+    laws = [chunk(f"lopdp-art-{n:03d}", "x") for n in range(1, Retriever.TOP_K + 2)]
     found_by_rewrite = chunk("lopdp-art-099", "x")
     original = [Hit(chunk=c, score=0.0, similarity=ORIGINAL_SIMILARITY) for c in laws]
     rewritten = [
         Hit(chunk=c, score=0.0, similarity=REWRITE_SIMILARITY) for c in (found_by_rewrite, laws[0])
     ]
 
-    fused = fuse(original, rewritten)
+    fused = Retriever.fuse(original, rewritten)
 
     assert [h.chunk.chunk_id for h in fused] == [
         laws[0].chunk_id,
         found_by_rewrite.chunk_id,
-        *[c.chunk_id for c in laws[1 : TOP_K - 1]],
+        *[c.chunk_id for c in laws[1 : Retriever.TOP_K - 1]],
     ]
     assert fused[0].similarity == ORIGINAL_SIMILARITY
 
@@ -77,7 +66,7 @@ def test_lead_with_law_puts_the_backing_article_before_its_guide_once() -> None:
     guide = chunk("guide-acceso", "x", GUIDE, law="lopdp-art-013")
     other = chunk("lopdp-art-002", "x")
 
-    led = lead_with_law(hits(other, guide, art13), {"lopdp-art-013": art13})
+    led = Retriever.lead_with_law(hits(other, guide, art13), {"lopdp-art-013": art13})
 
     assert [(h.chunk.chunk_id, h.score) for h in led] == [
         ("lopdp-art-002", 1),
@@ -91,7 +80,7 @@ def test_a_law_led_before_its_guide_keeps_its_own_similarity() -> None:
     guide = chunk("guide-oposicion", "x", GUIDE, law=law.chunk_id)
     law_similarity = 0.85
 
-    led = lead_with_law(
+    led = Retriever.lead_with_law(
         [
             Hit(chunk=guide, score=1, similarity=law_similarity / 2),
             Hit(chunk=law, score=1 / 2, similarity=law_similarity),
@@ -99,7 +88,7 @@ def test_a_law_led_before_its_guide_keeps_its_own_similarity() -> None:
         {law.chunk_id: law},
     )
 
-    assert top_similarity(led) == law_similarity
+    assert Hit.top_similarity(led) == law_similarity
 
 
 @pytest.mark.parametrize(
@@ -111,7 +100,7 @@ def test_a_law_led_before_its_guide_keeps_its_own_similarity() -> None:
     ],
 )
 def test_prefixed_follows_the_model_convention(model: str, kind: str, expected: str) -> None:
-    assert prefixed(model, kind, ["hola"]) == [expected]
+    assert FastEmbedder.prefixed(model, kind, ["hola"]) == [expected]
 
 
 TOY = [
@@ -127,25 +116,25 @@ TOY = [
 @pytest.fixture(scope="module")
 def conn(postgres_url: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(postgres_url, autocommit=True) as connection:
-        create_schema(connection, HashEmbedder.dim)
-        index_chunks(connection, TOY, HashEmbedder())
+        Index(connection).create_schema(HashEmbedder.dim)
+        Index(connection).sync(TOY, HashEmbedder())
         yield connection
 
 
 @pytest.mark.integration
 def test_lexical_search_ignores_accents_and_inflection(conn: psycopg.Connection) -> None:
-    assert lexical(conn, "eliminacion del dato", 20)[0] == "lopdp-art-015"
+    assert Retriever(conn).lexical("eliminacion del dato", 20)[0] == "lopdp-art-015"
 
 
 @pytest.mark.integration
 def test_retrieve_leads_each_guide_with_its_law(conn: psycopg.Connection) -> None:
     query = "quiero pedir acceso a mis datos"
 
-    found = retrieve(conn, query, HashEmbedder().query(query))
+    found = Retriever(conn).retrieve(query, HashEmbedder().query(query))
 
     ids = [h.chunk.chunk_id for h in found]
     assert ids.index("lopdp-art-013") < ids.index("guide-acceso")
-    assert sum(h.chunk.source == GUIDE for h in found) <= MAX_GUIDE_CHUNKS
+    assert sum(h.chunk.source == GUIDE for h in found) <= Retriever.MAX_GUIDE_CHUNKS
     assert [h.score for h in found] == sorted((h.score for h in found), reverse=True)
 
 
@@ -154,12 +143,12 @@ def test_index_skips_unchanged_chunks_and_drops_removed_ones(conn: psycopg.Conne
     changed = TOY[0].model_copy(update={"text": "Derecho de eliminación, texto reformado."})
     corpus = [changed, *TOY[1:-1]]
 
-    first = index_chunks(conn, corpus, HashEmbedder())
-    second = index_chunks(conn, corpus, HashEmbedder())
+    first = Index(conn).sync(corpus, HashEmbedder())
+    second = Index(conn).sync(corpus, HashEmbedder())
 
     assert (first.embedded, first.unchanged, first.removed) == (1, len(TOY) - 2, 1)
     assert (second.embedded, second.unchanged, second.removed) == (0, len(TOY) - 1, 0)
-    assert lexical(conn, "reformado", 20) == ["lopdp-art-015"]
+    assert Retriever(conn).lexical("reformado", 20) == ["lopdp-art-015"]
 
 
 @pytest.mark.parametrize(
@@ -174,4 +163,4 @@ def test_index_skips_unchanged_chunks_and_drops_removed_ones(conn: psycopg.Conne
 def test_first_hit_ranks_any_part_of_an_expected_article(
     ranked: list[str], expected: int | None
 ) -> None:
-    assert first_hit(ranked, ["lopdp-art-013", "lopdp-art-004"]) == expected
+    assert Case.first_hit(ranked, ["lopdp-art-013", "lopdp-art-004"]) == expected

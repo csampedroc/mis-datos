@@ -5,7 +5,7 @@ import pytest
 from app.corpus import GUIDE
 from app.rag.grounds import DETERMINISTIC, MODEL, in_context, split
 from app.rag.schema import RIGHT, UNCLEAR, TriageResult
-from tests.fakes import chunk
+from tests.factories import chunk
 
 ARTICLE = chunk("lopdp-art-016", "Derecho de oposición.", rights=["oposicion"])
 ARTICLE_PART = chunk("lopdp-art-016-p2", "Segunda parte.", rights=["oposicion"])

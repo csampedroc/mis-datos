@@ -9,7 +9,8 @@ from app.rag.generate import SCHEMA_ATTEMPTS, generate
 from app.rag.prompt import BACKS, user_message
 from app.rag.schema import MAX_EXPLANATION, RIGHT, UNCLEAR, TriageResult
 from app.rag.validate import validate
-from tests.fakes import FakeProvider, chunk
+from tests.factories import chunk
+from tests.fakes import FakeProvider
 
 LAW = chunk("lopdp-art-016", "Derecho de oposición.", rights=["oposicion"])
 OTHER_LAW = chunk("lopdp-art-013", "Derecho de acceso.", rights=["acceso"])

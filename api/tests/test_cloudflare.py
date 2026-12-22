@@ -7,11 +7,7 @@ import pytest
 
 from app.config import Settings
 from app.llm.base import AllowanceExhausted, MalformedReply, Usage
-from app.llm.cloudflare import (
-    ALLOWANCE_EXHAUSTED_CODE,
-    CloudflareWorkersAIProvider,
-    configured_provider,
-)
+from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.schema import TriageResult
 
 ACCOUNT = "account-id"
@@ -96,12 +92,18 @@ def test_the_provider_exists_only_when_fully_configured(
     present = {k: v for k, v in values.items() if k != missing}
     settings = Settings(**present)
 
-    assert isinstance(configured_provider(settings), CloudflareWorkersAIProvider) is configured
+    assert (
+        isinstance(CloudflareWorkersAIProvider.from_settings(settings), CloudflareWorkersAIProvider)
+        is configured
+    )
 
 
 @pytest.mark.parametrize(
     ("error_code", "raised"),
-    [(ALLOWANCE_EXHAUSTED_CODE, AllowanceExhausted), (RATE_LIMITED_CODE, httpx.HTTPStatusError)],
+    [
+        (CloudflareWorkersAIProvider.ALLOWANCE_EXHAUSTED_CODE, AllowanceExhausted),
+        (RATE_LIMITED_CODE, httpx.HTTPStatusError),
+    ],
     ids=["daily-allowance-spent", "other-throttling"],
 )
 def test_only_a_spent_daily_allowance_is_told_apart(
