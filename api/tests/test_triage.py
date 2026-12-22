@@ -15,14 +15,23 @@ from app.config import Settings
 from app.corpus import GUIDE
 from app.limits import RateLimiter
 from app.llm.base import AllowanceExhausted, Usage
-from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
+from app.main import METRICS_PATH, create_app
 from app.metrics import STAGES
 from app.privacy.redact import CEDULA
 from app.rag.grounds import DETERMINISTIC
 from app.rag.index import Index
 from app.rag.retrieve import Retriever
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
-from app.triage import BUDGET, BUSY, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
+from app.triage import (
+    BUDGET,
+    BUSY,
+    ERROR,
+    LIMIT,
+    VALIDATION,
+    Citation,
+    TriageRequest,
+    TriageResponse,
+)
 from tests.fakes import FakeProvider, HashEmbedder, chunk
 
 LAW = chunk(
@@ -89,7 +98,7 @@ def test_the_right_is_grounded_on_its_article_and_other_citations_are_related(
             "article": LAW.article,
             "title": LAW.title,
             "url": LAW.url,
-            "excerpt": LAW.text[:EXCERPT_CHARS],
+            "excerpt": LAW.text[: Citation.EXCERPT_CHARS],
             "source": DETERMINISTIC,
         }
     ]
@@ -101,12 +110,24 @@ def test_the_right_is_grounded_on_its_article_and_other_citations_are_related(
 @pytest.mark.parametrize(
     ("reply", "description", "overrides", "expected", "llm_calls"),
     [
-        (VALID | {"related": ["lopdp-art-099"]}, DESCRIPTION, {}, fallback(VALIDATION), 2),
+        (
+            VALID | {"related": ["lopdp-art-099"]},
+            DESCRIPTION,
+            {},
+            TriageResponse.fallback(VALIDATION),
+            2,
+        ),
         (VALID, DESCRIPTION, {"min_similarity": NOTHING_RELEVANT}, {"kind": OUT_OF_SCOPE}, 0),
-        (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, fallback(BUDGET), 0),
-        (RuntimeError("provider down"), DESCRIPTION, {}, fallback(ERROR), 2),
-        (AllowanceExhausted(), DESCRIPTION, {}, fallback(BUDGET), 2),
-        (VALID, "x" * (MAX_DESCRIPTION + 1), {}, fallback(VALIDATION), 0),
+        (VALID, DESCRIPTION, {"daily_neuron_budget": 0}, TriageResponse.fallback(BUDGET), 0),
+        (RuntimeError("provider down"), DESCRIPTION, {}, TriageResponse.fallback(ERROR), 2),
+        (AllowanceExhausted(), DESCRIPTION, {}, TriageResponse.fallback(BUDGET), 2),
+        (
+            VALID,
+            "x" * (TriageRequest.MAX_DESCRIPTION + 1),
+            {},
+            TriageResponse.fallback(VALIDATION),
+            0,
+        ),
     ],
     ids=[
         "rejected-answer",
@@ -143,7 +164,7 @@ def test_a_client_over_the_rate_limit_gets_a_fallback(database_url: str) -> None
 
     assert (response.status_code, response.json()) == (
         HTTPStatus.TOO_MANY_REQUESTS,
-        fallback(LIMIT),
+        TriageResponse.fallback(LIMIT),
     )
 
 
@@ -177,7 +198,10 @@ def test_a_case_past_the_concurrency_cap_gets_a_busy_fallback_until_a_slot_frees
         answered = first.result().json()["kind"]
     after = api.post("/v1/triage", json=case).json()["kind"]
 
-    assert (busy.status_code, busy.json()) == (HTTPStatus.TOO_MANY_REQUESTS, fallback(BUSY))
+    assert (busy.status_code, busy.json()) == (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        TriageResponse.fallback(BUSY),
+    )
     assert (answered, after) == (RIGHT, RIGHT)
 
 
@@ -206,7 +230,7 @@ def test_the_server_redacts_the_description_before_the_model_sees_it(
     ("provider", "body"),
     [
         (FakeProvider(RuntimeError(DESCRIPTION)), {"description": DESCRIPTION}),
-        (FakeProvider(), {"description": "x" * MAX_DESCRIPTION + DESCRIPTION}),
+        (FakeProvider(), {"description": "x" * TriageRequest.MAX_DESCRIPTION + DESCRIPTION}),
         (FakeProvider(), {"description": [DESCRIPTION]}),
         (FakeProvider(VALID), {"description": DESCRIPTION}),
     ],
