@@ -4,7 +4,8 @@ import psycopg
 import pytest
 
 from app.rag.index import Index
-from tests.fakes import HashEmbedder, chunk
+from tests.factories import chunk
+from tests.fakes import HashEmbedder
 
 CHUNKS = [chunk("lopdp-art-013", "Derecho de acceso.")]
 OTHER_DIM = HashEmbedder.dim * 2
