@@ -32,7 +32,8 @@ from app.triage import (
     TriageRequest,
     TriageResponse,
 )
-from tests.fakes import FakeProvider, HashEmbedder, chunk
+from tests.factories import chunk
+from tests.fakes import FakeProvider, HashEmbedder
 
 LAW = chunk(
     "lopdp-art-016",

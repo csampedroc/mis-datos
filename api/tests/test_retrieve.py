@@ -8,7 +8,8 @@ from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
 from app.rag.index import Index
 from app.rag.retrieve import Hit, Retriever
-from tests.fakes import HashEmbedder, chunk
+from tests.factories import chunk
+from tests.fakes import HashEmbedder
 
 ORIGINAL_SIMILARITY = 0.9
 REWRITE_SIMILARITY = 0.5
