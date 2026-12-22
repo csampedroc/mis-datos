@@ -1,0 +1,431 @@
+---
+import calmFace from '../assets/faces/calm.svg?raw';
+import smileFace from '../assets/faces/smile.svg?raw';
+import solemnFace from '../assets/faces/solemn.svg?raw';
+import suspiciousFace from '../assets/faces/suspicious.svg?raw';
+import { formatLongDate, todayIso } from '../lib/dates';
+
+const spam = [
+  { text: 'Estimado cliente, tiene un crédito PREAPROBADO de $3.000. Responda SÍ', time: '9:12' },
+  { text: '¿Sigue interesado? Últimas horas', time: '13:40' },
+  { text: 'Le llamamos y no contestó 😊', time: '18:05' },
+];
+const letterDate = formatLongDate(todayIso());
+---
+
+<div
+  class="scene"
+  role="img"
+  aria-label="Una mujer recibe mensajes de una empresa a la que nunca dio su número y pregunta: ¿Y mis datos? Su solicitud para que dejen de usar sus datos queda lista para enviar, los mensajes quedan tachados y ella sonríe tranquila."
+>
+  <div class="peep">
+    <img src="/illustrations/peep.svg" alt="" width="880" height="1280" fetchpriority="high" />
+    <span class="face smile" set:html={smileFace} />
+    <span class="face solemn" set:html={solemnFace} />
+    <span class="face suspicious" set:html={suspiciousFace} />
+    <span class="face calm" set:html={calmFace} />
+  </div>
+  <div class="chat">
+    <p class="from">+593 99 *** ****</p>
+    {spam.map(({ text, time }) => (
+      <p class="msg">
+        {text}
+        <span>{time}</span>
+      </p>
+    ))}
+  </div>
+  <p class="hand note-spam">nunca les di mi número…</p>
+  <p class="bubble">
+    ¿Y mis datos?
+    <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+      <path d="M4 0C6 10 4 18 1 24 13 21 24 13 28 0"></path>
+    </svg>
+  </p>
+  <div class="letter">
+    <p class="date">Quito, {letterDate}</p>
+    <p>
+      Señores
+      <br />
+      Créditos Ejemplo S.A.
+    </p>
+    <p>
+      Yo, <mark>Ana Torres</mark>, con cédula <mark>17xxxxxxxx</mark>, solicito que dejen de usar
+      mis datos personales para enviarme publicidad.
+    </p>
+    <p class="closing">Atentamente,</p>
+    <span class="stamp">Lista para enviar</span>
+  </div>
+  <p class="hand note-letter">mejor así ✓</p>
+  <script is:inline>
+    const scene = document.currentScript.closest('.scene');
+    const fullyVisible = 1;
+    if (
+      matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+      'IntersectionObserver' in window
+    ) {
+      scene.classList.add('will-play');
+      new IntersectionObserver(
+        ([entry], observer) => {
+          if (entry.intersectionRatio < fullyVisible) return;
+          scene.classList.add('playing');
+          observer.disconnect();
+        },
+        { threshold: fullyVisible },
+      ).observe(scene.querySelector('.chat'));
+    }
+  </script>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    height: 28rem;
+    margin: 0 calc(-1 * var(--space));
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .peep {
+    --art-left: 120;
+    --art-top: 100;
+    --art-width: 880;
+    --art-height: 1280;
+    position: absolute;
+    right: -2.875rem;
+    top: 2.6rem;
+    width: 18.125rem;
+    aspect-ratio: var(--art-width) / var(--art-height);
+  }
+
+  .peep img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .face {
+    --face-x: 531;
+    --face-y: 366;
+    --face-width: 289;
+    --face-height: 293;
+    position: absolute;
+    left: calc((var(--face-x) - var(--art-left)) / var(--art-width) * 100%);
+    top: calc((var(--face-y) - var(--art-top)) / var(--art-height) * 100%);
+    width: calc(var(--face-width) / var(--art-width) * 100%);
+    height: calc(var(--face-height) / var(--art-height) * 100%);
+  }
+
+  .face :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .smile,
+  .solemn,
+  .suspicious {
+    opacity: 0;
+  }
+
+  .chat {
+    position: absolute;
+    left: var(--space);
+    top: 0;
+    width: 12.875rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .from {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .msg {
+    margin: 0;
+    padding: 0.45rem 0.65rem 0.25rem;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-paper) 16px 16px 16px;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: line-through 3px var(--color-action);
+  }
+
+  .msg:last-child {
+    display: none;
+  }
+
+  .msg span {
+    display: block;
+    text-align: right;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .bubble {
+    position: absolute;
+    right: 0.875rem;
+    top: 0;
+    margin: 0;
+    padding: 0.4rem 0.8rem 0.5rem;
+    background: var(--color-bg);
+    border: 3px solid var(--color-text);
+    border-radius: 22px;
+    font: 800 1.25rem / 1.1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .bubble svg {
+    display: none;
+    position: absolute;
+    left: 1rem;
+    bottom: -23px;
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .letter {
+    position: absolute;
+    left: var(--space);
+    bottom: 1.25rem;
+    width: 17.625rem;
+    padding: 0.8rem 1rem 1.125rem;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-paper);
+    font: 400 0.9375rem / 1.38 var(--font-letter);
+    transform: rotate(-2deg);
+  }
+
+  .letter p {
+    margin: 0 0 0.375rem;
+  }
+
+  .letter mark {
+    background: var(--color-highlight);
+    color: inherit;
+  }
+
+  .letter .date {
+    text-align: right;
+    color: var(--color-muted);
+  }
+
+  .letter .date,
+  .letter .closing,
+  .hand {
+    display: none;
+  }
+
+  .stamp {
+    position: absolute;
+    right: -0.875rem;
+    bottom: -1rem;
+    padding: 0.55rem 0.75rem 0.6rem;
+    background: var(--color-action);
+    color: var(--color-bg);
+    font: 800 1rem / 1 var(--font-display);
+    transform: rotate(-7deg);
+  }
+
+  .hand {
+    position: absolute;
+    margin: 0;
+    font: 600 1.8rem / 0.95 var(--font-hand);
+    color: var(--color-action-dark);
+  }
+
+  @media (min-width: 48rem) {
+    .scene {
+      height: 32.5rem;
+      margin: 0;
+      zoom: 0.7;
+    }
+
+    .peep {
+      left: calc(50% - 13.375rem);
+      right: auto;
+      top: 0.875rem;
+      width: 25.625rem;
+    }
+
+    .chat {
+      left: 0;
+      top: 1.375rem;
+      width: 20.25rem;
+      gap: 0.55rem;
+    }
+
+    .msg {
+      padding: 0.55rem 0.8rem 0.3rem;
+      font-size: 1.0625rem;
+      line-height: 1.35;
+    }
+
+    .msg:last-child,
+    .letter .date,
+    .letter .closing,
+    .bubble svg,
+    .hand {
+      display: block;
+    }
+
+    .bubble {
+      left: calc(50% + 8rem);
+      right: auto;
+      top: 0.5rem;
+      padding: 0.55rem 1.125rem 0.7rem;
+      font-size: 1.875rem;
+    }
+
+    .letter {
+      left: auto;
+      right: 1.25rem;
+      top: 7rem;
+      bottom: auto;
+      width: 20.375rem;
+      padding: 1.375rem 1.5rem 2.1rem;
+      font-size: 1.0625rem;
+      line-height: 1.45;
+      transform: rotate(2.5deg);
+    }
+
+    .letter p {
+      margin-bottom: 0.7rem;
+    }
+
+    .stamp {
+      padding: 0.7rem 0.95rem 0.75rem;
+      font-size: 1.1875rem;
+    }
+
+    .note-spam {
+      left: 1.125rem;
+      top: 25.5rem;
+      max-width: 5.5em;
+      transform: rotate(-4deg);
+    }
+
+    .note-letter {
+      right: 1.25rem;
+      top: 4.6rem;
+      transform: rotate(-5deg);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .scene {
+      zoom: 1;
+    }
+  }
+
+  .will-play {
+    --first-message-at: 0.5s;
+    --message-gap: 1.1s;
+    --question-at: 3.5s;
+    --letter-at: 4.2s;
+    --stamp-at: 4.95s;
+    --resolve-at: 5s;
+    --strike-gap: 0.25s;
+    --relief-at: 5.8s;
+    --scene-arrive: 500ms;
+    --stamp-hit: 220ms;
+    --face-swap: 0s;
+    --second-message-at: calc(var(--first-message-at) + var(--message-gap));
+    --third-message-at: calc(var(--first-message-at) + var(--message-gap) * 2);
+  }
+
+  .will-play .msg {
+    --arrive-at: var(--first-message-at);
+    --strike-at: var(--resolve-at);
+    animation:
+      buzz-in var(--scene-arrive) var(--motion-settle) var(--arrive-at) backwards,
+      strike var(--scene-arrive) var(--motion-settle) var(--strike-at) backwards;
+  }
+
+  .will-play .msg:nth-child(3) {
+    --arrive-at: var(--second-message-at);
+    --strike-at: calc(var(--resolve-at) + var(--strike-gap));
+  }
+
+  .will-play .msg:nth-child(4) {
+    --arrive-at: var(--third-message-at);
+    --strike-at: calc(var(--resolve-at) + var(--strike-gap) * 2);
+  }
+
+  .will-play .bubble,
+  .will-play .note-spam {
+    animation: appear var(--scene-arrive) var(--motion-settle) var(--question-at) backwards;
+  }
+
+  .will-play .letter {
+    animation: slide-up var(--scene-arrive) var(--motion-settle) var(--letter-at) backwards;
+  }
+
+  .will-play .stamp {
+    animation: slam var(--stamp-hit) ease-in var(--stamp-at) backwards;
+  }
+
+  .will-play .note-letter {
+    animation: appear var(--scene-arrive) var(--motion-settle) var(--relief-at) backwards;
+  }
+
+  .will-play .smile {
+    animation: vanish var(--face-swap) var(--second-message-at) backwards;
+  }
+
+  .will-play .solemn {
+    animation:
+      appear var(--face-swap) var(--second-message-at) both,
+      vanish var(--face-swap) var(--third-message-at) forwards;
+  }
+
+  .will-play .suspicious {
+    animation:
+      appear var(--face-swap) var(--third-message-at) both,
+      vanish var(--face-swap) var(--resolve-at) forwards;
+  }
+
+  .will-play .calm {
+    animation: appear var(--face-swap) var(--resolve-at) backwards;
+  }
+
+  .will-play :is(.msg, .bubble, .note-spam, .letter, .stamp, .note-letter, .face) {
+    animation-play-state: paused;
+  }
+
+  .playing :is(.msg, .bubble, .note-spam, .letter, .stamp, .note-letter, .face) {
+    animation-play-state: running;
+  }
+
+  @keyframes buzz-in {
+    from {
+      opacity: 0;
+      transform: translateX(-2.5rem);
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(5.5rem) rotate(9deg);
+    }
+  }
+
+  @keyframes slam {
+    from {
+      opacity: 0;
+      transform: scale(2.2) rotate(-16deg);
+    }
+  }
+
+  @keyframes strike {
+    from {
+      text-decoration-color: transparent;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { savePrefill, takePrefill } from '../../src/lib/prefill';
+import { saveCase, savePrefill, takeCase, takePrefill } from '../../src/lib/prefill';
 
 function memoryStorage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
   const items = new Map<string, string>();
@@ -29,5 +29,17 @@ describe('takePrefill', () => {
 
     expect(() => savePrefill('oposicion', SUGGESTED, blocked)).not.toThrow();
     expect(takePrefill('oposicion', blocked)).toBeNull();
+  });
+});
+
+describe('takeCase', () => {
+  it('hands the case once, without mixing it with a suggested request', () => {
+    const storage = memoryStorage();
+    savePrefill('oposicion', SUGGESTED, () => storage);
+    saveCase('Me llaman a diario.', () => storage);
+
+    expect(takeCase(() => storage)).toBe('Me llaman a diario.');
+    expect(takeCase(() => storage)).toBeNull();
+    expect(takePrefill('oposicion', () => storage)).toBe(SUGGESTED);
   });
 });

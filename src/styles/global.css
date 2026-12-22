@@ -44,6 +44,8 @@
   --color-blank: color-mix(in srgb, var(--color-sun) 32%, var(--color-bg));
   --color-blank-filled: color-mix(in srgb, var(--color-sun) 14%, var(--color-bg));
   --color-border: #d9cfbd;
+  --color-rule: #b9b5ab;
+  --color-highlight: color-mix(in srgb, var(--color-sun) 64%, var(--color-bg));
   --color-field: #8a8172;
   --color-error: #a3141a;
   --color-success: #0e6b3a;
@@ -68,6 +70,12 @@
   line-height: 1.55;
   color: var(--color-text);
   background: var(--color-paper);
+}
+
+.landing {
+  --color-paper: var(--color-bg);
+  --color-primary: var(--color-text);
+  --color-primary-dark: var(--color-action);
 }
 
 ::selection {
@@ -103,6 +111,17 @@ main {
 
 main.wide {
   max-width: var(--max-width-wide);
+}
+
+.landing main {
+  max-width: none;
+  padding: 0;
+}
+
+.wrap {
+  max-width: var(--max-width-wide);
+  margin: 0 auto;
+  padding: 0 var(--space);
 }
 
 h1,
@@ -159,6 +178,16 @@ a:hover {
   background: color-mix(in srgb, var(--color-paper) 80%, transparent);
   backdrop-filter: blur(10px) saturate(140%);
   border-bottom: 1px solid var(--color-border);
+}
+
+.landing .site-header {
+  background: var(--color-sun);
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.landing .brand span {
+  color: inherit;
 }
 
 .site-header .bar {

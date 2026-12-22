@@ -1,8 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { NO_RIGHT, track } from '../lib/analytics';
 import type { TreeNode } from '../lib/decision-tree';
-import { savePrefill } from '../lib/prefill';
-import { LABELS, redact } from '../lib/redact';
+import { savePrefill, takeCase } from '../lib/prefill';
+import { redact, redactedParts } from '../lib/redact';
 import type { RightId } from '../lib/rights';
 import {
   MAX_DESCRIPTION,
@@ -49,19 +49,13 @@ const STEP_HEADING = 'cuentame-step';
 const CASE_TEXT = 'case-text';
 const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
-const REDACTION_LABELS: string[] = Object.values(LABELS);
-const LABEL_SPLIT = new RegExp(
-  `(${REDACTION_LABELS.map((label) => label.replace(/[[\]]/g, '\\$&')).join('|')})`,
-);
 
 function Redacted({ text }: { text: string }) {
   return (
     <p class="card review">
-      {text
-        .split(LABEL_SPLIT)
-        .map((part, index) =>
-          REDACTION_LABELS.includes(part) ? <mark key={index}>{part}</mark> : part,
-        )}
+      {redactedParts(text).map((part, index) =>
+        part.isLabel ? <mark key={index}>{part.text}</mark> : part.text,
+      )}
     </p>
   );
 }
@@ -85,6 +79,11 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
   const [example, setExample] = useState(0);
   const [thanked, setThanked] = useState(false);
   const [treeTitle, setTreeTitle] = useState(TREE_TITLES.unclear);
+
+  useEffect(() => {
+    const carried = takeCase();
+    if (carried) setText(carried);
+  }, []);
 
   const show = (next: Step) => {
     setStep(next);

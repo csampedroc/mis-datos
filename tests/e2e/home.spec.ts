@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { LABELS } from '../../src/lib/redact';
+import { CASE_LABEL, TRIAGE_URL, waitForHydration, watchCsp } from './helpers';
 
 const SITUATIONS = [
   { action: 'Pide que dejen de usar tus datos', path: '/solicitud/oposicion' },
@@ -6,6 +8,9 @@ const SITUATIONS = [
   { action: 'Pide saber qué datos tienen', path: '/solicitud/acceso' },
   { action: 'Pide que corrijan el registro', path: '/solicitud/rectificacion' },
 ];
+
+const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
+const WIDTHS = [320, 390, 768, 1024, 1280];
 
 for (const { action, path } of SITUATIONS) {
   test(`situation "${action}" opens ${path}`, async ({ page }) => {
@@ -17,23 +22,70 @@ for (const { action, path } of SITUATIONS) {
 
 test('the main button asks what to request in the assistant', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Elige qué quieres pedir' }).click();
+  await page.getByRole('link', { name: 'Escribe tu carta' }).click();
   await expect(page).toHaveURL('/asistente');
 });
 
-test('the secondary link opens Cuentame, which says an AI assistant reads the case', async ({
+test('the secondary link goes to the case box, which says an AI assistant reads it', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Cuéntanos qué pasó', exact: true }).click();
+  await page.getByRole('link', { name: 'Pregúntale al asistente' }).click();
+  await expect(page.getByLabel(CASE_LABEL)).toBeInViewport();
+  await expect(page.getByText(/Un asistente con inteligencia artificial/)).toBeVisible();
+});
+
+test('a case written on the home page waits in Cuentame, redacted and not sent', async ({
+  page,
+}) => {
+  const noCspViolations = watchCsp(page);
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.url() === TRIAGE_URL) sent.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByLabel(CASE_LABEL).fill(CASE);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+
   await expect(page).toHaveURL('/cuentame');
-  await expect(
-    page.getByText(/Un asistente con inteligencia artificial lee tu caso/),
-  ).toBeVisible();
+  await waitForHydration(page);
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
+  await expect(page.locator('mark')).toHaveText(LABELS.cedula);
+  expect(sent).toEqual([]);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  noCspViolations();
+});
+
+test('an empty case stays on the home page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('the next example changes the sample case and its answer', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const box = page.getByLabel(CASE_LABEL);
+  const first = await box.getAttribute('placeholder');
+  await page.getByRole('button', { name: 'Ver otro ejemplo' }).click();
+  await expect(box).not.toHaveAttribute('placeholder', first!);
+  const answer = page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' });
+  if (isMobile) await expect(answer).toBeHidden();
+  else await expect(answer).toBeVisible();
+});
+
+test('the home page never scrolls sideways', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, `at ${width} px`).toBe(0);
+  }
 });
 
 test('the home promises the time a real letter takes', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Tu carta a la empresa que usa tus datos, en un minuto/);
-  await expect(page.getByText('Escribe tu solicitud a la empresa en un minuto')).toBeVisible();
+  await expect(page.getByText('Toma un minuto. Es gratis y sin registrarte.')).toHaveCount(1);
 });
