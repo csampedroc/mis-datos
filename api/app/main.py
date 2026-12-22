@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from app.config import Settings
 from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
-from app.llm.cloudflare import configured_provider
+from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.metrics import (
     BUDGET_EXHAUSTED,
     INPUT,
@@ -87,7 +87,7 @@ def create_app(
     embedder: Embedder | None = None,
 ) -> FastAPI:
     config = settings or Settings()
-    llm = provider or configured_provider(config)
+    llm = provider or CloudflareWorkersAIProvider.from_settings(config)
 
     @asynccontextmanager
     async def load_model(app: FastAPI) -> AsyncIterator[None]:

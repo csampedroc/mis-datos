@@ -4,7 +4,7 @@ import psycopg
 import pytest
 
 from app.corpus import GUIDE, Chunk
-from app.rag.embed import prefixed
+from app.rag.embed import FastEmbedder
 from app.rag.evaluate import first_hit
 from app.rag.index import create_schema, index_chunks
 from app.rag.retrieve import (
@@ -111,7 +111,7 @@ def test_a_law_led_before_its_guide_keeps_its_own_similarity() -> None:
     ],
 )
 def test_prefixed_follows_the_model_convention(model: str, kind: str, expected: str) -> None:
-    assert prefixed(model, kind, ["hola"]) == [expected]
+    assert FastEmbedder.prefixed(model, kind, ["hola"]) == [expected]
 
 
 TOY = [

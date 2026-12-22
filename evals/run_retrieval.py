@@ -8,7 +8,7 @@ from statistics import mean
 import psycopg
 
 from app.config import Settings
-from app.llm.cloudflare import configured_provider
+from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import CASES_PATH, first_hit, load_cases
 from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, top_similarity
@@ -25,7 +25,7 @@ def main() -> None:
     args = parser.parse_args()
     settings = Settings()
     embedder = FastEmbedder(settings.embedding_model)
-    provider = configured_provider(settings) if args.rewrite else None
+    provider = CloudflareWorkersAIProvider.from_settings(settings) if args.rewrite else None
     if args.rewrite and provider is None:
         sys.exit("--rewrite needs the Cloudflare variables")
     cited = [c for c in load_cases(args.cases) if c.must_cite_any]
