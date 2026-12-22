@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from app.config import Settings
 from app.corpus import GUIDE
-from app.limits import SHORT_LIMIT
+from app.limits import RateLimiter
 from app.llm.base import AllowanceExhausted, Usage
 from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
 from app.metrics import STAGES
@@ -134,8 +134,8 @@ def test_triage_falls_back_with_its_reason_or_skips_the_model(
 
 @pytest.mark.integration
 def test_a_client_over_the_rate_limit_gets_a_fallback(database_url: str) -> None:
-    api = client(database_url, FakeProvider(*[VALID] * SHORT_LIMIT))
-    for _ in range(SHORT_LIMIT):
+    api = client(database_url, FakeProvider(*[VALID] * RateLimiter.SHORT_LIMIT))
+    for _ in range(RateLimiter.SHORT_LIMIT):
         api.post("/v1/triage", json={"description": DESCRIPTION})
 
     response = api.post("/v1/triage", json={"description": DESCRIPTION})

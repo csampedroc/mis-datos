@@ -3,14 +3,7 @@ from datetime import date
 
 import pytest
 
-from app.limits import (
-    DAILY_LIMIT,
-    DAY_SECONDS,
-    SHORT_LIMIT,
-    SHORT_WINDOW_SECONDS,
-    NeuronBudget,
-    RateLimiter,
-)
+from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import Usage
 
 CLIENT = "198.51.100.7"
@@ -42,10 +35,20 @@ def allowed(limiter: RateLimiter, clock: Clock, times: list[float], key: str = C
 @pytest.mark.parametrize(
     ("times", "expected"),
     [
-        ([0.0] * (SHORT_LIMIT + 1), SHORT_LIMIT),
-        ([0.0] * SHORT_LIMIT + [SHORT_WINDOW_SECONDS], SHORT_LIMIT + 1),
-        ([n * SHORT_WINDOW_SECONDS for n in range(DAILY_LIMIT + 1)], DAILY_LIMIT),
-        ([n * SHORT_WINDOW_SECONDS for n in range(DAILY_LIMIT)] + [DAY_SECONDS], DAILY_LIMIT + 1),
+        ([0.0] * (RateLimiter.SHORT_LIMIT + 1), RateLimiter.SHORT_LIMIT),
+        (
+            [0.0] * RateLimiter.SHORT_LIMIT + [RateLimiter.SHORT_WINDOW_SECONDS],
+            RateLimiter.SHORT_LIMIT + 1,
+        ),
+        (
+            [n * RateLimiter.SHORT_WINDOW_SECONDS for n in range(RateLimiter.DAILY_LIMIT + 1)],
+            RateLimiter.DAILY_LIMIT,
+        ),
+        (
+            [n * RateLimiter.SHORT_WINDOW_SECONDS for n in range(RateLimiter.DAILY_LIMIT)]
+            + [RateLimiter.DAY_SECONDS],
+            RateLimiter.DAILY_LIMIT + 1,
+        ),
     ],
     ids=["burst", "short-window-passes", "daily-cap", "next-day"],
 )
@@ -60,7 +63,7 @@ def test_a_client_gets_a_limited_number_of_requests_per_window(
 def test_clients_are_limited_separately() -> None:
     clock = Clock()
     limiter = RateLimiter(clock=clock)
-    allowed(limiter, clock, [0.0] * SHORT_LIMIT)
+    allowed(limiter, clock, [0.0] * RateLimiter.SHORT_LIMIT)
 
     assert limiter.allow(OTHER_CLIENT)
 
