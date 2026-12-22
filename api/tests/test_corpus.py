@@ -4,18 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.corpus import (
-    CORPUS_DIR,
-    GUIDE,
-    Amendment,
-    Source,
-    amend,
-    clean,
-    guide_chunks,
-    law_chunks,
-    load_chunks,
-    write_processed,
-)
+from app.corpus import GUIDE, Amendment, Chunk, Corpus, Source
 from app.rag.schema import RIGHT_IDS
 
 NOISE = [r"^\d{1,3}$", r"^Registro Oficial$"]
@@ -51,16 +40,16 @@ def source(**overrides: object) -> Source:
     ],
 )
 def test_clean_drops_noise_and_rebuilds_paragraphs(raw: str, expected: str) -> None:
-    assert clean(raw, NOISE) == expected
+    assert Source.clean(raw, NOISE) == expected
 
 
-def test_law_chunks_parse_number_title_and_metadata() -> None:
+def test_source_chunks_parse_number_title_and_metadata() -> None:
     text = (
         "Artículo 1.- Objeto.- Texto uno.\n"
         "Artículo 2.- Derecho de\nacceso.- El titular tiene derecho."
     )
 
-    chunks = law_chunks(source(), text)
+    chunks = source().chunks(text)
 
     assert [(c.chunk_id, c.article, c.title, c.rights) for c in chunks] == [
         ("lopdp-art-001", "Art. 1", "Objeto", []),
@@ -80,16 +69,16 @@ def test_law_chunks_parse_number_title_and_metadata() -> None:
     ],
     ids=["gap", "duplicate", "order"],
 )
-def test_law_chunks_reject_articles_that_differ_from_the_expected_list(text: str) -> None:
+def test_source_chunks_reject_articles_that_differ_from_the_expected_list(text: str) -> None:
     with pytest.raises(ValueError, match="articles"):
-        law_chunks(source(), text)
+        source().chunks(text)
 
 
 def test_long_article_is_split_by_paragraph_keeping_its_header() -> None:
     items = "\n".join(f"{n}) {'palabra ' * 350}fin." for n in range(1, 4))
     text = f"Artículo 1.- Objeto.- Lista:\n{items}\nArtículo 2.- Dos.- Dos."
 
-    chunks = law_chunks(source(), text)
+    chunks = source().chunks(text)
 
     parts = [c for c in chunks if c.article == "Art. 1"]
     assert [c.chunk_id for c in parts] == [
@@ -104,7 +93,7 @@ def test_long_article_is_split_by_paragraph_keeping_its_header() -> None:
 
 def test_amend_replaces_the_paragraph_and_records_the_reform() -> None:
     text = "Artículo 1.- Objeto.- Viejo.\nArtículo 2.- Dos.- Primero.\nSegundo inciso."
-    chunks = law_chunks(source(), text)
+    chunks = source().chunks(text)
     reform = Amendment(
         source="lopdp",
         article=2,
@@ -114,7 +103,7 @@ def test_amend_replaces_the_paragraph_and_records_the_reform() -> None:
         text="Artículo 2.- Dos.- Nuevo.",
     )
 
-    amended = amend(chunks, [reform])
+    amended = reform.apply(chunks)
 
     assert amended[0] == chunks[0]
     assert amended[1].text == "Artículo 2.- Dos.- Nuevo.\nSegundo inciso."
@@ -131,7 +120,7 @@ def test_guide_chunk_bridges_plain_words_to_its_law_article(tmp_path: Path) -> N
         encoding="utf-8",
     )
 
-    chunks = guide_chunks(tmp_path, "https://misdatos.ec/derechos/")
+    chunks = Chunk.from_guides(tmp_path, "https://misdatos.ec/derechos/")
 
     assert [(c.chunk_id, c.title, c.law_chunk_id, c.text) for c in chunks] == [
         (
@@ -150,23 +139,24 @@ def test_guide_chunk_bridges_plain_words_to_its_law_article(tmp_path: Path) -> N
 
 
 def test_write_processed_only_rewrites_changed_chunks(tmp_path: Path) -> None:
-    chunks = law_chunks(source(), "Artículo 1.- Objeto.- Uno.\nArtículo 2.- Dos.- Dos.")
-    stale = tmp_path / "lopdp" / "art-099.md"
-    stale.parent.mkdir()
+    chunks = source().chunks("Artículo 1.- Objeto.- Uno.\nArtículo 2.- Dos.- Dos.")
+    stale = tmp_path / Corpus.PROCESSED / "lopdp" / "art-099.md"
+    stale.parent.mkdir(parents=True)
     stale.write_text("old", encoding="utf-8")
 
-    first = write_processed(chunks, tmp_path)
-    second = write_processed(chunks, tmp_path)
+    corpus = Corpus(tmp_path)
+    first = corpus.write_processed(chunks)
+    second = corpus.write_processed(chunks)
 
     assert (first.written, first.removed) == (2, 1)
     assert (second.written, second.unchanged, second.removed) == (0, 2, 0)
-    page = (tmp_path / "lopdp" / "art-002.md").read_text(encoding="utf-8")
+    page = (tmp_path / Corpus.PROCESSED / "lopdp" / "art-002.md").read_text(encoding="utf-8")
     assert page.startswith("---\nchunk_id: lopdp-art-002\n")
     assert page.endswith("---\n\nArtículo 2.- Dos.- Dos.\n")
 
 
 def test_corpus_has_every_expected_article_once() -> None:
-    chunks = load_chunks(CORPUS_DIR)
+    chunks = Corpus().chunks()
 
     ids = Counter(c.chunk_id for c in chunks)
     assert [i for i, n in ids.items() if n > 1] == []
@@ -178,7 +168,7 @@ def test_corpus_has_every_expected_article_once() -> None:
 
 
 def test_each_right_maps_to_a_law_article_tagged_with_that_right() -> None:
-    chunks = {c.chunk_id: c for c in load_chunks(CORPUS_DIR)}
+    chunks = {c.chunk_id: c for c in Corpus().chunks()}
 
     articles = {g.rights[0]: chunks[g.law_chunk_id] for g in chunks.values() if g.law_chunk_id}
 
