@@ -1,628 +1,534 @@
 ---
-import Base from '../layouts/Base.astro';
-import Notices from '../components/Notices.astro';
-import calmFace from '../assets/faces/calm.svg?raw';
+import callsIcon from '../assets/situations/calls.svg?raw';
+import clinicIcon from '../assets/situations/clinic.svg?raw';
+import debtIcon from '../assets/situations/debt.svg?raw';
+import photoIcon from '../assets/situations/photo.svg?raw';
 import smileFace from '../assets/faces/smile.svg?raw';
-import solemnFace from '../assets/faces/solemn.svg?raw';
-import suspiciousFace from '../assets/faces/suspicious.svg?raw';
+import CaseBox from '../components/CaseBox.astro';
+import HeroScene from '../components/HeroScene.astro';
+import Notices from '../components/Notices.astro';
+import Base from '../layouts/Base.astro';
+import { loadCalculatorContent } from '../lib/content';
+import { formatDayMonth, monthThroughNextWeek, parseIsoDate, todayIso } from '../lib/dates';
+import { computeDeadline } from '../lib/deadlines';
+import { redact, redactedParts } from '../lib/redact';
+
+const EXAMPLE_RIGHT = 'oposicion';
+const EXAMPLE_CASE = 'Me llaman al 099 123 4567 y también me escriben a ana@correo.ec';
+const WEEKDAYS = [...'LMXJVSD'];
 
 const situations = [
   {
+    icon: callsIcon,
     quote:
       'Pana, me llaman a cada rato que gané un viaje, un premio, un curso… ¿De dónde sacaron mi número?',
     action: 'Pide que dejen de usar tus datos',
     href: '/solicitud/oposicion',
   },
   {
+    icon: photoIcon,
     quote: 'Una empresa publicó una foto mía en su página sin mi permiso.',
     action: 'Pide que la borren',
     href: '/solicitud/eliminacion',
   },
   {
+    icon: clinicIcon,
     quote: 'Oiga, la clínica dizque tiene mi historial guardado. ¿Puedo saber qué tienen de mí?',
     action: 'Pide saber qué datos tienen',
     href: '/solicitud/acceso',
   },
   {
+    icon: debtIcon,
     quote: 'Mijo, ya pagué la deuda, pero en la cooperativa sigo apareciendo como moroso.',
     action: 'Pide que corrijan el registro',
     href: '/solicitud/rectificacion',
   },
 ];
 
-const spam = [
-  { text: 'Estimado cliente, tiene un crédito PREAPROBADO de $3.000. Responda SÍ', time: '9:12' },
-  { text: '¿Sigue interesado? Últimas horas', time: '13:40' },
-  { text: 'Le llamamos y no contestó 😊', time: '18:05' },
-];
-
-const letterDate = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long' }).format(new Date());
-const arrowPath = 'M4 12.5c5-.6 10-.4 15 .2M14 7l5.5 5.6L14 18';
-const sparks = [
-  'M11.9 3.8c0.45 6.75 1.8 8.73 9 9c-6.75 0.45 -8.73 1.8 -9 9c-0.45 -6.75 -1.8 -8.73 -9 -9c6.75 -0.45 8.73 -1.8 9 -9Z',
-  'M3.9 2.5c0.2 3.07 0.82 3.98 4.1 4.1c-3.07 0.2 -3.98 0.82 -4.1 4.1c-0.2 -3.07 -0.82 -3.98 -4.1 -4.1c3.07 -0.2 3.98 -0.82 4.1 -4.1Z',
-  'M18.9 5.3c0.14 2.1 0.56 2.72 2.8 2.8c-2.1 0.14 -2.72 0.56 -2.8 2.8c-0.14 -2.1 -0.56 -2.72 -2.8 -2.8c2.1 -0.14 2.72 -0.56 2.8 -2.8Z',
-];
+const { rights, holidays } = await loadCalculatorContent();
+const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
+const sentOn = todayIso();
+const { prudent } = computeDeadline(rule, sentOn, holidays);
+const prudentDate = parseIsoDate(prudent);
+const prudentDay = prudentDate.getUTCDate();
+const monthName = new Intl.DateTimeFormat('es-EC', { month: 'long', timeZone: 'UTC' }).format(
+  prudentDate,
+);
 ---
 
 <Base
   title="Tu carta a la empresa que usa tus datos, en un minuto"
   description="Ejerce tus derechos de protección de datos personales en Ecuador: genera tu solicitud a una empresa, calcula el plazo y aprende a reclamar ante la SPDP."
   notice="none"
-  wide
+  landing
 >
   <section class="hero">
-    <div>
+    <div class="wrap">
       <h1>
-        Las empresas tienen tus datos.{' '}
-        <span class="mark">
-          Tú decides
-          <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M3 14c40-7 90-10 194-6"></path>
-          </svg>
-        </span>{' '}
-        qué hacen con ellos.
+        <span>Las empresas tienen tus datos.</span> <span>Tú decides qué hacen con ellos.</span>
       </h1>
-      <p class="lead">
-        Escribe tu solicitud a la empresa en un minuto, con la ley de tu lado. Gratis y sin
-        registrarte.
-      </p>
-      <a class="button start" href="/asistente">
-        Elige qué quieres pedir
-        <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-          <path d={arrowPath}></path>
-        </svg>
-      </a>
-      <a class="alt" href="/cuentame">
-        <svg class="spark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          {sparks.map((d) => (
-            <path d={d}></path>
-          ))}
-        </svg>
-        Cuéntanos qué pasó
-      </a>
-    </div>
-    <div
-      class="scene"
-      role="img"
-      aria-label="Una mujer recibe mensajes de una empresa a la que nunca dio su número y pregunta: ¿Y mis datos? Su solicitud para que dejen de usar sus datos queda lista para enviar, los mensajes quedan tachados y ella sonríe tranquila."
-    >
-      <div class="disc"></div>
-      <div class="peep">
-        <img src="/illustrations/peep.svg" alt="" width="750" height="1250" fetchpriority="high" />
-        <span class="face smile" set:html={smileFace} />
-        <span class="face solemn" set:html={solemnFace} />
-        <span class="face suspicious" set:html={suspiciousFace} />
-        <span class="face calm" set:html={calmFace} />
-      </div>
-      <p class="bubble">¿Y mis datos?</p>
-      <div class="chat">
-        <p class="from">+593 99 *** ****</p>
-        {spam.map(({ text, time }) => (
-          <p class="msg">
-            {text}
-            <span>{time}</span>
-          </p>
-        ))}
-      </div>
-      <p class="hand note-spam">nunca les di mi número…</p>
-      <div class="letter">
-        <p class="date">Quito, {letterDate}</p>
+      <div class="start">
+        <a class="button" href="/asistente">
+          Escribe tu carta
+        </a>
         <p>
-          Señores
-          <br />
-          Créditos Ejemplo S.A.
+          <span class="promise">Toma un minuto. Es gratis y sin registrarte.</span>{' '}
+          <a href="#asistente">¿No sabes qué pedir? Pregúntale al asistente</a>
         </p>
-        <p>
-          Yo, <u>Ana Torres</u>, con cédula <u>17xxxxxxxx</u>, solicito que dejen de usar mis datos
-          personales para enviarme publicidad.
-        </p>
-        <p>Atentamente,</p>
-        <span class="stamp">Lista para enviar</span>
       </div>
-      <p class="hand note-letter">mejor así ✓</p>
-      <script is:inline>
-        const scene = document.currentScript.closest('.scene');
-        const fullyVisible = 1;
-        if (
-          matchMedia('(prefers-reduced-motion: no-preference)').matches &&
-          'IntersectionObserver' in window
-        ) {
-          scene.classList.add('will-play');
-          new IntersectionObserver(
-            ([entry], observer) => {
-              if (entry.intersectionRatio < fullyVisible) return;
-              scene.classList.add('playing');
-              observer.disconnect();
-            },
-            { threshold: fullyVisible },
-          ).observe(scene.querySelector('.chat'));
-        }
-      </script>
+      <HeroScene />
     </div>
   </section>
 
-  <h2>¿Te pasó algo de esto?</h2>
-  <ul class="situations">
-    {situations.map(({ quote, action, href }) => (
-      <li>
-        <a href={href}>
-          <span class="quote">{quote}</span>
-          <span class="action">
-            {action}
-            <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path d={arrowPath} />
-            </svg>
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
-  <a class="more" href="/derechos">
-    Ver todos tus derechos
-  </a>
+  <div class="wrap">
+    <section class="first">
+      <h2>¿Te pasó algo de esto?</h2>
+      <ul class="situations">
+        {situations.map(({ icon, quote, action, href }) => (
+          <li>
+            <a href={href}>
+              <span class="icon" set:html={icon} />
+              <span class="quote">{quote}</span>
+              <strong>{action}</strong>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="more" href="/derechos">
+        Ver todos tus derechos
+      </a>
+    </section>
 
-  <h2>Así funciona</h2>
-  <ol class="flow">
-    <li>
-      <strong>Pide.</strong> Arma tu solicitud con su fundamento legal y la copia de tu cédula con
-      marca de agua, lista para enviar a la empresa.
-    </li>
-    <li>
-      <strong>Espera.</strong> <a href="/plazos">Calcula</a> hasta cuándo debe responder y añádelo a
-      tu calendario.
-    </li>
-    <li>
-      <strong>Sin respuesta.</strong> Si no responde o se niega,
-      <a href="/reclamar">presenta tu reclamo ante la SPDP</a>.
-    </li>
-  </ol>
+    <CaseBox />
+
+    <section class="after">
+      <h2>Y cuando ya tienes tu carta</h2>
+      <ol class="steps-after">
+        <li>
+          <div class="object email" aria-hidden="true">
+            <p>
+              <span>Para:</span> datos@creditos-ejemplo.ec
+            </p>
+            <p>
+              <span>Asunto:</span> Solicitud de oposición al tratamiento de mis datos personales
+            </p>
+            <p class="files">
+              <span>carta-firmada.pdf</span>
+              <span>cedula-con-marca-de-agua.pdf</span>
+            </p>
+          </div>
+          <p>
+            <strong>La mandas por correo.</strong> Va con su fundamento legal y la copia de tu
+            cédula con marca de agua, para que nadie la use en otra cosa.
+          </p>
+        </li>
+        <li>
+          <div class="object month" aria-hidden="true">
+            <p>
+              {monthName} {prudentDate.getUTCFullYear()}
+            </p>
+            <div class="days">
+              {WEEKDAYS.map((name) => (
+                <b>{name}</b>
+              ))}
+              {monthThroughNextWeek(prudent).map((day) => (
+                <span class:list={{ due: day === prudentDay }}>
+                  {day}
+                  {day === prudentDay && (
+                    <svg width="48" height="40" viewBox="0 0 48 40">
+                      <path d="M33 6C20 1 5 8 4 20c-1 11 12 16 23 15 12-1 19-9 17-18C42 8 31 4 20 6" />
+                    </svg>
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+          <p>
+            <strong>La empresa tiene un plazo.</strong> Si la envías el {formatDayMonth(sentOn)},
+            espera hasta el {formatDayMonth(prudent)}. <a href="/plazos">Calcula tu fecha</a>
+          </p>
+        </li>
+        <li>
+          <div class="object complaint" aria-hidden="true">
+            <p>
+              <b>Reclamo ante la SPDP</b>
+            </p>
+            <p>Créditos Ejemplo S.A. no respondió a mi solicitud dentro del plazo.</p>
+            <p>Adjunto: la carta y el correo con la fecha de envío.</p>
+          </div>
+          <p>
+            <strong>¿No responden o se niegan?</strong> Guarda el correo: es tu prueba para{' '}
+            <a href="/reclamar">reclamar ante la SPDP</a>.
+          </p>
+        </li>
+      </ol>
+    </section>
+  </div>
 
   <section class="privacy">
-    <h2>Tranqui, pana: no guardamos nada</h2>
-    <p>
-      Lo que escribes en los formularios se procesa solo en tu navegador: no lo enviamos a ningún
-      servidor ni lo guardamos. Si nos cuentas tu caso con tus palabras, solo enviamos esa
-      descripción, sin cédulas, correos ni teléfonos, y tampoco la guardamos.{' '}
-      <a href="/privacidad">Más sobre privacidad</a>.
-    </p>
+    <div class="wrap">
+      <div class="promise-text">
+        <h2>Tranqui, pana: no guardamos nada</h2>
+        <p>
+          Tu carta se arma en tu navegador y no sale de ahí. Si nos cuentas tu caso con tus
+          palabras, antes de enviarlo le quitamos cédulas, correos y teléfonos, y tampoco lo
+          guardamos.
+        </p>
+        <div class="compare">
+          <div>
+            <p>
+              <strong>Lo que escribes</strong>
+            </p>
+            <p class="object">{EXAMPLE_CASE}</p>
+          </div>
+          <div>
+            <p>
+              <strong>Lo que nos llega</strong>
+            </p>
+            <p class="object">
+              {redactedParts(redact(EXAMPLE_CASE)).map(({ text, isLabel }) =>
+                isLabel ? <mark>{text}</mark> : text,
+              )}
+            </p>
+          </div>
+        </div>
+        <a class="more" href="/privacidad">
+          Más sobre privacidad
+        </a>
+      </div>
+      <div class="friend" aria-hidden="true">
+        <img src="/illustrations/peep.svg" alt="" width="880" height="1280" loading="lazy" />
+        <span set:html={smileFace} />
+      </div>
+    </div>
   </section>
 
-  <Notices />
+  <div class="wrap">
+    <Notices />
+  </div>
 </Base>
 
 <style>
   .hero {
-    display: grid;
-    gap: 2.5rem;
-    align-items: center;
-    padding: 1.5rem 0 1rem;
+    background: var(--color-sun);
+    border-bottom: 3px solid var(--color-text);
   }
 
   h1 {
-    font-size: clamp(2.4rem, 6.2vw, 4.25rem);
-    line-height: 1.02;
+    margin: 0;
+    padding-top: clamp(0.5rem, 2vw, 1.75rem);
+    font-size: clamp(2.3rem, 5.5vw, 4.25rem);
+    line-height: 1;
     letter-spacing: -0.035em;
-    margin: 0 0 1.25rem;
   }
 
-  .mark {
-    position: relative;
-    white-space: nowrap;
-  }
-
-  .mark svg {
-    position: absolute;
-    left: -2%;
-    bottom: -0.18em;
-    width: 104%;
-    height: 0.42em;
-    fill: none;
-    stroke: var(--color-marker);
-    stroke-width: 7;
-    stroke-linecap: round;
-  }
-
-  h2 {
-    font-size: clamp(1.75rem, 3.4vw, 2.25rem);
-    margin: 2.5rem 0 1.25rem;
-  }
-
-  .lead {
-    font-size: 1.375rem;
-    color: var(--color-muted);
-    max-width: 34ch;
-    margin: 0 0 2rem;
+  h1 span {
+    display: block;
   }
 
   .start {
-    font-size: 1.25rem;
-    padding: 1rem 1.5rem;
-  }
-
-  .arrow {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .alt {
     display: flex;
-    gap: 0.4rem;
+    flex-wrap: wrap;
     align-items: center;
-    width: fit-content;
-    min-height: var(--min-target);
-    margin-top: 0.5rem;
-    font-size: 1.0625rem;
+    gap: 0.6rem 1.75rem;
+    margin: clamp(1rem, 1.7vw, 1.4rem) 0 clamp(1.25rem, 2.3vw, 1.9rem);
   }
 
-  .spark {
-    flex: none;
-    fill: var(--color-spark);
+  .start .button {
+    min-height: 3.5rem;
+    padding: 0 1.6rem;
+    font-size: 1.25rem;
   }
 
-  .scene {
-    position: relative;
-    pointer-events: none;
-    width: 100%;
-    max-width: 24rem;
-    aspect-ratio: 1;
-    justify-self: center;
-  }
-
-  .disc {
-    position: absolute;
-    inset: 12% 4% 0 18%;
-    border-radius: 50%;
-    background: var(--color-primary-soft);
-  }
-
-  .peep {
-    position: absolute;
-    left: 18%;
-    bottom: 0;
-    width: 70%;
-    --art-left: 250;
-    --art-top: 100;
-    --art-width: 750;
-    --art-height: 1250;
-    aspect-ratio: var(--art-width) / var(--art-height);
-  }
-
-  .peep img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .face {
-    --face-x: 531;
-    --face-y: 366;
-    --face-width: 289;
-    --face-height: 293;
-    position: absolute;
-    left: calc((var(--face-x) - var(--art-left)) / var(--art-width) * 100%);
-    top: calc((var(--face-y) - var(--art-top)) / var(--art-height) * 100%);
-    width: calc(var(--face-width) / var(--art-width) * 100%);
-    height: calc(var(--face-height) / var(--art-height) * 100%);
-  }
-
-  .face :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .smile,
-  .solemn,
-  .suspicious {
-    opacity: 0;
-  }
-
-  .bubble {
-    position: absolute;
-    right: 0;
-    top: 2%;
+  .start p {
+    max-width: 44ch;
     margin: 0;
-    background: var(--color-bg);
-    border: 3px solid var(--color-text);
-    border-radius: 22px;
-    padding: 0.55rem 1rem;
-    font: 800 clamp(1.2rem, 2.6vw, 1.6rem) / 1.1 var(--font-display);
-    letter-spacing: -0.02em;
   }
 
-  .bubble::after {
-    content: '';
-    position: absolute;
-    left: 22%;
-    bottom: -14px;
-    width: 22px;
-    height: 22px;
-    background: var(--color-bg);
-    border-right: 3px solid var(--color-text);
-    border-bottom: 3px solid var(--color-text);
-    transform: rotate(45deg) skew(8deg, 8deg);
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.875rem, 3.4vw, 2.625rem);
+    line-height: 1.08;
   }
 
-  .chat {
-    position: absolute;
-    left: 0;
-    top: 26%;
-    width: 46%;
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .from {
-    justify-self: start;
-    margin: 0 0 0.1rem;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: var(--color-bg);
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--color-muted);
-  }
-
-  .msg {
-    text-decoration: line-through 2px var(--color-action);
-    margin: 0;
-    background: var(--color-bg);
-    border: 2px solid var(--color-text);
-    border-radius: var(--radius-paper) var(--radius) var(--radius) var(--radius);
-    padding: 0.4rem 0.6rem 0.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    box-shadow: var(--shadow-paper);
-  }
-
-  .msg span {
-    display: block;
-    text-align: right;
-    font-size: 0.6875rem;
-    color: var(--color-muted);
-  }
-
-  .hand {
-    display: none;
-    position: absolute;
-    margin: 0;
-    font: 600 1.5rem / 0.95 var(--font-hand);
-    color: var(--color-action);
-  }
-
-  .note-spam {
-    left: -9%;
-    top: 74%;
-    max-width: 6.5em;
-    transform: rotate(-4deg);
-  }
-
-  .note-letter {
-    right: -2%;
-    top: 53%;
-    transform: rotate(-6deg);
-  }
-
-  .letter {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 48%;
-    background: var(--color-bg);
-    border: 2px solid var(--color-text);
-    border-radius: var(--radius-paper);
-    padding: 0.8rem 0.85rem 1.2rem;
-    transform: rotate(4deg);
-    box-shadow: var(--shadow-paper);
-    font: 400 0.6875rem / 1.35 var(--font-letter);
-  }
-
-  .letter p {
-    margin: 0 0 0.45rem;
-  }
-
-  .letter .date {
-    text-align: right;
-    color: var(--color-muted);
-  }
-
-  .letter u {
-    text-decoration-color: var(--color-marker);
-    text-decoration-thickness: 2px;
-  }
-
-  .stamp {
-    position: absolute;
-    right: -0.6rem;
-    bottom: -0.7rem;
-    background: var(--color-action);
-    color: var(--color-bg);
-    font: 800 0.6875rem / 1 var(--font-display);
-    padding: 0.35rem 0.5rem;
-    border-radius: 999px;
-    transform: rotate(-8deg);
+  .first {
+    padding-top: clamp(3.25rem, 6vw, 5.25rem);
   }
 
   .situations {
     list-style: none;
-    padding: 0;
     margin: 0;
-    border-top: 2px solid var(--color-text);
+    padding: 0;
+    border-top: 3px solid var(--color-text);
   }
 
   .situations a {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.35rem 1rem;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-text);
+    grid-template-columns: 3.375rem 1fr;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--color-rule);
     text-decoration: none;
   }
 
-  .situations a::before {
-    content: '“';
-    grid-row: 1 / span 2;
-    font: 800 3.25rem / 0.8 var(--font-display);
-    color: var(--color-marker);
+  .icon {
+    grid-row: span 2;
+    align-self: start;
+    margin-top: 0.125rem;
+  }
+
+  .icon :global(svg) {
+    display: block;
+    width: 100%;
+    overflow: visible;
   }
 
   .quote {
-    font-size: 1.25rem;
+    max-width: 30em;
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    line-height: 1.35;
+    color: var(--color-text);
   }
 
-  .action {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 1.0625rem;
-  }
-
-  .situations a:hover .quote {
-    background: linear-gradient(transparent 60%, var(--color-sun) 60%);
+  .situations strong {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
   }
 
   .more {
     display: inline-flex;
     align-items: center;
     min-height: var(--min-target);
-    margin-top: 0.75rem;
+    margin-top: 0.6rem;
     font-weight: 700;
   }
 
-  .flow,
+  .after {
+    padding: clamp(3rem, 6vw, 5rem) 0 clamp(3.5rem, 7vw, 5.75rem);
+  }
+
+  .steps-after {
+    display: grid;
+    gap: 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps-after li > p {
+    max-width: 38ch;
+    margin: 0;
+  }
+
+  .object {
+    border: 2.5px solid var(--color-text);
+    border-radius: var(--radius-paper);
+    background: var(--color-bg);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .steps-after .object,
+  .promise,
+  .compare,
+  .friend {
+    display: none;
+  }
+
+  .object p {
+    margin: 0;
+  }
+
+  .email p {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .email p > span {
+    color: var(--color-muted);
+  }
+
+  .email .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 0;
+  }
+
+  .email .files span {
+    padding: 0.3rem 0.6rem;
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius-paper);
+    color: inherit;
+  }
+
+  .month {
+    max-width: 20rem;
+    padding: 0.6rem 0.875rem 0.75rem;
+    border-top-width: 14px;
+  }
+
+  .month > p {
+    margin-bottom: 0.4rem;
+    font: 800 1.25rem / 1.2 var(--font-display);
+  }
+
+  .month > p::first-letter {
+    text-transform: uppercase;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+    line-height: 1.9;
+  }
+
+  .days b {
+    color: var(--color-muted);
+  }
+
+  .due {
+    position: relative;
+    font-weight: 700;
+  }
+
+  .due svg {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    fill: none;
+    stroke: var(--color-action);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .complaint {
+    padding: 1rem 1.1rem;
+    font-family: var(--font-letter);
+  }
+
+  .complaint p + p {
+    margin-top: 0.6rem;
+  }
+
+  .complaint p:last-child {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
   .privacy {
-    max-width: var(--max-width);
+    background: var(--color-sun);
+    border-block: 3px solid var(--color-text);
   }
 
-  .flow {
-    padding-left: 1.5rem;
-  }
-
-  .flow li {
-    margin-bottom: 0.75rem;
-  }
-
-  .flow li::marker {
-    font: 800 1.25rem var(--font-display);
-    color: var(--color-action);
-  }
-
-  .privacy {
-    margin-top: 3rem;
-    padding-left: 1rem;
-    border-left: 6px solid var(--color-primary);
+  .promise-text {
+    padding: clamp(2.75rem, 5vw, 4.25rem) 0;
   }
 
   .privacy h2 {
-    margin-top: 0;
+    margin-bottom: 0.875rem;
+    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+    line-height: 1.03;
   }
 
-  @media (min-width: 54rem) {
-    .hero {
-      grid-template-columns: 1.05fr 0.95fr;
-      padding-top: 3rem;
+  .privacy p {
+    max-width: 58ch;
+    margin: 0;
+  }
+
+  .compare {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .compare .object {
+    margin-top: 0.4rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-paper) 16px 16px 16px;
+    font-size: 1.125rem;
+  }
+
+  .compare mark {
+    padding: 0 0.3rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .friend {
+    position: relative;
+    height: 25rem;
+    overflow: hidden;
+  }
+
+  .friend img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .friend span {
+    position: absolute;
+    left: 46.7%;
+    top: 6.25rem;
+    width: 32.84%;
+  }
+
+  .friend :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (hover: hover) {
+    .situations a:hover .quote {
+      background: linear-gradient(transparent 60%, var(--color-sun) 60%);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .situations a {
+      grid-template-columns: 4.5rem 1fr 18rem;
+      gap: 1.75rem;
+      padding: 1.125rem 0;
     }
 
-    .scene {
-      max-width: 30rem;
+    .icon {
+      grid-row: auto;
+      margin-top: 0;
     }
 
-    .chat {
-      left: -4%;
+    .promise {
+      display: inline;
     }
 
-    .letter {
-      right: -6%;
+    .steps-after {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 2.75rem;
     }
 
-    .hand {
+    .steps-after .object {
       display: block;
+      margin-bottom: 1.125rem;
+    }
+
+    .compare {
+      display: grid;
     }
   }
 
-  .will-play {
-    --first-message-at: 0.8s;
-    --message-gap: 1.7s;
-    --question-at: 5.1s;
-    --letter-at: 6s;
-    --resolve-at: 6.9s;
-    --strike-gap: 0.3s;
-    --scene-arrive: 600ms;
-    --face-swap: 0s;
-    --second-message-at: calc(var(--first-message-at) + var(--message-gap));
-    --third-message-at: calc(var(--first-message-at) + var(--message-gap) * 2);
-  }
+  @media (min-width: 64rem) {
+    .privacy .wrap {
+      display: grid;
+      grid-template-columns: 1fr 20.625rem;
+      gap: 3.5rem;
+      align-items: end;
+    }
 
-  .will-play .msg {
-    --arrive-at: var(--first-message-at);
-    --strike-at: var(--resolve-at);
-    animation:
-      arrive var(--scene-arrive) var(--motion-settle) var(--arrive-at) backwards,
-      strike var(--scene-arrive) var(--motion-settle) var(--strike-at) backwards;
-  }
-
-  .will-play .msg:nth-child(3) {
-    --arrive-at: var(--second-message-at);
-    --strike-at: calc(var(--resolve-at) + var(--strike-gap));
-  }
-
-  .will-play .msg:nth-child(4) {
-    --arrive-at: var(--third-message-at);
-    --strike-at: calc(var(--resolve-at) + var(--strike-gap) * 2);
-  }
-
-  .will-play .bubble,
-  .will-play .note-spam {
-    animation: appear var(--scene-arrive) var(--motion-settle) var(--question-at) backwards;
-  }
-
-  .will-play .letter {
-    animation: appear var(--scene-arrive) var(--motion-settle) var(--letter-at) backwards;
-  }
-
-  .will-play .stamp,
-  .will-play .note-letter {
-    animation: appear var(--scene-arrive) var(--motion-settle) var(--resolve-at) backwards;
-  }
-
-  .will-play .smile {
-    animation: vanish var(--face-swap) var(--second-message-at) backwards;
-  }
-
-  .will-play .solemn {
-    animation:
-      appear var(--face-swap) var(--second-message-at) both,
-      vanish var(--face-swap) var(--third-message-at) forwards;
-  }
-
-  .will-play .suspicious {
-    animation:
-      appear var(--face-swap) var(--third-message-at) both,
-      vanish var(--face-swap) var(--resolve-at) forwards;
-  }
-
-  .will-play .calm {
-    animation: appear var(--face-swap) var(--resolve-at) backwards;
-  }
-
-  .will-play :is(.msg, .bubble, .note-spam, .letter, .stamp, .note-letter, .face) {
-    animation-play-state: paused;
-  }
-
-  .playing :is(.msg, .bubble, .note-spam, .letter, .stamp, .note-letter, .face) {
-    animation-play-state: running;
-  }
-
-  @keyframes strike {
-    from {
-      text-decoration-color: transparent;
+    .friend {
+      display: block;
     }
   }
 </style>
