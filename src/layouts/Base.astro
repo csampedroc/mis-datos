@@ -12,6 +12,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Landing layouts use the wide column; reading pages keep the text measure. */
   wide?: boolean;
+  /** The home page: sun header and full-width bands; sections use .wrap for the column. */
+  landing?: boolean;
   /** Preload the handwriting font when a hand note sits above the fold. */
   handwriting?: boolean;
   /** Pages search engines must not index, such as the 404. */
@@ -24,11 +26,12 @@ const {
   notice = 'legal',
   jsonLd,
   wide = false,
+  landing = false,
   handwriting = false,
   noindex = false,
 } = Astro.props;
 const brand = '¿Y mis datos?';
-const themeColor = '#f6f1e7';
+const themeColor = landing ? '#ffd84d' : '#f6f1e7';
 const navLinks = [
   { href: '/cuentame', label: 'Solicitud' },
   { href: '/derechos', label: 'Tus derechos' },
@@ -46,7 +49,7 @@ const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
 ---
 
 <!doctype html>
-<html lang="es-EC">
+<html lang="es-EC" class:list={{ landing }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

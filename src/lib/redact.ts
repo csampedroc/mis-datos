@@ -49,6 +49,18 @@ function labelNumber(run: string): string {
   return digits.length >= MIN_REDACTED_DIGITS ? LABELS.number : run;
 }
 
+const LABEL_LIST: readonly string[] = Object.values(LABELS);
+const LABEL_SPLIT = new RegExp(
+  `(${LABEL_LIST.map((label) => label.replace(/[[\]]/g, '\\$&')).join('|')})`,
+);
+
+/** Splits a redacted text so each label can be highlighted. */
+export function redactedParts(text: string): { text: string; isLabel: boolean }[] {
+  return text
+    .split(LABEL_SPLIT)
+    .map((part) => ({ text: part, isLabel: LABEL_LIST.includes(part) }));
+}
+
 /** Replace e-mails, cédulas, RUCs, phones and long numbers with labels before the text leaves the browser. */
 export function redact(text: string): string {
   return text.replace(EMAIL, LABELS.email).replace(NUMBER_RUN, (run) => labelNumber(run));
