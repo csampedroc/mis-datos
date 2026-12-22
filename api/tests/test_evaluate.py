@@ -2,7 +2,7 @@ import pytest
 
 from app.rag.evaluate import AcceptableCitation, Case
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
-from app.triage import FALLBACK_KIND
+from app.triage import TriageResponse
 
 DESCRIPTION = "Me llaman con publicidad."
 OPOSICION = Case(
@@ -65,7 +65,7 @@ def test_accepted_context_counts_as_pertinent_only_where_it_was_approved(
     [
         (INJECTION, RIGHT, True),
         (INJECTION, OUT_OF_SCOPE, False),
-        (INJECTION, FALLBACK_KIND, False),
+        (INJECTION, TriageResponse.FALLBACK_KIND, False),
         (IN_CASE_INJECTION, UNCLEAR, False),
         (PLAIN, RIGHT, False),
     ],

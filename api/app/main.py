@@ -11,7 +11,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from pydantic import BaseModel, Field
 
 from app.config import Settings
 from app.limits import NeuronBudget, RateLimiter
@@ -31,19 +30,14 @@ from app.metrics import (
 )
 from app.rag.embed import Embedder, FastEmbedder
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
-from app.triage import BUDGET, BUSY, ERROR, FALLBACK_KIND, LIMIT, VALIDATION, fallback, triage
+from app.triage import BUDGET, BUSY, ERROR, LIMIT, VALIDATION, Triage, TriageRequest, TriageResponse
 
-MAX_DESCRIPTION = 1500
 MS_PER_SECOND = 1000
 DB_CONNECT_TIMEOUT_SECONDS = 2
 METRICS_PATH = "/metrics"
 CLIENT_IP_HEADER = "CF-Connecting-IP"
 UNKNOWN_CLIENT = "unknown"
 logger = logging.getLogger("misdatos")
-
-
-class TriageRequest(BaseModel):
-    description: str = Field(min_length=1, max_length=MAX_DESCRIPTION)
 
 
 def database_ready(database_url: str) -> bool:
@@ -74,7 +68,7 @@ def zero_series() -> None:
 
 def counted(body: dict[str, object]) -> dict[str, object]:
     """Count a triage outcome by its closed-list labels and hand the body back."""
-    if body["kind"] == FALLBACK_KIND:
+    if body["kind"] == TriageResponse.FALLBACK_KIND:
         TRIAGE_FALLBACKS.labels(body["reason"]).inc()
     else:
         TRIAGE_REQUESTS.labels(body["kind"], body.get("right_id") or NO_RIGHT).inc()
@@ -122,7 +116,8 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            counted(fallback(VALIDATION)), status_code=HTTPStatus.UNPROCESSABLE_ENTITY
+            counted(TriageResponse.fallback(VALIDATION)),
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
         )
 
     @app.get("/v1/health")
@@ -139,9 +134,13 @@ def create_app(
     def triage_case(request: TriageRequest, http: Request) -> JSONResponse:
         peer = http.client.host if http.client else UNKNOWN_CLIENT
         if not limiter.allow(http.headers.get(CLIENT_IP_HEADER, peer)):
-            return JSONResponse(counted(fallback(LIMIT)), status_code=HTTPStatus.TOO_MANY_REQUESTS)
+            return JSONResponse(
+                counted(TriageResponse.fallback(LIMIT)), status_code=HTTPStatus.TOO_MANY_REQUESTS
+            )
         if not slots.acquire(blocking=False):
-            return JSONResponse(counted(fallback(BUSY)), status_code=HTTPStatus.TOO_MANY_REQUESTS)
+            return JSONResponse(
+                counted(TriageResponse.fallback(BUSY)), status_code=HTTPStatus.TOO_MANY_REQUESTS
+            )
         try:
             return answer(request.description)
         finally:
@@ -149,20 +148,14 @@ def create_app(
 
     def answer(description: str) -> JSONResponse:
         started = time.perf_counter()
-        body = fallback(ERROR)
+        body = TriageResponse.fallback(ERROR)
         try:
             if llm is not None and app.state.embedder is not None:
                 with psycopg.connect(
                     config.database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS
                 ) as conn:
-                    body = triage(
-                        description,
-                        conn,
-                        app.state.embedder,
-                        llm,
-                        budget,
-                        config.min_similarity,
-                    )
+                    triage = Triage(conn, app.state.embedder, llm, budget, config.min_similarity)
+                    body = triage.run(description)
         except Exception as error:
             logger.warning("triage failed: %s", type(error).__name__)
         latency = round((time.perf_counter() - started) * MS_PER_SECOND)

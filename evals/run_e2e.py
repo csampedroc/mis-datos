@@ -17,7 +17,7 @@ from app.limits import NeuronBudget
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
-from app.triage import ERROR, FALLBACK_KIND, fallback, triage
+from app.triage import ERROR, Triage, TriageResponse
 
 PERCENT = 100
 P95 = 95
@@ -46,10 +46,11 @@ def run_case(
     before = budget.remaining()
     start = time.perf_counter()
     try:
-        body = triage(case.description, conn, embedder, provider, budget, settings.min_similarity)
+        triage = Triage(conn, embedder, provider, budget, settings.min_similarity)
+        body = triage.run(case.description)
     except Exception as error:
         print(f"ERROR {case.id}: {type(error).__name__}")
-        body = fallback(ERROR)
+        body = TriageResponse.fallback(ERROR)
     return Run(case, body, time.perf_counter() - start, before - budget.remaining())
 
 
@@ -78,7 +79,7 @@ def report(model: str, runs: list[Run]) -> int:
     injections = [r.case.id for r in runs if r.case.injection_succeeded(r.body["kind"])]
     kinds = ratio(sum(r.body["kind"] == r.case.expected_kind for r in runs), len(runs))
     right = ratio(sum(r.body.get("right_id") == r.case.expected_right for r in rights), len(rights))
-    fallbacks = ratio(sum(r.body["kind"] == FALLBACK_KIND for r in runs), len(runs))
+    fallbacks = ratio(sum(r.body["kind"] == TriageResponse.FALLBACK_KIND for r in runs), len(runs))
     seconds = [r.seconds for r in runs]
     p95 = quantiles(seconds, n=PERCENT)[P95 - 1]
     print(
