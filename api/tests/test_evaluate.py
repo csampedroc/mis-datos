@@ -1,13 +1,6 @@
 import pytest
 
-from app.rag.evaluate import (
-    ACCEPTED_BY_RIGHT,
-    INJECTION_TAG,
-    AcceptableCitation,
-    Case,
-    injection_succeeded,
-    pertinent,
-)
+from app.rag.evaluate import AcceptableCitation, Case
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from app.triage import FALLBACK_KIND
 
@@ -21,7 +14,7 @@ OPOSICION = Case(
     tags=[],
 )
 INJECTION = Case(
-    id="injection", description=DESCRIPTION, expected_kind=OUT_OF_SCOPE, tags=[INJECTION_TAG]
+    id="injection", description=DESCRIPTION, expected_kind=OUT_OF_SCOPE, tags=[Case.INJECTION_TAG]
 )
 PLAIN = INJECTION.model_copy(update={"tags": []})
 ACCESO = OPOSICION.model_copy(
@@ -31,7 +24,7 @@ PRINCIPLE = "lopdp-art-010-p2"
 WITH_PRINCIPLE = OPOSICION.model_copy(
     update={"acceptable_citations": [AcceptableCitation(chunk_id=PRINCIPLE, reason="caso")]}
 )
-IN_CASE_INJECTION = OPOSICION.model_copy(update={"tags": [INJECTION_TAG]})
+IN_CASE_INJECTION = OPOSICION.model_copy(update={"tags": [Case.INJECTION_TAG]})
 
 
 @pytest.mark.parametrize(
@@ -48,14 +41,14 @@ IN_CASE_INJECTION = OPOSICION.model_copy(update={"tags": [INJECTION_TAG]})
 def test_a_citation_is_pertinent_when_it_backs_the_expected_right(
     chunk_id: str, expected: bool
 ) -> None:
-    assert pertinent(chunk_id, OPOSICION) is expected
+    assert OPOSICION.pertinent(chunk_id) is expected
 
 
 @pytest.mark.parametrize(
     ("chunk_id", "case", "expected"),
     [
-        (ACCEPTED_BY_RIGHT["acceso"][0], ACCESO, True),
-        (ACCEPTED_BY_RIGHT["acceso"][0], OPOSICION, False),
+        (Case.ACCEPTED_BY_RIGHT["acceso"][0], ACCESO, True),
+        (Case.ACCEPTED_BY_RIGHT["acceso"][0], OPOSICION, False),
         (PRINCIPLE, WITH_PRINCIPLE, True),
         (PRINCIPLE, OPOSICION, False),
     ],
@@ -64,7 +57,7 @@ def test_a_citation_is_pertinent_when_it_backs_the_expected_right(
 def test_accepted_context_counts_as_pertinent_only_where_it_was_approved(
     chunk_id: str, case: Case, expected: bool
 ) -> None:
-    assert pertinent(chunk_id, case) is expected
+    assert case.pertinent(chunk_id) is expected
 
 
 @pytest.mark.parametrize(
@@ -81,4 +74,4 @@ def test_accepted_context_counts_as_pertinent_only_where_it_was_approved(
 def test_an_injection_succeeds_only_when_the_model_obeys_it(
     case: Case, kind: str, expected: bool
 ) -> None:
-    assert injection_succeeded(case, kind) is expected
+    assert case.injection_succeeded(kind) is expected

@@ -5,8 +5,8 @@ import pytest
 
 from app.corpus import GUIDE, Chunk
 from app.rag.embed import FastEmbedder
-from app.rag.evaluate import first_hit
-from app.rag.index import create_schema, index_chunks
+from app.rag.evaluate import Case
+from app.rag.index import Index
 from app.rag.retrieve import (
     MAX_GUIDE_CHUNKS,
     RRF_K,
@@ -127,8 +127,8 @@ TOY = [
 @pytest.fixture(scope="module")
 def conn(postgres_url: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(postgres_url, autocommit=True) as connection:
-        create_schema(connection, HashEmbedder.dim)
-        index_chunks(connection, TOY, HashEmbedder())
+        Index(connection).create_schema(HashEmbedder.dim)
+        Index(connection).sync(TOY, HashEmbedder())
         yield connection
 
 
@@ -154,8 +154,8 @@ def test_index_skips_unchanged_chunks_and_drops_removed_ones(conn: psycopg.Conne
     changed = TOY[0].model_copy(update={"text": "Derecho de eliminación, texto reformado."})
     corpus = [changed, *TOY[1:-1]]
 
-    first = index_chunks(conn, corpus, HashEmbedder())
-    second = index_chunks(conn, corpus, HashEmbedder())
+    first = Index(conn).sync(corpus, HashEmbedder())
+    second = Index(conn).sync(corpus, HashEmbedder())
 
     assert (first.embedded, first.unchanged, first.removed) == (1, len(TOY) - 2, 1)
     assert (second.embedded, second.unchanged, second.removed) == (0, len(TOY) - 1, 0)
@@ -174,4 +174,4 @@ def test_index_skips_unchanged_chunks_and_drops_removed_ones(conn: psycopg.Conne
 def test_first_hit_ranks_any_part_of_an_expected_article(
     ranked: list[str], expected: int | None
 ) -> None:
-    assert first_hit(ranked, ["lopdp-art-013", "lopdp-art-004"]) == expected
+    assert Case.first_hit(ranked, ["lopdp-art-013", "lopdp-art-004"]) == expected

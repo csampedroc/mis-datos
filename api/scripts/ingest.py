@@ -8,7 +8,7 @@ import psycopg
 from app.config import Settings
 from app.corpus import GUIDE, Corpus
 from app.rag.embed import FastEmbedder
-from app.rag.index import create_schema, index_chunks
+from app.rag.index import Index
 
 
 def main() -> None:
@@ -29,8 +29,8 @@ def main() -> None:
         settings = Settings()
         embedder = FastEmbedder(settings.embedding_model)
         with psycopg.connect(settings.database_url, autocommit=True) as conn:
-            create_schema(conn, embedder.dim)
-            done = index_chunks(conn, chunks, embedder)
+            Index(conn).create_schema(embedder.dim)
+            done = Index(conn).sync(chunks, embedder)
         print(
             f"index: {done.embedded} embedded, {done.unchanged} unchanged, {done.removed} removed"
         )

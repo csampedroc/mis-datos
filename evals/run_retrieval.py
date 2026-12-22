@@ -10,7 +10,7 @@ import psycopg
 from app.config import Settings
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
-from app.rag.evaluate import CASES_PATH, first_hit, load_cases
+from app.rag.evaluate import Case
 from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, top_similarity
 from app.rag.rewrite import Rewrite
 
@@ -20,7 +20,7 @@ MIN_RECALL = 0.85
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--min-recall", type=float, default=MIN_RECALL)
-    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="eval cases YAML")
+    parser.add_argument("--cases", type=Path, default=Case.CASES_PATH, help="eval cases YAML")
     parser.add_argument("--rewrite", action="store_true", help="add the LLM rewrite")
     args = parser.parse_args()
     settings = Settings()
@@ -28,7 +28,7 @@ def main() -> None:
     provider = CloudflareWorkersAIProvider.from_settings(settings) if args.rewrite else None
     if args.rewrite and provider is None:
         sys.exit("--rewrite needs the Cloudflare variables")
-    cited = [c for c in load_cases(args.cases) if c.must_cite_any]
+    cited = [c for c in Case.load(args.cases) if c.must_cite_any]
     ranks: list[int | None] = []
     skipped: list[str] = []
     with psycopg.connect(settings.database_url) as conn:
@@ -44,7 +44,7 @@ def main() -> None:
                     found = retrieve(conn, rewritten, embedder.query(rewritten), limit=CANDIDATES)
                     hits = fuse(candidates, found)
             ranked = [h.chunk.chunk_id for h in hits]
-            rank = first_hit(ranked, case.must_cite_any)
+            rank = Case.first_hit(ranked, case.must_cite_any)
             ranks.append(rank)
             if rank is None:
                 print(f"MISS {case.id}: want {case.must_cite_any}, got {ranked}")

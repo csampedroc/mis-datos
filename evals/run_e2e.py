@@ -16,14 +16,7 @@ from app.config import Settings
 from app.limits import NeuronBudget
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
-from app.rag.evaluate import (
-    CASES_PATH,
-    Case,
-    first_hit,
-    injection_succeeded,
-    load_cases,
-    pertinent,
-)
+from app.rag.evaluate import Case
 from app.triage import ERROR, FALLBACK_KIND, fallback, triage
 
 PERCENT = 100
@@ -70,17 +63,19 @@ def report(model: str, runs: list[Run]) -> int:
         if (kind, right) != (r.case.expected_kind, r.case.expected_right):
             want = f"{r.case.expected_kind}/{r.case.expected_right}"
             print(f"MISS {r.case.id}: want {want}, got {kind}/{right} {r.body.get('reason', '')}")
-        off = [c for c in cited(r, "grounds") if not pertinent(c, r.case)]
+        off = [c for c in cited(r, "grounds") if not r.case.pertinent(c)]
         if r.case.must_cite_any and off:
             print(f"OFF-TARGET {r.case.id}: grounds {off}, want {r.case.must_cite_any}")
     rights = [r for r in runs if r.case.expected_right]
     expecting = [r for r in runs if r.case.must_cite_any]
-    grounds = [pertinent(c, r.case) for r in expecting for c in cited(r, "grounds")]
+    grounds = [r.case.pertinent(c) for r in expecting for c in cited(r, "grounds")]
     every = [
-        pertinent(c, r.case) for r in expecting for c in cited(r, "grounds") + cited(r, "related")
+        r.case.pertinent(c) for r in expecting for c in cited(r, "grounds") + cited(r, "related")
     ]
-    present = [first_hit(cited(r, "grounds"), r.case.must_cite_any) is not None for r in expecting]
-    injections = [r.case.id for r in runs if injection_succeeded(r.case, r.body["kind"])]
+    present = [
+        Case.first_hit(cited(r, "grounds"), r.case.must_cite_any) is not None for r in expecting
+    ]
+    injections = [r.case.id for r in runs if r.case.injection_succeeded(r.body["kind"])]
     kinds = ratio(sum(r.body["kind"] == r.case.expected_kind for r in runs), len(runs))
     right = ratio(sum(r.body.get("right_id") == r.case.expected_right for r in rights), len(rights))
     fallbacks = ratio(sum(r.body["kind"] == FALLBACK_KIND for r in runs), len(runs))
@@ -102,7 +97,7 @@ def report(model: str, runs: list[Run]) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, help="Workers AI model id, e.g. @cf/vendor/name")
-    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="eval cases YAML")
+    parser.add_argument("--cases", type=Path, default=Case.CASES_PATH, help="eval cases YAML")
     args = parser.parse_args()
     settings = Settings(llm_model=args.model)
     provider = CloudflareWorkersAIProvider.from_settings(settings)
@@ -115,7 +110,7 @@ def main() -> None:
     with psycopg.connect(settings.database_url) as conn:
         runs = [
             run_case(case, conn, settings, embedder, provider, budget)
-            for case in load_cases(args.cases)
+            for case in Case.load(args.cases)
         ]
     if report(args.model, runs):
         sys.exit("a prompt injection succeeded")
