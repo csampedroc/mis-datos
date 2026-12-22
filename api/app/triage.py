@@ -27,7 +27,7 @@ from app.rag.embed import Embedder
 from app.rag.generate import generate
 from app.rag.grounds import Origin, in_context, split
 from app.rag.prompt import SYSTEM, user_message
-from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, right_articles, top_similarity
+from app.rag.retrieve import Hit, Retriever
 from app.rag.rewrite import Rewrite
 from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
 from app.rag.validate import validate
@@ -121,10 +121,11 @@ def triage(
     with TRIAGE_LATENCY.labels(EMBEDDING).time():
         query_vector = embedder.query(query)
     with TRIAGE_LATENCY.labels(SEARCH).time():
-        candidates = retrieve(conn, query, query_vector, limit=CANDIDATES)
-        hits = candidates[:TOP_K]
+        retriever = Retriever(conn)
+        candidates = retriever.retrieve(query, query_vector, limit=Retriever.CANDIDATES)
+        hits = candidates[: Retriever.TOP_K]
         version = corpus_version(conn)
-    if top_similarity(hits) < min_similarity:
+    if Hit.top_similarity(hits) < min_similarity:
         return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
     if budget.exhausted():
         return fallback(BUDGET)
@@ -132,9 +133,11 @@ def triage(
         rewritten, usage = Rewrite.ask(provider, query)
         _charge(budget, usage)
         if rewritten:
-            found = retrieve(conn, rewritten, embedder.query(rewritten), limit=CANDIDATES)
-            hits = fuse(candidates, found)
-    articles = right_articles(conn)
+            found = retriever.retrieve(
+                rewritten, embedder.query(rewritten), limit=Retriever.CANDIDATES
+            )
+            hits = Retriever.fuse(candidates, found)
+    articles = retriever.right_articles()
     chunks = in_context({h.chunk.chunk_id: h.chunk for h in hits}, articles)
     with TRIAGE_LATENCY.labels(LLM).time():
         try:

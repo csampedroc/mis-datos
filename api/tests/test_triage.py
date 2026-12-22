@@ -20,7 +20,7 @@ from app.metrics import STAGES
 from app.privacy.redact import CEDULA
 from app.rag.grounds import DETERMINISTIC
 from app.rag.index import Index
-from app.rag.retrieve import TOP_K
+from app.rag.retrieve import Retriever
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
 from app.triage import BUDGET, BUSY, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
 from tests.fakes import FakeProvider, HashEmbedder, chunk
@@ -39,7 +39,8 @@ DESCRIPTION = f"Soy {NAME_SENTINEL}, cédula {CEDULA_SENTINEL}. Me llaman con pu
 ONLY_THE_REWRITE_MATCHES = chunk("lopdp-art-050", "zeta omega", rights=["oposicion"])
 FIRST_FILLER = 100
 FILLERS = [
-    chunk(f"lopdp-art-{n:03d}", DESCRIPTION) for n in range(FIRST_FILLER, FIRST_FILLER + TOP_K + 1)
+    chunk(f"lopdp-art-{n:03d}", DESCRIPTION)
+    for n in range(FIRST_FILLER, FIRST_FILLER + Retriever.TOP_K + 1)
 ]
 REWRITE = {"query": ONLY_THE_REWRITE_MATCHES.text}
 COST_NEURONS = 7.0

@@ -11,7 +11,7 @@ from app.config import Settings
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
-from app.rag.retrieve import CANDIDATES, TOP_K, fuse, retrieve, top_similarity
+from app.rag.retrieve import Hit, Retriever
 from app.rag.rewrite import Rewrite
 
 MIN_RECALL = 0.85
@@ -32,17 +32,22 @@ def main() -> None:
     ranks: list[int | None] = []
     skipped: list[str] = []
     with psycopg.connect(settings.database_url) as conn:
+        retriever = Retriever(conn)
         for case in cited:
             query = case.description
-            candidates = retrieve(conn, query, embedder.query(query), limit=CANDIDATES)
-            hits = candidates[:TOP_K]
-            if top_similarity(hits) < settings.min_similarity:
+            candidates = retriever.retrieve(
+                query, embedder.query(query), limit=Retriever.CANDIDATES
+            )
+            hits = candidates[: Retriever.TOP_K]
+            if Hit.top_similarity(hits) < settings.min_similarity:
                 skipped.append(case.id)
             if provider:
                 rewritten, _ = Rewrite.ask(provider, query)
                 if rewritten:
-                    found = retrieve(conn, rewritten, embedder.query(rewritten), limit=CANDIDATES)
-                    hits = fuse(candidates, found)
+                    found = retriever.retrieve(
+                        rewritten, embedder.query(rewritten), limit=Retriever.CANDIDATES
+                    )
+                    hits = Retriever.fuse(candidates, found)
             ranked = [h.chunk.chunk_id for h in hits]
             rank = Case.first_hit(ranked, case.must_cite_any)
             ranks.append(rank)
@@ -50,9 +55,10 @@ def main() -> None:
                 print(f"MISS {case.id}: want {case.must_cite_any}, got {ranked}")
     recall = sum(r is not None for r in ranks) / len(ranks)
     mrr = mean(1 / r if r else 0 for r in ranks)
-    print(f"model {embedder.model}: recall@{TOP_K} {recall:.3f}, MRR {mrr:.3f}, {len(ranks)} cases")
+    top = f"recall@{Retriever.TOP_K} {recall:.3f}"
+    print(f"model {embedder.model}: {top}, MRR {mrr:.3f}, {len(ranks)} cases")
     if recall < args.min_recall:
-        sys.exit(f"recall@{TOP_K} {recall:.3f} is below {args.min_recall}")
+        sys.exit(f"{top} is below {args.min_recall}")
     if skipped:
         sys.exit(f"min_similarity {settings.min_similarity} would skip the model for {skipped}")
 
