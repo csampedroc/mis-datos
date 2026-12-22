@@ -8,7 +8,7 @@ from psycopg.rows import class_row
 from pydantic import BaseModel
 
 from app.corpus import GUIDE, Chunk
-from app.rag.index import COLUMNS, vector_literal
+from app.rag.index import Index
 from app.rag.schema import RIGHT_IDS
 
 TOP_K = 6
@@ -96,7 +96,7 @@ def lexical(conn: psycopg.Connection, query: str, k: int) -> list[str]:
 
 
 def vector(conn: psycopg.Connection, query_vector: list[float], k: int) -> list[tuple[str, float]]:
-    rows = conn.execute(VECTOR, {"vector": vector_literal(query_vector), "k": k}).fetchall()
+    rows = conn.execute(VECTOR, {"vector": Index.vector_literal(query_vector), "k": k}).fetchall()
     return [(row[0], float(row[1])) for row in rows]
 
 
@@ -104,7 +104,7 @@ def fetch(conn: psycopg.Connection, chunk_ids: list[str]) -> dict[str, Chunk]:
     with conn.cursor(row_factory=class_row(Chunk)) as cur:
         cur.execute(
             sql.SQL("SELECT {} FROM chunks WHERE chunk_id = ANY(%s)").format(
-                sql.SQL(", ").join(map(sql.Identifier, COLUMNS))
+                sql.SQL(", ").join(map(sql.Identifier, Index.COLUMNS))
             ),
             (chunk_ids,),
         )

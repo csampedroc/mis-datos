@@ -19,7 +19,7 @@ from app.main import MAX_DESCRIPTION, METRICS_PATH, create_app
 from app.metrics import STAGES
 from app.privacy.redact import CEDULA
 from app.rag.grounds import DETERMINISTIC
-from app.rag.index import create_schema, index_chunks
+from app.rag.index import Index
 from app.rag.retrieve import TOP_K
 from app.rag.schema import OUT_OF_SCOPE, RIGHT
 from app.triage import BUDGET, BUSY, ERROR, EXCERPT_CHARS, LIMIT, VALIDATION, fallback
@@ -59,8 +59,8 @@ VALID = {
 @pytest.fixture
 def database_url(blank_db_url: str) -> str:
     with psycopg.connect(blank_db_url, autocommit=True) as conn:
-        create_schema(conn, HashEmbedder.dim)
-        index_chunks(conn, [LAW, GUIDE_CHUNK], HashEmbedder())
+        Index(conn).create_schema(HashEmbedder.dim)
+        Index(conn).sync([LAW, GUIDE_CHUNK], HashEmbedder())
     return blank_db_url
 
 
@@ -262,8 +262,8 @@ def test_metrics_count_each_outcome_and_time_each_stage(
 @pytest.fixture
 def crowded_url(blank_db_url: str) -> str:
     with psycopg.connect(blank_db_url, autocommit=True) as conn:
-        create_schema(conn, HashEmbedder.dim)
-        index_chunks(conn, [LAW, ONLY_THE_REWRITE_MATCHES, *FILLERS], HashEmbedder())
+        Index(conn).create_schema(HashEmbedder.dim)
+        Index(conn).sync([LAW, ONLY_THE_REWRITE_MATCHES, *FILLERS], HashEmbedder())
     return blank_db_url
 
 
