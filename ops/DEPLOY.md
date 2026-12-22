@@ -15,7 +15,7 @@ The site runs on Cloudflare Workers as static assets. The API, Postgres and `clo
 
 ## VM
 
-1. Create an Ampere A1 instance (2 OCPU, 12 GB, Ubuntu ARM64) and keep only SSH open in its security list.
+1. Create an Ampere A1 instance (2 OCPU, 12 GB, Ubuntu ARM64; anything up to 4 OCPU and 24 GB stays in Always Free) and keep only SSH open in its security list.
 2. Install Docker Engine with the Compose plugin and add the deploy user to the `docker` group.
 3. Copy `ops/docker-compose.yml`, `ops/docker-compose.prod.yml` and the `ops/alloy/` folder to `~/misdatos/`, and write `~/misdatos/.env` (mode 600):
 
