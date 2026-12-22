@@ -14,7 +14,7 @@ import psycopg
 
 from app.config import Settings
 from app.limits import NeuronBudget
-from app.llm.cloudflare import CloudflareWorkersAIProvider, configured_provider
+from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import (
     CASES_PATH,
@@ -105,7 +105,7 @@ def main() -> None:
     parser.add_argument("--cases", type=Path, default=CASES_PATH, help="eval cases YAML")
     args = parser.parse_args()
     settings = Settings(llm_model=args.model)
-    provider = configured_provider(settings)
+    provider = CloudflareWorkersAIProvider.from_settings(settings)
     if provider is None:
         sys.exit("set MISDATOS_CLOUDFLARE_ACCOUNT_ID and MISDATOS_CLOUDFLARE_API_TOKEN")
     budget = NeuronBudget(
