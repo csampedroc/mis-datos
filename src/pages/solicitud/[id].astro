@@ -1,5 +1,6 @@
 ---
 import LetterForm from '../../components/LetterForm';
+import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { toDirectoryEntry } from '../../lib/companies';
@@ -27,11 +28,12 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
   description={`Crea gratis la carta para ejercer tu ${guide.title.toLowerCase()} ante una empresa en Ecuador. Tus datos no salen de tu dispositivo.`}
   handwriting
 >
-  <h1>Solicitud: {guide.title.toLowerCase()}</h1>
-  <p>
-    {guide.summary} <a href={`/derechos/${guide.id}`}>Leer la guía</a>.
-  </p>
-  <p class="hint">Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.</p>
+  <PageIntro slot="intro" title={`Solicitud: ${guide.title.toLowerCase()}`}>
+    <p>
+      {guide.summary} <a href={`/derechos/${guide.id}`}>Leer la guía</a>.
+    </p>
+    <p class="hint">Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.</p>
+  </PageIntro>
   <LetterForm
     client:load
     rightId={guide.id}

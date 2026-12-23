@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { SECTOR_LABELS } from '../../lib/companies';
 import { LOCALE, searchKey } from '../../lib/search-key';
@@ -13,11 +14,12 @@ const companies = (await getCollection('companies'))
   title="Directorio de empresas: a dónde enviar tu solicitud"
   description="Encuentra el canal oficial de cada empresa en Ecuador para pedir, corregir o borrar tus datos personales según la LOPDP, con la fuente de cada dato."
 >
-  <h1>Directorio de empresas</h1>
-  <p>
-    El canal que cada empresa publica en su aviso de privacidad para recibir solicitudes de datos
-    personales. Cada dato enlaza a su fuente.
-  </p>
+  <PageIntro slot="intro" title="Directorio de empresas">
+    <p>
+      El canal que cada empresa publica en su aviso de privacidad para recibir solicitudes de datos
+      personales. Cada dato enlaza a su fuente.
+    </p>
+  </PageIntro>
   <div class="field">
     <label for="company-search">Busca por nombre o sector</label>
     <input id="company-search" type="search" autocomplete="off" data-company-search />
@@ -47,3 +49,36 @@ const companies = (await getCollection('companies'))
     empty.hidden = items.some((item) => !item.hidden);
   });
 </script>
+
+<style>
+  .company-list {
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+    border-top: 3px solid var(--color-text);
+  }
+
+  .company-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .company-list li[hidden] {
+    display: none;
+  }
+
+  .company-list .hint {
+    text-align: right;
+  }
+
+  .company-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+</style>

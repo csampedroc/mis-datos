@@ -45,6 +45,12 @@ export function formatDayMonth(iso: string): string {
   }).format(parseIsoDate(iso));
 }
 
+export function formatMonth(iso: string): string {
+  const date = parseIsoDate(iso);
+  const month = new Intl.DateTimeFormat('es-EC', { month: 'long', timeZone: 'UTC' }).format(date);
+  return `${month} ${date.getUTCFullYear()}`;
+}
+
 export function formatLongDate(iso: string): string {
   return new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'UTC' }).format(
     parseIsoDate(iso),

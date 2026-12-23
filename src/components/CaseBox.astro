@@ -1,30 +1,16 @@
 ---
-import { loadContent } from '../lib/content';
-import type { RightId } from '../lib/rights';
 import { MAX_DESCRIPTION } from '../lib/triage';
+import Peep from './Peep.astro';
 
-const { rights } = await loadContent();
-const samples: { text: string; right: RightId; answer: string }[] = [
-  {
-    text: 'Cerré mi cuenta en una tienda en línea y quiero que borren mis datos.',
-    right: 'eliminacion',
-    answer:
-      'Ya cerraste tu cuenta. Puedes pedirle a la tienda que borre los datos que ya no necesita.',
-  },
-  {
-    text: 'Un banco me llama todos los días para ofrecerme una tarjeta que nunca pedí.',
-    right: 'oposicion',
-    answer: 'Puedes oponerte en todo momento a que el banco use tus datos para publicidad.',
-  },
+const examples = [
+  'Cerré mi cuenta en una tienda en línea y quiero que borren mis datos.',
+  'Un banco me llama todos los días para ofrecerme una tarjeta que nunca pedí.',
+  'Quiero saber qué datos míos tiene una aseguradora y de dónde los sacó.',
 ];
-const cases = samples.map((sample) => ({
-  ...sample,
-  guide: rights.find(({ data }) => data.id === sample.right)!.data,
-}));
 ---
 
 <section id="asistente" class="case-box">
-  <form class="case-form" action="/cuentame">
+  <form class="case-form" action="/cuentame" data-examples={JSON.stringify(examples)}>
     <h2>¿Lo tuyo es otra cosa? Cuéntalo</h2>
     <p>
       Escríbelo como se lo contarías a un pana. Un asistente con inteligencia artificial lo lee,
@@ -37,30 +23,21 @@ const cases = samples.map((sample) => ({
       required
       maxlength={MAX_DESCRIPTION}
       aria-describedby="home-case-hint"
-      placeholder={cases[0]!.text}
+      placeholder={examples[0]}
     ></textarea>
     <p class="hint" id="home-case-hint">
       Antes de enviarlo verás el texto exacto, sin cédulas, correos ni teléfonos.
     </p>
     <div class="case-actions">
       <button type="submit">Continuar</button>
-      <button type="button" class="next-sample">
+      <button type="button" class="next-example">
         Ver otro ejemplo
       </button>
     </div>
   </form>
-  <div class="answers" aria-live="polite">
-    <p class="hint">Ejemplo de respuesta</p>
-    {cases.map(({ text, answer, guide }, index) => (
-      <article data-case={text} hidden={index > 0}>
-        <p class="asked">“{text}”</p>
-        <h3>Te corresponde: {guide.title}</h3>
-        <p>{answer}</p>
-        <p class="ground">
-          <strong>Fundamento legal:</strong> {guide.article}
-        </p>
-      </article>
-    ))}
+  <div class="teller" aria-hidden="true">
+    <p>¿Y esto cómo lo pido?</p>
+    <Peep name="telling" />
   </div>
 </section>
 
@@ -69,7 +46,7 @@ const cases = samples.map((sample) => ({
 
   const form = document.querySelector<HTMLFormElement>('.case-form')!;
   const box = form.querySelector('textarea')!;
-  const samples = [...document.querySelectorAll<HTMLElement>('.answers article')];
+  const examples: string[] = JSON.parse(form.dataset.examples!);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -77,19 +54,13 @@ const cases = samples.map((sample) => ({
     location.assign(form.action);
   });
 
-  form.querySelector('.next-sample')!.addEventListener('click', () => {
-    const shown = samples.findIndex((sample) => !sample.hidden);
-    const next = samples[(shown + 1) % samples.length]!;
-    samples.forEach((sample) => (sample.hidden = sample !== next));
-    box.placeholder = next.dataset.case!;
+  form.querySelector('.next-example')!.addEventListener('click', () => {
+    box.placeholder = examples[(examples.indexOf(box.placeholder) + 1) % examples.length]!;
   });
 </script>
 
 <style>
   .case-box {
-    display: grid;
-    gap: 2rem 4rem;
-    align-items: center;
     padding-top: clamp(2.75rem, 5vw, 4.25rem);
   }
 
@@ -113,16 +84,10 @@ const cases = samples.map((sample) => ({
 
   textarea {
     padding: 0.875rem 1.05rem;
-    border: 2.5px solid var(--color-text);
+    border-width: 2.5px;
     border-radius: 16px 16px var(--radius-paper) 16px;
-    background: var(--color-highlight);
     line-height: 1.45;
     resize: vertical;
-  }
-
-  textarea::placeholder {
-    color: var(--color-muted);
-    opacity: 1;
   }
 
   form > .hint {
@@ -142,8 +107,8 @@ const cases = samples.map((sample) => ({
     font-size: 1.25rem;
   }
 
-  .next-sample,
-  .next-sample:hover {
+  .next-example,
+  .next-example:hover {
     padding: 0;
     border: 0;
     background: none;
@@ -153,47 +118,47 @@ const cases = samples.map((sample) => ({
     text-underline-offset: 0.22em;
   }
 
-  .next-sample:hover {
+  .next-example:hover {
     color: var(--color-action);
   }
 
-  .answers {
+  .teller {
     display: none;
-    padding: 1.4rem 1.6rem 1.6rem;
-    border: 2.5px solid var(--color-text);
-    border-radius: var(--radius-paper) 22px 22px 22px;
-  }
-
-  .answers p {
-    margin: 0 0 0.875rem;
-  }
-
-  .answers .asked {
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-rule);
-  }
-
-  h3 {
-    margin: 0 0 0.6rem;
-    font-size: 1.6rem;
-    line-height: 1.15;
-  }
-
-  .answers .ground {
-    width: fit-content;
-    margin: 0;
-    padding: 0.2rem 0.5rem;
-    background: var(--color-highlight);
   }
 
   @media (min-width: 48rem) {
     .case-box {
-      grid-template-columns: 1.15fr 1fr;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 4rem;
+      border-bottom: 3px solid var(--color-text);
     }
 
-    .answers {
+    .case-form {
+      padding-bottom: 3rem;
+    }
+
+    .teller {
       display: block;
+      position: relative;
+      align-self: end;
+      width: min(100%, 20rem);
+      margin-left: auto;
+    }
+
+    .teller p {
+      position: absolute;
+      right: 62%;
+      top: -1.5rem;
+      width: max-content;
+      max-width: 11rem;
+      margin: 0;
+      padding: 0.55rem 1rem 0.7rem;
+      background: var(--color-bg);
+      border: 3px solid var(--color-text);
+      border-radius: 22px 22px var(--radius-paper) 22px;
+      font: 800 1.375rem / 1.1 var(--font-display);
+      letter-spacing: -0.02em;
     }
   }
 </style>

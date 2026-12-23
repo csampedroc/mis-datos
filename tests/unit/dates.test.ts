@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLongDate, monthThroughNextWeek, todayIso } from '../../src/lib/dates';
+import { formatLongDate, formatMonth, monthThroughNextWeek, todayIso } from '../../src/lib/dates';
 
 describe('todayIso', () => {
   it('uses the local calendar day, not the UTC one', () => {
@@ -23,5 +23,11 @@ describe('monthThroughNextWeek', () => {
 
   it('never passes the end of the month', () => {
     expect(monthThroughNextWeek('2027-02-28').at(-1)).toBe(28);
+  });
+});
+
+describe('formatMonth', () => {
+  it('names the month and its year', () => {
+    expect(formatMonth('2027-01-07')).toBe('enero 2027');
   });
 });

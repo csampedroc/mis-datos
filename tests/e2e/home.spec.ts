@@ -11,6 +11,19 @@ const SITUATIONS = [
 
 const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
 const WIDTHS = [320, 390, 768, 1024, 1280];
+const STYLED_PAGES = [
+  '/',
+  '/cuentame',
+  '/asistente',
+  '/derechos',
+  '/derechos/eliminacion',
+  '/solicitud/oposicion',
+  '/plazos',
+  '/reclamar',
+  '/cedula',
+  '/empresas',
+  '/privacidad',
+];
 
 for (const { action, path } of SITUATIONS) {
   test(`situation "${action}" opens ${path}`, async ({ page }) => {
@@ -62,27 +75,26 @@ test('an empty case stays on the home page', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('the next example changes the sample case and its answer', async ({ page, isMobile }) => {
+test('the next example changes the sample case', async ({ page }) => {
   await page.goto('/');
   const box = page.getByLabel(CASE_LABEL);
   const first = await box.getAttribute('placeholder');
   await page.getByRole('button', { name: 'Ver otro ejemplo' }).click();
   await expect(box).not.toHaveAttribute('placeholder', first!);
-  const answer = page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' });
-  if (isMobile) await expect(answer).toBeHidden();
-  else await expect(answer).toBeVisible();
 });
 
-test('the home page never scrolls sideways', async ({ page }) => {
-  for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    const extra = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(extra, `at ${width} px`).toBe(0);
-  }
-});
+for (const path of STYLED_PAGES) {
+  test(`${path} never scrolls sideways`, async ({ page }) => {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, `at ${width} px`).toBe(0);
+    }
+  });
+}
 
 test('the home promises the time a real letter takes', async ({ page }) => {
   await page.goto('/');
