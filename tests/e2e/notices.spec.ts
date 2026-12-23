@@ -2,17 +2,21 @@ import { expect, test } from '@playwright/test';
 
 const LEGAL = 'no es asesoría legal';
 const REVIEW_STATUS = /revis/i;
-const PAGES = [
+const PAGES = ['/solicitud/oposicion', '/cuentame', '/reclamar'];
+const PAGES_WITHOUT = [
+  '/',
   '/asistente',
   '/derechos',
-  '/solicitud/oposicion',
   '/derechos/acceso',
-  '/cuentame',
+  '/empresas',
+  '/empresas/claro',
   '/plazos',
   '/respuesta',
-  '/reclamar',
+  '/cedula',
+  '/privacidad',
+  '/acerca',
+  '/aviso-legal',
 ];
-const PAGES_WITHOUT = ['/', '/privacidad', '/acerca', '/aviso-legal', '/empresas', '/cedula'];
 
 for (const path of PAGES) {
   test(`${path} shows the legal notice once, after the content, without a review status`, async ({
@@ -24,11 +28,6 @@ for (const path of PAGES) {
     await expect(page.getByRole('note')).not.toContainText(REVIEW_STATUS);
   });
 }
-
-test('a company page shows the legal notice once', async ({ page }) => {
-  await page.goto('/empresas/claro');
-  await expect(page.getByRole('note').filter({ hasText: LEGAL })).toHaveCount(1);
-});
 
 for (const path of PAGES_WITHOUT) {
   test(`${path} leaves the legal notice to the footer link`, async ({ page }) => {

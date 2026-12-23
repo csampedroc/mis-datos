@@ -41,7 +41,6 @@ const jsonLd = companyJsonLd(company, pageUrl, new URL('/empresas', Astro.site))
   title={`Cómo pedir tus datos a ${company.name} (LOPDP)`}
   description={`Canal oficial para pedir, corregir o borrar tus datos personales en ${company.name}, y cómo generar tu solicitud gratis según la LOPDP de Ecuador.`}
   jsonLd={jsonLd}
-  legalNotice
 >
   <PageIntro slot="intro" title={`Cómo pedir tus datos a ${company.name}`}>
     <p class="hint" slot="before">
