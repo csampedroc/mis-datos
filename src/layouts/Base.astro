@@ -7,8 +7,8 @@ import { REPO_URL } from '../lib/repo';
 interface Props {
   title: string;
   description: string;
-  /** Content pages show the legal notice. */
-  notice?: 'none' | 'legal';
+  /** Pages where the person acts on legal guidance close with the notice; the footer links to it everywhere. */
+  legalNotice?: boolean;
   jsonLd?: Record<string, unknown>;
   /** Lists use the whole column; reading pages keep the text measure. */
   wide?: boolean;
@@ -23,7 +23,7 @@ interface Props {
 const {
   title,
   description,
-  notice = 'legal',
+  legalNotice = false,
   jsonLd,
   wide = false,
   landing = false,
@@ -130,7 +130,7 @@ const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
           <div class="wrap">
             <div class:list={['column', { wide }]}>
               <slot />
-              {notice !== 'none' && <Notices />}
+              {legalNotice && <Notices />}
             </div>
           </div>
         </>

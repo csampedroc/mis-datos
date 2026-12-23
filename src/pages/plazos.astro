@@ -11,8 +11,14 @@ const { rights, clarification, holidays, loadedHolidayYears } = await loadCalcul
 <Base
   title="Calculadora de plazos: ¿hasta cuándo debe responder la empresa?"
   description="Calcula la fecha límite de respuesta a tu solicitud de datos personales en Ecuador, en días hábiles y calendario, y añádela a tu calendario."
+  legalNotice
 >
-  <PageIntro slot="intro" title="¿Hasta cuándo debe responder la empresa?" peep="waiting" />
+  <PageIntro slot="intro" title="¿Hasta cuándo debe responder la empresa?" peep="waiting">
+    <p>
+      Dinos qué pediste y cuándo enviaste la solicitud. Te decimos hasta qué fecha esperar antes de
+      reclamar.
+    </p>
+  </PageIntro>
   <DeadlineCalculator
     client:load
     rights={rights}

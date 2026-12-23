@@ -6,7 +6,6 @@ import photoIcon from '../assets/situations/photo.svg?raw';
 import CaseBox from '../components/CaseBox.astro';
 import ExampleDeadline from '../components/ExampleDeadline';
 import HeroScene from '../components/HeroScene.astro';
-import Notices from '../components/Notices.astro';
 import Peep from '../components/Peep.astro';
 import Base from '../layouts/Base.astro';
 import { loadCalculatorContent } from '../lib/content';
@@ -20,7 +19,7 @@ const situations = [
   {
     icon: callsIcon,
     quote:
-      'Pana, me llaman a cada rato que gané un viaje, un premio, un curso… ¿De dónde sacaron mi número?',
+      'Me llaman a cada rato a decirme que gané un viaje, un premio, un curso… ¿De dónde sacaron mi número?',
     action: 'Pide que dejen de usar tus datos',
     href: '/solicitud/oposicion',
   },
@@ -32,13 +31,13 @@ const situations = [
   },
   {
     icon: clinicIcon,
-    quote: 'Oiga, la clínica dizque tiene mi historial guardado. ¿Puedo saber qué tienen de mí?',
+    quote: 'Me atendí en una clínica hace años. ¿Puedo saber qué tienen guardado sobre mí?',
     action: 'Pide saber qué datos tienen',
     href: '/solicitud/acceso',
   },
   {
     icon: debtIcon,
-    quote: 'Mijo, ya pagué la deuda, pero en la cooperativa sigo apareciendo como moroso.',
+    quote: 'Mijo, ya pagué la deuda y en la cooperativa sigo saliendo como moroso.',
     action: 'Pide que corrijan el registro',
     href: '/solicitud/rectificacion',
   },
@@ -51,7 +50,6 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
 <Base
   title="Tu carta a la empresa que usa tus datos, en un minuto"
   description="Ejerce tus derechos de protección de datos personales en Ecuador: genera tu solicitud a una empresa, calcula el plazo y aprende a reclamar ante la SPDP."
-  notice="none"
   landing
 >
   <section class="hero">
@@ -137,7 +135,7 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
   <section class="privacy">
     <div class="wrap">
       <div class="promise-text">
-        <h2>Tranqui, pana: no guardamos nada</h2>
+        <h2>Tranqui, no guardamos nada</h2>
         <p>
           Tu carta se arma en tu navegador y no sale de ahí. Si nos cuentas tu caso con tus
           palabras, antes de enviarlo le quitamos cédulas, correos y teléfonos, y tampoco lo
@@ -170,10 +168,6 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
       </div>
     </div>
   </section>
-
-  <div class="wrap">
-    <Notices />
-  </div>
 </Base>
 
 <style>

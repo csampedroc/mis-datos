@@ -9,14 +9,18 @@ const ISSUES = {
   unsatisfactory: 'La respuesta de la empresa no atiende lo que pedí.',
 } as const;
 
+const COMPANY_LIST = 'fh-companies';
+
 type Issue = keyof typeof ISSUES;
 
 interface Props {
   rightNames: Record<RightId, string>;
+  /** Directory names suggested when the company is typed. */
+  companyNames: string[];
 }
 
 /** Writes the reasons and the request that the SPDP online form asks for, ready to copy. */
-export default function FilingHelper({ rightNames }: Props) {
+export default function FilingHelper({ rightNames, companyNames }: Props) {
   const [company, setCompany] = useState('');
   const [right, setRight] = useState<RightId | ''>('');
   const [sentOn, setSentOn] = useState('');
@@ -44,9 +48,15 @@ export default function FilingHelper({ rightNames }: Props) {
         <input
           id="fh-company"
           type="text"
+          list={COMPANY_LIST}
           value={company}
           onInput={(event) => setCompany(event.currentTarget.value)}
         />
+        <datalist id={COMPANY_LIST}>
+          {companyNames.map((companyName) => (
+            <option key={companyName} value={companyName} />
+          ))}
+        </datalist>
       </div>
       <div class="field">
         <label for="fh-right">¿Qué derecho pediste?</label>

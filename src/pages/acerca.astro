@@ -1,6 +1,7 @@
 ---
 import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
+import { CONTACT_EMAIL } from '../lib/contact';
 ---
 
 <Base
@@ -22,6 +23,9 @@ import Base from '../layouts/Base.astro';
     <li>Si eres abogada o abogado, puedes ayudarnos a revisar las guías.</li>
     <li>Si encuentras un error o un problema de seguridad, repórtalo en el repositorio.</li>
   </ul>
+  <p>
+    ¿Tienes preguntas? Escríbenos a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  </p>
   <h2>Créditos</h2>
   <ul>
     <li>
