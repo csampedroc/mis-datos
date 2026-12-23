@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import FilingHelper from '../components/FilingHelper';
 import Sources from '../components/Sources.astro';
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { SPDP_FILE_LIMIT_MB, SPDP_FILING_URL } from '../config/spdp';
 import { loadContent } from '../lib/content';
@@ -38,7 +39,7 @@ const jsonLd = {
   description="Qué hacer si una empresa no responde tu solicitud de datos personales en Ecuador: qué reunir, cómo presentarlo en el formulario de la SPDP y textos listos para copiar."
   jsonLd={jsonLd}
 >
-  <h1>{guide.data.title}</h1>
+  <PageIntro slot="intro" title={guide.data.title} peep="claiming" />
   <Content />
   <h2>Paso a paso</h2>
   <p>Son cinco pasos y no tienes que ir a ninguna oficina.</p>

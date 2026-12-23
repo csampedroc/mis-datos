@@ -1,0 +1,8 @@
+{
+  "calm": { "width": 870, "height": 1225 },
+  "careful": { "width": 880, "height": 1265 },
+  "claiming": { "width": 960, "height": 1305 },
+  "telling": { "width": 880, "height": 1232 },
+  "unsure": { "width": 1130, "height": 1180 },
+  "waiting": { "width": 900, "height": 1225 }
+}

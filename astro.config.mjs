@@ -2,7 +2,8 @@ import preact from '@astrojs/preact';
 import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro';
 import { defineConfig } from 'astro/config';
 
-const PAPER = '#f6f1e7';
+const WHITE = '#ffffff';
+const SUN = '#ffd84d';
 
 export default defineConfig({
   site: 'https://misdatos.ec',
@@ -22,8 +23,8 @@ export default defineConfig({
         lang: 'es-EC',
         start_url: '/',
         display: 'standalone',
-        background_color: PAPER,
-        theme_color: PAPER,
+        background_color: WHITE,
+        theme_color: SUN,
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

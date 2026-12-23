@@ -1,0 +1,20 @@
+---
+import peeps from '../data/peeps.json';
+
+export type PeepName = keyof typeof peeps;
+
+interface Props {
+  name: PeepName;
+}
+const { name } = Astro.props;
+---
+
+<img src={`/illustrations/${name}.svg`} alt="" {...peeps[name]} loading="lazy" />
+
+<style>
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
