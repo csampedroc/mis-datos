@@ -36,10 +36,19 @@ describe('takeCase', () => {
   it('hands the case once, without mixing it with a suggested request', () => {
     const storage = memoryStorage();
     savePrefill('oposicion', SUGGESTED, () => storage);
-    saveCase('Me llaman a diario.', () => storage);
 
+    expect(saveCase('Me llaman a diario.', () => storage)).toBe(true);
     expect(takeCase(() => storage)).toBe('Me llaman a diario.');
     expect(takeCase(() => storage)).toBeNull();
     expect(takePrefill('oposicion', () => storage)).toBe(SUGGESTED);
+  });
+
+  it('says so when the browser blocks storage', () => {
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+
+    expect(saveCase('Me llaman a diario.', blocked)).toBe(false);
+    expect(takeCase(blocked)).toBeNull();
   });
 });

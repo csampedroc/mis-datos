@@ -4,14 +4,13 @@ import clinicIcon from '../assets/situations/clinic.svg?raw';
 import debtIcon from '../assets/situations/debt.svg?raw';
 import photoIcon from '../assets/situations/photo.svg?raw';
 import CaseBox from '../components/CaseBox.astro';
+import ExampleDeadline from '../components/ExampleDeadline';
 import HeroScene from '../components/HeroScene.astro';
-import Month from '../components/Month';
 import Notices from '../components/Notices.astro';
 import Peep from '../components/Peep.astro';
 import Base from '../layouts/Base.astro';
 import { loadCalculatorContent } from '../lib/content';
-import { formatDayMonth, todayIso } from '../lib/dates';
-import { computeDeadline } from '../lib/deadlines';
+import { todayIso } from '../lib/dates';
 import { redact, redactedParts } from '../lib/redact';
 
 const EXAMPLE_RIGHT = 'oposicion';
@@ -47,8 +46,6 @@ const situations = [
 
 const { rights, holidays } = await loadCalculatorContent();
 const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
-const sentOn = todayIso();
-const { prudent } = computeDeadline(rule, sentOn, holidays);
 ---
 
 <Base
@@ -118,13 +115,7 @@ const { prudent } = computeDeadline(rule, sentOn, holidays);
           </p>
         </li>
         <li>
-          <div class="calendar">
-            <Month iso={prudent} />
-          </div>
-          <p>
-            <strong>La empresa tiene un plazo.</strong> Si la envías el {formatDayMonth(sentOn)},
-            espera hasta el {formatDayMonth(prudent)}. <a href="/plazos">Calcula tu fecha</a>
-          </p>
+          <ExampleDeadline rule={rule} holidays={holidays} builtOn={todayIso()} client:idle />
         </li>
         <li>
           <div class="object complaint" aria-hidden="true">
@@ -293,7 +284,8 @@ const { prudent } = computeDeadline(rule, sentOn, holidays);
     list-style: none;
   }
 
-  .steps-after li > p {
+  .steps-after li > p,
+  .steps-after li > :global(astro-island > p) {
     max-width: 38ch;
     margin: 0;
   }
@@ -306,7 +298,8 @@ const { prudent } = computeDeadline(rule, sentOn, holidays);
     line-height: 1.45;
   }
 
-  .steps-after :is(.object, .calendar),
+  .steps-after .object,
+  .steps-after :global(.calendar),
   .promise,
   .compare,
   .friend {
@@ -426,7 +419,8 @@ const { prudent } = computeDeadline(rule, sentOn, holidays);
       gap: 2.75rem;
     }
 
-    .steps-after :is(.object, .calendar) {
+    .steps-after .object,
+    .steps-after :global(.calendar) {
       display: block;
       margin-bottom: 1.125rem;
     }

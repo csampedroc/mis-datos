@@ -28,6 +28,10 @@ const examples = [
     <p class="hint" id="home-case-hint">
       Antes de enviarlo verás el texto exacto, sin cédulas, correos ni teléfonos.
     </p>
+    <p class="error" role="alert" hidden>
+      Tu navegador no nos deja pasar tu caso a la siguiente página. Cópialo y pégalo en{' '}
+      <a href="/cuentame">Cuéntame tu caso</a>.
+    </p>
     <div class="case-actions">
       <button type="submit">Continuar</button>
       <button type="button" class="next-example">
@@ -46,12 +50,18 @@ const examples = [
 
   const form = document.querySelector<HTMLFormElement>('.case-form')!;
   const box = form.querySelector('textarea')!;
+  const blocked = form.querySelector<HTMLElement>('.error')!;
   const examples: string[] = JSON.parse(form.dataset.examples!);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    saveCase(box.value);
-    location.assign(form.action);
+    if (!box.value.trim()) {
+      box.value = '';
+      form.reportValidity();
+      return;
+    }
+    blocked.hidden = saveCase(box.value);
+    if (blocked.hidden) location.assign(form.action);
   });
 
   form.querySelector('.next-example')!.addEventListener('click', () => {
@@ -88,6 +98,10 @@ const examples = [
     border-radius: 16px 16px var(--radius-paper) 16px;
     line-height: 1.45;
     resize: vertical;
+  }
+
+  form > .error {
+    margin: 0 0 1rem;
   }
 
   form > .hint {
