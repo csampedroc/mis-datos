@@ -8,6 +8,7 @@ for (const { path } of builtPages()) {
     await page.goto(path);
     const glued = await page.evaluate((selector) => {
       const word = /[\p{L}\p{N}]/u;
+      const opener = /[\p{L}\p{N}(«¿¡]/u;
       const textOf = (node: ChildNode | null) =>
         node?.nodeType === Node.TEXT_NODE ? (node.textContent ?? '') : '';
       const found: string[] = [];
@@ -17,7 +18,7 @@ for (const { path } of builtPages()) {
         const after = textOf(el.nextSibling);
         if (word.test(before.slice(-1)) && word.test(text.slice(0, 1)))
           found.push(before.slice(-12) + text);
-        if (word.test(text.slice(-1)) && word.test(after.slice(0, 1)))
+        if (word.test(text.slice(-1)) && opener.test(after.slice(0, 1)))
           found.push(text + after.slice(0, 12));
       }
       return found;

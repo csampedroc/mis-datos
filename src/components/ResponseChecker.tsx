@@ -248,16 +248,16 @@ function Findings({
     <>
       {flags.includes('no_response') && answerDeadline && (
         <p>
-          Ya pasó la fecha prudente ({formatLongDate(answerDeadline.prudent)}) y la empresa no
-          respondió. Puedes ir directo a la SPDP con tu solicitud y la prueba de envío.{' '}
-          <a href="/reclamar">Cómo reclamar</a>.
+          El plazo terminó el {formatLongDate(answerDeadline.prudent)}, aun contándolo de la forma
+          más larga, y la empresa no respondió. Puedes ir directo a la SPDP con tu solicitud y la
+          prueba de envío. <a href="/reclamar">Cómo reclamar</a>.
         </p>
       )}
       {flags.includes('late') && answerDeadline && (
         <p>
           La respuesta llegó fuera del plazo en al menos una de sus lecturas. {right.rule?.note} La
-          empresa podría estar en falta desde el {formatLongDate(answerDeadline.earliest)}; la fecha
-          prudente es el {formatLongDate(answerDeadline.prudent)}.
+          empresa podría estar en falta desde el {formatLongDate(answerDeadline.earliest)}. Contado
+          de la forma más larga, el plazo termina el {formatLongDate(answerDeadline.prudent)}.
         </p>
       )}
       {flags.includes('late_clarification') && companyLimit && (
@@ -288,6 +288,6 @@ function calmMessage(
   if (!answerDeadline || !right.rule)
     return 'El artículo que regula este derecho no fija un plazo de respuesta.';
   if (pastEarliest)
-    return `${right.rule.note} La empresa podría estar en falta desde el ${formatLongDate(answerDeadline.earliest)}; la fecha prudente para reclamar es el ${formatLongDate(answerDeadline.prudent)}.`;
-  return `Según las fechas, no hay atraso (${right.rule.source}). La fecha prudente es el ${formatLongDate(answerDeadline.prudent)}.`;
+    return `${right.rule.note} La empresa podría estar en falta desde el ${formatLongDate(answerDeadline.earliest)}. Antes de reclamar, espera hasta el ${formatLongDate(answerDeadline.prudent)}.`;
+  return `Según las fechas, no hay atraso (${right.rule.source}). Contado de la forma más larga, el plazo termina el ${formatLongDate(answerDeadline.prudent)}.`;
 }
