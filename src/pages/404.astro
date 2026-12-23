@@ -1,10 +1,12 @@
 ---
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Página no encontrada" description="Esta página no existe." notice="none" noindex>
-  <h1>Esta página no existe</h1>
-  <p>
-    <a href="/">Volver al inicio</a>
-  </p>
+  <PageIntro slot="intro" title="Esta página no existe" peep="unsure">
+    <p>
+      <a href="/">Volver al inicio</a>
+    </p>
+  </PageIntro>
 </Base>

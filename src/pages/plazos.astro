@@ -1,6 +1,7 @@
 ---
 import ClarificationCalculator from '../components/ClarificationCalculator';
 import DeadlineCalculator from '../components/DeadlineCalculator';
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { loadCalculatorContent } from '../lib/content';
 
@@ -11,7 +12,7 @@ const { rights, clarification, holidays, loadedHolidayYears } = await loadCalcul
   title="Calculadora de plazos: ¿hasta cuándo debe responder la empresa?"
   description="Calcula la fecha límite de respuesta a tu solicitud de datos personales en Ecuador, en días hábiles y calendario, y añádela a tu calendario."
 >
-  <h1>¿Hasta cuándo debe responder la empresa?</h1>
+  <PageIntro slot="intro" title="¿Hasta cuándo debe responder la empresa?" peep="waiting" />
   <DeadlineCalculator
     client:load
     rights={rights}

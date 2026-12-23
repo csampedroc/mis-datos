@@ -1,4 +1,5 @@
 ---
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { REPO_URL } from '../lib/repo';
 ---
@@ -7,7 +8,7 @@ import { REPO_URL } from '../lib/repo';
   title="Aviso legal"
   description="¿Y mis datos? es una herramienta informativa: no es asesoría legal. Licencias del código y del contenido."
 >
-  <h1>Aviso legal</h1>
+  <PageIntro slot="intro" title="Aviso legal" />
   <h2>No es asesoría legal</h2>
   <p>
     Esta herramienta te ayuda a entender y ejercer tus derechos de protección de datos personales,
