@@ -50,8 +50,9 @@ function labelNumber(run: string): string {
 }
 
 const LABEL_LIST: readonly string[] = Object.values(LABELS);
+const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 const LABEL_SPLIT = new RegExp(
-  `(${LABEL_LIST.map((label) => label.replace(/[[\]]/g, '\\$&')).join('|')})`,
+  `(${LABEL_LIST.map((label) => label.replace(REGEX_SPECIAL, '\\$&')).join('|')})`,
 );
 
 /** Splits a redacted text so each label can be highlighted. */
