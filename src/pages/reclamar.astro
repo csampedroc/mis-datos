@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import FilingHelper from '../components/FilingHelper';
 import Sources from '../components/Sources.astro';
 import PageIntro from '../components/PageIntro.astro';
@@ -9,6 +9,7 @@ import { loadContent } from '../lib/content';
 import { rightNames } from '../lib/right-names';
 
 const { rights } = await loadContent();
+const companyNames = (await getCollection('companies')).map(({ data }) => data.name);
 const guide = (await getEntry('escalation', 'escalation'))!;
 const { Content } = await render(guide);
 const faq = (name: string, text: string) => ({
@@ -38,8 +39,14 @@ const jsonLd = {
   title="Cómo reclamar ante la SPDP si una empresa no respeta tus datos"
   description="Qué hacer si una empresa no responde tu solicitud de datos personales en Ecuador: qué reunir, cómo presentarlo en el formulario de la SPDP y textos listos para copiar."
   jsonLd={jsonLd}
+  legalNotice
 >
-  <PageIntro slot="intro" title={guide.data.title} peep="claiming" />
+  <PageIntro slot="intro" title={guide.data.title} peep="claiming">
+    <p>
+      Si la empresa no te respondió o no hizo lo que pediste, puedes reclamar ante la
+      Superintendencia de Protección de Datos Personales (SPDP). Es gratis y se hace en línea.
+    </p>
+  </PageIntro>
   <Content />
   <h2>Paso a paso</h2>
   <p>Son cinco pasos y no tienes que ir a ninguna oficina.</p>
@@ -85,7 +92,11 @@ const jsonLd = {
       <p class="hint">
         Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.
       </p>
-      <FilingHelper client:load rightNames={rightNames(rights.map((r) => r.data))} />
+      <FilingHelper
+        client:load
+        rightNames={rightNames(rights.map((r) => r.data))}
+        companyNames={companyNames}
+      />
       <p>Al final, pulsa «Generar documento» y descarga el PDF que arma el formulario.</p>
     </li>
     <li>
