@@ -148,7 +148,7 @@ From lawsofux.com/es, the reference for every decision here:
 ## Do's and Don'ts
 
 - Do show the problem in concrete detail, then the action, then the law.
-- Do put the legal disclaimer at the end of the pages where people act on legal guidance (rights, letters, asistente, cuentame, company pages, plazos, respuesta, reclamar); everywhere else the footer link is enough.
+- Do put the legal disclaimer at the end of the pages that write something for the person to send (letters, cuentame, reclamar); everywhere else the footer link is enough.
 - Don't use placeholder lines, icon-in-a-box cards, gradient blobs, shadows or glass.
 - Don't use more than two handwritten notes per page.
 - Don't add more than one animated moment per page.

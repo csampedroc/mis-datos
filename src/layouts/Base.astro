@@ -7,7 +7,7 @@ import { REPO_URL } from '../lib/repo';
 interface Props {
   title: string;
   description: string;
-  /** Pages where the person acts on legal guidance close with the notice; the footer links to it everywhere. */
+  /** Only the pages that write something for the person to send show the notice; the footer links to it everywhere. */
   legalNotice?: boolean;
   jsonLd?: Record<string, unknown>;
   /** Lists use the whole column; reading pages keep the text measure. */
