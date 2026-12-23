@@ -10,6 +10,7 @@ const SITUATIONS = [
 ];
 
 const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
+const VISIT = '2027-06-01T12:00:00';
 const WIDTHS = [320, 390, 768, 1024, 1280];
 const STYLED_PAGES = [
   '/',
@@ -73,6 +74,38 @@ test('an empty case stays on the home page', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page).toHaveURL('/');
+});
+
+test('a case of only spaces stays on the home page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel(CASE_LABEL).fill('   ');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
+});
+
+test('a case the browser cannot carry stays on the home page, with a way out', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', {
+      get: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByLabel(CASE_LABEL).fill(CASE);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('Cópialo y pégalo');
+  await expect(page).toHaveURL('/');
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
+});
+
+test('the examples use the date of the visit, not of the build', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(VISIT));
+  await page.goto('/');
+  await expect(page.getByText('Si la envías el 1 de junio, espera hasta el')).toBeVisible();
+  await expect(page.locator('.letter .today')).toHaveText('1 de junio de 2027');
 });
 
 test('the next example changes the sample case', async ({ page }) => {

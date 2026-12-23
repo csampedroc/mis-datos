@@ -42,7 +42,9 @@ const letterDate = formatLongDate(todayIso());
     </svg>
   </p>
   <div class="letter">
-    <p class="date">Quito, {letterDate}</p>
+    <p class="date">
+      Quito, <span class="today">{letterDate}</span>
+    </p>
     <p>
       Señores
       <br />
@@ -58,7 +60,10 @@ const letterDate = formatLongDate(todayIso());
   <p class="hand note-letter">mejor así ✓</p>
   <script is:inline>
     const scene = document.currentScript.closest('.scene');
-    const fullyVisible = 1;
+    const today = new Intl.DateTimeFormat('es-EC', { dateStyle: 'long' }).format();
+    scene.querySelector('.today').textContent = today;
+    const secondMessage = scene.querySelectorAll('.msg')[1];
+    const halfVisible = 0.5;
     if (
       matchMedia('(prefers-reduced-motion: no-preference)').matches &&
       'IntersectionObserver' in window
@@ -66,12 +71,12 @@ const letterDate = formatLongDate(todayIso());
       scene.classList.add('will-play');
       new IntersectionObserver(
         ([entry], observer) => {
-          if (entry.intersectionRatio < fullyVisible) return;
+          if (entry.intersectionRatio < halfVisible) return;
           scene.classList.add('playing');
           observer.disconnect();
         },
-        { threshold: fullyVisible },
-      ).observe(scene.querySelector('.chat'));
+        { threshold: halfVisible },
+      ).observe(secondMessage);
     }
   </script>
 </div>
