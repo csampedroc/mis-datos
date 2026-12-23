@@ -6,11 +6,12 @@ const KEY_PREFIX = 'misdatos:suggested-request:';
 const CASE_KEY = 'misdatos:case';
 const tabStorage = (): SessionStore => sessionStorage;
 
-function put(key: string, text: string, storage: () => SessionStore): void {
+function put(key: string, text: string, storage: () => SessionStore): boolean {
   try {
     storage().setItem(key, text);
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
@@ -35,9 +36,9 @@ export function takePrefill(right: RightId, storage = tabStorage): string | null
   return take(KEY_PREFIX + right, storage);
 }
 
-/** Keep the case written on the home page for /cuentame, in this tab only, never in the URL. */
-export function saveCase(text: string, storage = tabStorage): void {
-  put(CASE_KEY, text, storage);
+/** Keep the case for /cuentame, in this tab only, never in the URL; false when storage is blocked. */
+export function saveCase(text: string, storage = tabStorage): boolean {
+  return put(CASE_KEY, text, storage);
 }
 
 /** The case written on the home page, removed as it is read; none when storage is blocked. */
