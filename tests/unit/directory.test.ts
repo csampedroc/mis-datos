@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DirectoryEntry } from '../../src/lib/companies';
-import { findByName, searchCompanies } from '../../src/lib/directory';
+import { findByName, recipientFor, searchCompanies } from '../../src/lib/directory';
 
 const tia: DirectoryEntry = {
   slug: 'tia',
@@ -31,5 +31,25 @@ describe('searchCompanies', () => {
     ['no match', 'acme', []],
   ])('with %s', (_, query, expected) => {
     expect(searchCompanies(entries, query)).toEqual(expected);
+  });
+});
+
+describe('recipientFor', () => {
+  const acme: DirectoryEntry = {
+    ...tia,
+    slug: 'acme',
+    name: 'Acme',
+    channel: { type: 'web_form', value: 'https://acme.ec/datos' },
+  };
+  const entries = [tia, acme];
+  const typed = 'dpo@otra.ec';
+
+  it.each([
+    ['a directory company with email fills it', '', 'Tía', '', tia.channel.value],
+    ['leaving the company that filled it empties it', 'Tía', 'Tíax', tia.channel.value, ''],
+    ['a company without email keeps a typed one', '', 'Acme', typed, typed],
+    ['leaving a company keeps an email typed by hand', 'Tía', 'Otra', typed, typed],
+  ])('%s', (_, previous, next, email, expected) => {
+    expect(recipientFor(entries, previous, next, email)).toBe(expected);
   });
 });
