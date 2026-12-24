@@ -7,7 +7,7 @@ import { track } from '../lib/analytics';
 import { COMPANY_PARAM, type DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
-import { findByName } from '../lib/directory';
+import { findByName, recipientFor } from '../lib/directory';
 import { buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
@@ -66,6 +66,8 @@ const SEND_TEXT = {
   shared: 'Listo para enviar desde tu app de correo.',
   notShared: 'No se compartió la carta.',
   mailOpened: 'Se abrió tu correo. Adjunta la carta y la copia de tu cédula antes de enviar.',
+  notCopied: 'No se pudo copiar. Selecciona el texto y cópialo a mano.',
+  notDownloaded: 'No se pudo preparar la carta. Inténtalo de nuevo.',
 } as const;
 
 const emptyForm = (defaultRequest: string) => ({
@@ -119,10 +121,6 @@ function validate(form: FormState, correcting: boolean): Errors {
   return errors;
 }
 
-/** A directory company whose main channel is an email fills the recipient. */
-const withCompany = (state: FormState, company: DirectoryEntry | undefined): FormState =>
-  company?.channel.type === 'email' ? { ...state, company_email: company.channel.value } : state;
-
 export default function LetterForm({
   rightId,
   template,
@@ -153,26 +151,22 @@ export default function LetterForm({
     const company = companies.find((entry) => entry.slug === slug);
     setSuggested(suggested !== null);
     setFixedCompany(company?.name);
-    setForm((current) =>
-      withCompany(
-        {
-          ...current,
-          request: suggested ?? current.request,
-          company_name: company?.name ?? current.company_name,
-        },
-        company,
-      ),
-    );
+    setForm((current) => {
+      const next = { ...current, request: suggested ?? current.request };
+      return company ? rename(next, company.name) : next;
+    });
   }, []);
 
+  const rename = (state: FormState, companyName: string): FormState => ({
+    ...state,
+    company_name: companyName,
+    company_email: recipientFor(companies, state.company_name, companyName, state.company_email),
+  });
+
   const company = findByName(companies, form.company_name);
-  const update = (changes: Partial<FormState>) => {
+  const update = ({ company_name, ...changes }: Partial<FormState>) => {
     const next = { ...form, ...changes };
-    setForm(
-      changes.company_name === undefined
-        ? next
-        : withCompany(next, findByName(companies, next.company_name)),
-    );
+    setForm(company_name === undefined ? next : rename(next, company_name));
   };
 
   const values = {
@@ -212,6 +206,14 @@ export default function LetterForm({
 
   const ready = () => check(validate(form, correcting));
 
+  const orAnnounce = async (action: () => Promise<void>, failure: string) => {
+    try {
+      await action();
+    } catch {
+      announce(failure, true);
+    }
+  };
+
   const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
     track('letter_generated', { right: rightId, output });
     announce(message);
@@ -234,21 +236,26 @@ export default function LetterForm({
 
   const downloadLetter = async () => {
     if (!ready()) return;
-    const file = await pdfFile();
-    downloadBlob(file, file.name);
-    finish('pdf', SEND_TEXT.downloaded);
+    await orAnnounce(async () => {
+      const file = await pdfFile();
+      downloadBlob(file, file.name);
+      finish('pdf', SEND_TEXT.downloaded);
+    }, SEND_TEXT.notDownloaded);
   };
 
   const copyText = async () => {
     if (!ready()) return;
-    await navigator.clipboard.writeText(letter);
-    finish('text', SEND_TEXT.textCopied);
+    await orAnnounce(async () => {
+      await navigator.clipboard.writeText(letter);
+      finish('text', SEND_TEXT.textCopied);
+    }, SEND_TEXT.notCopied);
   };
 
-  const copyEmail = async () => {
-    await navigator.clipboard.writeText(form.company_email.trim());
-    announce(SEND_TEXT.emailCopied);
-  };
+  const copyEmail = () =>
+    orAnnounce(async () => {
+      await navigator.clipboard.writeText(form.company_email.trim());
+      announce(SEND_TEXT.emailCopied);
+    }, SEND_TEXT.notCopied);
 
   const [canShareFiles, setCanShareFiles] = useState(false);
   useEffect(() => {
@@ -267,16 +274,14 @@ export default function LetterForm({
     const files = prepared.current;
     prepared.current = null;
     if (!ready()) return;
-    try {
+    await orAnnounce(async () => {
       await navigator.share({
         files: await (files ?? attachments()),
         title: subject,
         text: letter,
       });
       finish('share', SEND_TEXT.shared);
-    } catch {
-      announce(SEND_TEXT.notShared, true);
-    }
+    }, SEND_TEXT.notShared);
   };
 
   const openMail = (event: Event) => {
@@ -298,6 +303,7 @@ export default function LetterForm({
   };
 
   const clearAll = () => {
+    forgetCompany();
     setForm(emptyForm(defaultRequest));
     setSignature(null);
     setSuggested(false);
