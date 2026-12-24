@@ -143,3 +143,12 @@ test('a cleared rectification asks again for the wrong data', async ({ page }) =
   await page.getByRole('button', { name: 'Borrar solicitud' }).click();
   await expect(page.getByLabel('¿Qué dato está mal?')).toBeVisible();
 });
+
+test('the objection letter says when the company must prove consent, with its source', async ({
+  page,
+}) => {
+  await page.goto('/solicitud/oposicion');
+  const fact = page.getByRole('complementary', { name: 'Dato' });
+  await expect(fact).toContainText('cuando la autoridad se lo pida');
+  await expect(fact).toContainText('art. 5');
+});
