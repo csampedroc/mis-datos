@@ -33,11 +33,9 @@ export default function CompanyPicker({ companies, letterPath, companyParam }: P
       <a class="write-it" href={letterPath}>
         {WRITE_IT}
       </a>
-      {found.length === 0 && (
-        <p class="hint" role="status">
-          {NO_MATCH}
-        </p>
-      )}
+      <p class="hint" role="status">
+        {found.length === 0 && NO_MATCH}
+      </p>
       <ul class="option-list" aria-label={LIST_LABEL}>
         {found.map((company) => (
           <li key={company.slug}>
