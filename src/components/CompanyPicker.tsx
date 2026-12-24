@@ -38,9 +38,6 @@ export default function CompanyPicker({ companies, letterPath, companyParam }: P
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
-      <a class="write-it" href={letterPath}>
-        {WRITE_IT}
-      </a>
       <p class="hint" role="status">
         {query.trim() && found.length === 0 && NO_MATCH}
       </p>
@@ -51,6 +48,9 @@ export default function CompanyPicker({ companies, letterPath, companyParam }: P
           </li>
         ))}
       </ul>
+      <a class="write-it" href={letterPath}>
+        {WRITE_IT}
+      </a>
     </div>
   );
 }

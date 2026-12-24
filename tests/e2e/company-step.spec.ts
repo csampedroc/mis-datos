@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { FACT_LABEL } from '../../src/lib/facts';
 import { waitForHydration, WRITE_IT } from './helpers';
 
@@ -10,6 +10,12 @@ const GUIDE_LINK = 'Generar mi solicitud';
 const ACCESS_STEP = '/solicitud/acceso/empresa';
 const BACK = '← Atrás';
 
+async function expectAbove(upper: Locator, lower: Locator) {
+  const top = await upper.boundingBox();
+  const bottom = await lower.boundingBox();
+  expect(top!.y).toBeLessThan(bottom!.y);
+}
+
 test('searching the company step opens the letter for that company', async ({ page }) => {
   await page.goto(STEP);
   await waitForHydration(page);
@@ -17,6 +23,7 @@ test('searching the company step opens the letter for that company', async ({ pa
   await expect(results).toHaveCount(0);
   await page.getByRole('searchbox', { name: SEARCH }).fill('pich');
   await expect(results).toHaveText(['Banco Pichincha']);
+  await expectAbove(results.first(), page.getByRole('link', { name: WRITE_IT }));
   await results.first().click();
   await expect(page).toHaveURL('/solicitud/oposicion?empresa=banco-pichincha');
   await waitForHydration(page);
@@ -36,7 +43,9 @@ test('a company missing from the list can be written by hand', async ({ page }) 
   await expect(page.getByRole('status')).toHaveText('');
   await page.getByRole('searchbox', { name: SEARCH }).fill('acme');
   await expect(page.getByRole('status')).toHaveText('No la tenemos en la lista.');
-  await page.getByRole('link', { name: WRITE_IT }).click();
+  const writeIt = page.getByRole('link', { name: WRITE_IT });
+  await expectAbove(page.getByRole('status'), writeIt);
+  await writeIt.click();
   await expect(page).toHaveURL('/solicitud/oposicion');
   await waitForHydration(page);
   await expect(page.getByLabel('Nombre de la empresa')).toBeEditable();
@@ -70,9 +79,10 @@ test('"Atrás" goes home when the step was opened directly', async ({ page }) =>
 
 test('the objection fact comes before the company search', async ({ page }) => {
   await page.goto(STEP);
-  const fact = await page.getByRole('complementary', { name: FACT_LABEL }).boundingBox();
-  const search = await page.getByRole('searchbox', { name: SEARCH }).boundingBox();
-  expect(fact!.y).toBeLessThan(search!.y);
+  await expectAbove(
+    page.getByRole('complementary', { name: FACT_LABEL }),
+    page.getByRole('searchbox', { name: SEARCH }),
+  );
 });
 
 test('the company search says how many companies the list has', async ({ page }) => {
