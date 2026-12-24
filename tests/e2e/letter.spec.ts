@@ -28,6 +28,22 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   );
   expect(download.suggestedFilename()).toBe('solicitud-eliminacion.pdf');
   expect(body.startsWith('%PDF-')).toBe(true);
+  await expect(page.getByRole('heading', { name: 'Listo. Ya lo pediste.' })).toBeFocused();
+  await expect(
+    page.getByText(/Acme S\.A\. tiene hasta el \d+ de \w+ para responderte/),
+  ).toBeVisible();
+  const [event] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Crear el evento en mi calendario' }).click(),
+  ]);
+  expect(event.suggestedFilename()).toBe('plazo.ics');
+  await expect(
+    page.getByText(/una sola vez, dentro de un término de 5 días.*Tienes un término de 10 días/),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Calcula tu plazo para responder' })).toHaveAttribute(
+    'href',
+    '/plazos#aclaracion',
+  );
   noCspViolations();
 });
 
@@ -177,6 +193,19 @@ test('"Borrar solicitud" also takes the cedula away', async ({ page }) => {
   await expect(page.getByText('con la carta adjunta.')).toBeVisible();
 });
 
+test('the done screen keeps the reminder to attach the files', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page
+    .getByRole('link', { name: 'Abrir mi correo' })
+    .evaluate((a) => a.dispatchEvent(new MouseEvent('click', { cancelable: true, bubbles: true })));
+  await expect(
+    page
+      .getByRole('region', { name: 'Listo. Ya lo pediste.' })
+      .getByText('Adjunta la carta y la copia de tu cédula antes de enviar.'),
+  ).toBeVisible();
+});
+
 test('"Cambiar empresa" keeps what the person wrote', async ({ page }) => {
   await page.goto('/solicitud/acceso?empresa=produbanco');
   await fillSigner(page);
@@ -190,6 +219,31 @@ test('the send button is on screen as soon as the letter opens', async ({ page }
   await page.goto('/solicitud/acceso');
   await waitForHydration(page);
   await expect(page.getByRole('button', { name: 'Descargar la carta' })).toBeInViewport();
+});
+
+test('"Pedírselo a otra empresa" keeps who signs and asks for the next company', async ({
+  page,
+}) => {
+  await page.goto('/solicitud/acceso?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await page.getByRole('button', { name: 'Pedírselo a otra empresa' }).click();
+  await expect(page).toHaveURL('/solicitud/acceso');
+  await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue(SAMPLE.name);
+  await expect(page.getByLabel('Número de cédula')).toHaveValue(SAMPLE.cedula);
+  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
+});
+
+test('a right without a legal deadline says so instead of offering a date', async ({ page }) => {
+  await page.goto('/solicitud/portabilidad?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await expect(
+    page.getByText('La ley no fija un plazo de respuesta para este derecho.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Crear el evento en mi calendario' })).toHaveCount(
+    0,
+  );
 });
 
 async function fillSigner(page: Page) {
