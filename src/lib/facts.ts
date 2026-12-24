@@ -1,5 +1,8 @@
 import type { RightId } from './rights';
 
+/** The accessible name of every fact note. */
+export const FACT_LABEL = 'Dato';
+
 export interface Fact {
   question: string;
   answer: string;
