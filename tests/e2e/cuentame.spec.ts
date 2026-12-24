@@ -16,6 +16,7 @@ import {
   TRIAGE_URL,
   waitForHydration,
   watchCsp,
+  WRITE_IT,
 } from './helpers';
 
 const SUGGESTED = 'Les pido que dejen de usar mis datos para publicidad.';
@@ -77,7 +78,8 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   ]);
 
   await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
-  await expect(page).toHaveURL(/\/solicitud\/oposicion$/);
+  await expect(page).toHaveURL('/solicitud/oposicion/empresa');
+  await page.getByRole('link', { name: WRITE_IT }).click();
   await waitForHydration(page);
   await expect(page.getByTestId('letter-preview')).toContainText(SUGGESTED);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);

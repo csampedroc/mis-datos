@@ -18,6 +18,8 @@ export async function waitForHydration(page: Page) {
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 }
 
+export const WRITE_IT = 'No está en la lista: la escribo yo';
+
 export const NOTIFICATION_LABEL = 'Tu correo o dirección, para que te respondan';
 
 export async function fillLetter(

@@ -3,7 +3,7 @@ import { NO_RIGHT, track } from '../lib/analytics';
 import type { TreeNode } from '../lib/decision-tree';
 import { savePrefill } from '../lib/prefill';
 import { redact, redactedParts } from '../lib/redact';
-import type { RightId } from '../lib/rights';
+import { companyStepPath, type RightId } from '../lib/rights';
 import {
   MAX_DESCRIPTION,
   requestTriage,
@@ -237,7 +237,7 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
               <div class="actions">
                 <a
                   class="button"
-                  href={`/solicitud/${answer.right_id}`}
+                  href={companyStepPath(answer.right_id)}
                   onClick={() => toGenerator(answer.right_id!, answer.suggested_request)}
                 >
                   Generar mi solicitud

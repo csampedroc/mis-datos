@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { track } from '../lib/analytics';
 import { START_NODE, type TreeNode, type TreeOption } from '../lib/decision-tree';
+import { companyStepPath } from '../lib/rights';
 
 interface Props {
   nodes: TreeNode[];
@@ -27,7 +28,7 @@ export default function DecisionTree({ nodes }: Props) {
       return (
         <a
           class="button button-secondary"
-          href={`/solicitud/${option.right}`}
+          href={companyStepPath(option.right)}
           onClick={() => track('assistant_result', { right: option.right })}
         >
           {option.label}
