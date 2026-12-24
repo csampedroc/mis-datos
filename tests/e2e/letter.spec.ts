@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { WRITE_LETTER } from '../../src/lib/chat';
 import cityData from '../../src/data/cities.json' with { type: 'json' };
 import {
   downloadText,
@@ -11,8 +12,10 @@ import {
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
-  await page.goto('/asistente');
-  await page.getByRole('link', { name: 'Que borren mis datos' }).click();
+  await page.goto('/cuentame');
+  await waitForHydration(page);
+  await page.getByRole('button', { name: 'Que borren mis datos' }).click();
+  await page.getByRole('link', { name: WRITE_LETTER }).click();
   await expect(page).toHaveURL('/solicitud/eliminacion/empresa');
   await page.getByRole('link', { name: WRITE_IT }).click();
   await waitForHydration(page);
@@ -53,16 +56,9 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
 test('the assistant sends a complaint about an unanswered request to /reclamar', async ({
   page,
 }) => {
-  await page.goto('/asistente');
+  await page.goto('/cuentame');
   await page.getByRole('link', { name: /no respondió o se negó/ }).click();
   await expect(page).toHaveURL(/\/reclamar$/);
-});
-
-test('the assistant can go back a step', async ({ page }) => {
-  await page.goto('/asistente');
-  await page.getByRole('button', { name: /Que dejen de usarlos/ }).click();
-  await page.getByRole('button', { name: 'Volver atrás' }).click();
-  await expect(page.getByRole('heading', { name: '¿Qué quieres lograr?' })).toBeVisible();
 });
 
 test('mailto link carries recipient, subject and body', async ({ page }) => {

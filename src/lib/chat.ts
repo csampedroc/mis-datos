@@ -1,0 +1,66 @@
+import { START_NODE, type TreeOption } from './decision-tree';
+import type { RightId } from './rights';
+import { MAX_DESCRIPTION, type Answer, type FallbackReason, type TriageResult } from './triage';
+
+export type ChatMessage =
+  | { kind: 'said'; text: string }
+  | { kind: 'question'; node: string }
+  | { kind: 'right'; right: RightId }
+  | { kind: 'searching' }
+  | { kind: 'answer'; answer: Answer }
+  | { kind: 'ask'; question: string }
+  | { kind: 'fallback'; title: string };
+
+export const FALLBACK_TITLES = {
+  unclear: 'No pude entender bien tu caso',
+  unavailable: 'El asistente no está disponible ahora',
+  limit: 'Llegaste al límite de consultas por ahora',
+};
+const TITLE_BY_REASON: Partial<Record<FallbackReason, string>> = {
+  validation: FALLBACK_TITLES.unclear,
+  limit: FALLBACK_TITLES.limit,
+};
+export const GENERIC_QUESTION =
+  'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
+const CASE_SEPARATOR = '\n';
+export const GROUNDS_TITLE = 'Fundamento legal';
+export const RELATED_SUMMARY = 'Relacionado';
+export const AI_MARK = 'Generado por IA';
+export const WRITE_LETTER = 'Escribir mi carta';
+export const NEXT_EXAMPLE = 'Ver otro ejemplo';
+export const RESTART = 'Empezar de nuevo';
+export const HOW_IT_WORKS_HREF = '/privacidad#tu-caso';
+
+export const CHAT_START: ChatMessage[] = [{ kind: 'question', node: START_NODE }];
+
+/** The person's choice and what it leads to; a link option leaves the chat and adds nothing. */
+export function pickOption(option: TreeOption): ChatMessage[] {
+  const said: ChatMessage = { kind: 'said', text: option.label };
+  if ('next' in option) return [said, { kind: 'question', node: option.next }];
+  if ('right' in option) return [said, { kind: 'right', right: option.right }];
+  return [];
+}
+
+/** What the chat answers to a triage result: one AI question at most, then the tree. */
+export function replies(result: TriageResult, before: ChatMessage[]): ChatMessage[] {
+  if (result.kind === 'fallback') {
+    return [
+      { kind: 'fallback', title: TITLE_BY_REASON[result.reason] ?? FALLBACK_TITLES.unavailable },
+    ];
+  }
+  if (result.kind !== 'unclear') return [{ kind: 'answer', answer: result }];
+  return before.some((message) => message.kind === 'ask')
+    ? [{ kind: 'fallback', title: FALLBACK_TITLES.unclear }]
+    : [{ kind: 'ask', question: result.clarifying_question ?? GENERIC_QUESTION }];
+}
+
+/** Everything the person wrote, sent as one case. */
+export function joinCase(texts: string[]): string {
+  return texts.join(CASE_SEPARATOR);
+}
+
+/** Characters the next message may use so the joined case stays within the API limit. */
+export function roomLeft(texts: string[]): number {
+  if (!texts.length) return MAX_DESCRIPTION;
+  return Math.max(0, MAX_DESCRIPTION - joinCase(texts).length - CASE_SEPARATOR.length);
+}

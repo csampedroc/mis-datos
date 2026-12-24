@@ -16,7 +16,6 @@ const WIDTHS = [320, 390, 768, 1024, 1280];
 const STYLED_PAGES = [
   '/',
   '/cuentame',
-  '/asistente',
   '/derechos',
   '/derechos/eliminacion',
   '/solicitud/oposicion',
