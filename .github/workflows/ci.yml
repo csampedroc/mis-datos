@@ -82,7 +82,7 @@ jobs:
     strategy:
       matrix:
         pages:
-          - [/, /solicitud/oposicion/empresa]
+          - [/, /derechos]
           - [/derechos/eliminacion, /solicitud/acceso]
           - [/plazos, /reclamar]
           - [/respuesta, /cuentame]
