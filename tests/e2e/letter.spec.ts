@@ -252,3 +252,24 @@ async function fillSigner(page: Page) {
   await page.getByLabel('Número de cédula').fill(SAMPLE.cedula);
   await page.getByLabel(NOTIFICATION_LABEL).fill('ana@example.com');
 }
+
+test('"Borrar solicitud" also forgets the chosen company', async ({ page }) => {
+  await page.goto('/solicitud/acceso?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Borrar solicitud' }).click();
+  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
+  expect(new URL(page.url()).search).toBe('');
+});
+
+test('a copy the browser refuses is announced as an error', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
+  });
+  await page.getByRole('button', { name: 'Copiar el texto de la carta' }).click();
+  await expect(page.getByRole('status')).toHaveText(
+    'No se pudo copiar. Selecciona el texto y cópialo a mano.',
+  );
+  await expect(page.getByRole('region', { name: 'Listo. Ya lo pediste.' })).toHaveCount(0);
+});
