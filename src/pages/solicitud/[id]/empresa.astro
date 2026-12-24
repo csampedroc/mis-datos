@@ -22,6 +22,7 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
   title={`¿Qué empresa es? · ${guide.title}`}
   description={`Elige la empresa a la que le escribes para ejercer tu ${guide.title.toLowerCase()}.`}
   noindex
+  legalNotice
 >
   <PageIntro slot="intro" title="¿Qué empresa es?">
     <a slot="before" class="back" href="/">
