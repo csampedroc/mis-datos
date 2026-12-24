@@ -719,33 +719,6 @@ input::file-selector-button {
   padding: var(--space);
 }
 
-.sheet-status {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-  margin: 1.25rem 0 0.75rem;
-}
-
-.sheet-count {
-  font-weight: 700;
-  color: var(--color-action);
-  white-space: nowrap;
-}
-
-.sheet-status .hand {
-  font: 600 1.75rem / 1 var(--font-hand);
-  color: var(--color-action-dark);
-  transform: rotate(-3deg);
-  white-space: nowrap;
-}
-
-.sheet-status mark {
-  background: linear-gradient(transparent 45%, var(--color-sun) 45% 90%, transparent 90%);
-  color: inherit;
-}
-
 .sheet {
   white-space: pre-wrap;
   font: 400 1.125rem / 1.9 var(--font-letter);
@@ -753,52 +726,6 @@ input::file-selector-button {
   border: 2px solid var(--color-text);
   border-radius: var(--radius-paper);
   padding: 2rem 1.5rem 2.25rem;
-}
-
-.sheet .blank {
-  width: auto;
-  max-width: 100%;
-  min-height: var(--min-target);
-  margin: 0 0.1rem;
-  padding: 0.15rem 0.35rem;
-  font: inherit;
-  line-height: 1.4;
-  border: 0;
-  border-bottom: 2px dashed var(--color-field);
-  border-radius: var(--radius-paper) var(--radius-paper) 0 0;
-  background: var(--color-blank);
-}
-
-.sheet .blank::placeholder {
-  color: var(--color-muted);
-  font-style: italic;
-}
-
-.sheet .blank:not(:placeholder-shown) {
-  background: var(--color-blank-filled);
-  border-bottom: 2px solid var(--color-field);
-}
-
-.sheet .blank[aria-invalid='true'] {
-  background: color-mix(in srgb, var(--color-error) 10%, var(--color-bg));
-  border-bottom-color: var(--color-error);
-}
-
-.blank-error {
-  display: block;
-  font: 700 1rem / 1.4 var(--font-body);
-  white-space: normal;
-}
-
-.sheet-request {
-  display: block;
-  white-space: normal;
-}
-
-.sheet textarea.sheet-request {
-  font: inherit;
-  border: 2px solid var(--color-text);
-  border-radius: var(--radius-paper);
 }
 
 .fact {
@@ -814,6 +741,103 @@ input::file-selector-button {
 
 .fact .hint {
   margin-top: 0.5rem;
+}
+
+.letter-to,
+.request-text {
+  margin: 0 0 0.75rem;
+}
+
+.letter-steps > section + section {
+  margin-top: 2rem;
+}
+
+.sheet .filled {
+  padding: 0 0.15rem;
+  border-radius: var(--radius-paper);
+  background: var(--color-blank);
+  color: var(--color-text);
+}
+
+.sheet .empty {
+  padding: 0 0.15rem;
+  border-bottom: 2px dashed var(--color-field);
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.preview-signature {
+  display: block;
+  max-width: 12rem;
+}
+
+.letter-preview {
+  margin: 1.5rem 0;
+}
+
+.letter-preview .preview-body {
+  display: none;
+}
+
+.letter-preview.open .preview-body {
+  display: block;
+}
+
+.preview-body h2 {
+  font-size: 1.125rem;
+}
+
+.send-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0;
+  background: var(--color-bg);
+}
+
+.send-bar button {
+  width: 100%;
+}
+
+.send-bar [role='status'] {
+  margin: 0;
+}
+
+@media (max-width: 59.99rem) {
+  :root:has(.send-bar) {
+    scroll-padding-bottom: 7rem;
+  }
+
+  .send-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    border-top: 2px solid var(--color-text);
+  }
+}
+
+@media (min-width: 60rem) {
+  .letter-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .letter-preview {
+    position: sticky;
+    top: var(--space);
+    margin: 0;
+  }
+
+  .letter-preview .preview-toggle {
+    display: none;
+  }
+
+  .letter-preview .preview-body {
+    display: block;
+  }
 }
 
 .inline-link {
@@ -872,20 +896,6 @@ input::file-selector-button {
   display: block;
   white-space: normal;
   font: 400 1rem / 1.5 var(--font-body);
-}
-
-.sign-box {
-  display: grid;
-  place-items: center;
-  width: min(16rem, 100%);
-  height: 5.5rem;
-  margin: 0.25rem 0;
-  border: 2px dashed var(--color-field);
-  border-radius: var(--radius-paper);
-  background: none;
-  box-shadow: none;
-  color: var(--color-muted);
-  font: 600 1.6rem var(--font-hand);
 }
 
 .fold summary {
@@ -1001,12 +1011,6 @@ input::file-selector-button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sheet .blank {
-    transition:
-      background-color var(--motion-fade) var(--motion-settle),
-      border-color var(--motion-fade) var(--motion-settle);
-  }
-
   .searching::after {
     content: '';
     position: absolute;

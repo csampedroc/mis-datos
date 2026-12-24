@@ -15,7 +15,7 @@ test('the steps link to the SPDP online form', async ({ page }) => {
 test('the SPDP form makes the document, so the page offers no complaint letter', async ({
   page,
 }) => {
-  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Descargar la carta' })).toHaveCount(0);
 });
 
 const CASES = [

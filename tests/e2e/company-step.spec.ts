@@ -10,5 +10,5 @@ test('searching the company step opens the letter for that company', async ({ pa
   await results.first().click();
   await expect(page).toHaveURL('/solicitud/oposicion?empresa=banco-pichincha');
   await waitForHydration(page);
-  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('Banco Pichincha');
+  await expect(page.getByText('Para: Banco Pichincha')).toBeVisible();
 });

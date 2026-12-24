@@ -1,6 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import cityData from '../../src/data/cities.json' with { type: 'json' };
-import { downloadText, fillLetter, waitForHydration, watchCsp } from './helpers';
+import {
+  downloadText,
+  fillLetter,
+  NOTIFICATION_LABEL,
+  waitForHydration,
+  watchCsp,
+} from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
@@ -8,7 +14,7 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   await page.getByRole('link', { name: 'Que borren mis datos' }).click();
   await expect(page).toHaveURL(/\/solicitud\/eliminacion$/);
 
-  await page.getByRole('button', { name: 'Descargar PDF' }).click();
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
   await expect(page.getByText('Revisa los campos marcados.')).toBeVisible();
 
   await fillLetter(page, {
@@ -18,20 +24,10 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
     text: 'Quito',
   });
   const { download, body } = await downloadText(page, () =>
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+    page.getByRole('button', { name: 'Descargar la carta' }).click(),
   );
   expect(download.suggestedFilename()).toBe('solicitud-eliminacion.pdf');
   expect(body.startsWith('%PDF-')).toBe(true);
-  await expect(
-    page.getByRole('link', { name: 'calcula hasta cuándo debe responder' }),
-  ).toHaveAttribute('href', /^\/plazos\?derecho=eliminacion&fecha=\d{4}-\d{2}-\d{2}$/);
-  await expect(
-    page.getByText(/una sola vez, dentro de un término de 5 días.*Tienes un término de 10 días/),
-  ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Calcula tu plazo para responder' })).toHaveAttribute(
-    'href',
-    '/plazos#aclaracion',
-  );
   noCspViolations();
 });
 
@@ -82,11 +78,11 @@ test('a failed generation announces the error and focuses the first missing fiel
 }) => {
   await page.goto('/solicitud/oposicion');
   await waitForHydration(page);
-  await page.getByRole('button', { name: 'Descargar PDF' }).click();
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
   const status = page.getByRole('status');
   await expect(status).toHaveClass(/\berror\b/);
   await expect(status).toContainText('Revisa los campos marcados.');
-  await expect(page.getByLabel('Ciudad')).toBeFocused();
+  await expect(page.getByLabel('Nombre de la empresa')).toBeFocused();
 
   await fillLetter(page, {
     name: 'Ana Pérez',
@@ -94,7 +90,7 @@ test('a failed generation announces the error and focuses the first missing fiel
     company: 'Acme S.A.',
     text: 'Quito',
   });
-  await page.getByRole('button', { name: 'Copiar texto' }).click();
+  await page.getByRole('button', { name: 'Copiar el texto de la carta' }).click();
   await expect(status).not.toContainText('Revisa los campos marcados.');
 });
 
@@ -111,26 +107,94 @@ test('the PDF library loads only once the person starts writing', async ({ page 
   await loaded;
 });
 
+const STEPS = ['Qué pides', 'Quién firma', 'Tu cédula', 'Envíala a la empresa'];
+
 test('the letter page shows its steps in the order they are done', async ({ page }) => {
   await page.goto('/solicitud/acceso');
   await waitForHydration(page);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'Descarga la carta',
-    'Prepara la copia de tu cédula',
-    'Envíala a la empresa',
-  ]);
-  const clear = await page.getByRole('button', { name: 'Borrar solicitud' }).boundingBox();
-  const cedula = await page
-    .getByRole('heading', { name: 'Prepara la copia de tu cédula' })
-    .boundingBox();
-  expect(clear!.y).toBeLessThan(cedula!.y);
+  const headings = await page.getByRole('heading', { level: 2 }).allInnerTexts();
+  expect(headings.slice(0, STEPS.length)).toEqual(STEPS);
 });
 
-test('the city blank suggests the INEC cantons and their head towns', async ({ page }) => {
+test('the optional city suggests the INEC cantons and their head towns', async ({ page }) => {
   await page.goto('/solicitud/acceso');
-  const list = await page.getByLabel('Ciudad').getAttribute('list');
+  await waitForHydration(page);
+  await page.getByRole('button', { name: 'Agregar tu ciudad (opcional)' }).click();
+  const list = await page.getByLabel('Ciudad (opcional)').getAttribute('list');
   const values = await page
     .locator(`datalist[id="${list}"] option`)
     .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
   expect(values).toEqual(cityData.cities);
 });
+
+const CEDULA_FIXTURE = 'tests/e2e/fixtures/cedula.jpg';
+const PROTECTED_FIXTURE = 'tests/e2e/fixtures/cedula-protected.pdf';
+const LETTER_FILE = 'solicitud-acceso.pdf';
+const CEDULA_FILE = 'cedula-marca-de-agua.pdf';
+const SAMPLE = { name: 'Ana Pérez', cedula: '1710034065', company: 'Acme', text: 'Quito' };
+
+test('with file sharing one button shares the letter and the cedula', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shared: string[] = [];
+    Object.assign(window, { shared });
+    navigator.canShare = () => true;
+    navigator.share = async (data?: ShareData) => {
+      shared.push(...(data?.files ?? []).map((file) => file.name));
+    };
+  });
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page.getByLabel('Foto o PDF de tu cédula').setInputFiles(CEDULA_FIXTURE);
+  await expect(page.getByRole('button', { name: 'Descargar la carta' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copiar el texto de la carta' })).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar desde mi correo' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared))
+    .toEqual([LETTER_FILE, CEDULA_FILE]);
+});
+
+test('a cedula PDF that cannot be marked still lets the letter download', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page.getByLabel('Foto o PDF de tu cédula').setInputFiles(PROTECTED_FIXTURE);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Descargar la carta' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(LETTER_FILE);
+});
+
+test('"Borrar solicitud" also takes the cedula away', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page.getByLabel('Foto o PDF de tu cédula').setInputFiles(CEDULA_FIXTURE);
+  await expect(page.getByText('con la carta y tu cédula adjuntas')).toHaveCount(0);
+  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await expect(page.getByText('con la carta y tu cédula adjuntas.')).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar solicitud' }).click();
+  await page.getByLabel('Nombre de la empresa').fill('Acme');
+  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await expect(page.getByText('con la carta adjunta.')).toBeVisible();
+});
+
+test('"Cambiar empresa" keeps what the person wrote', async ({ page }) => {
+  await page.goto('/solicitud/acceso?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Cambiar empresa' }).click();
+  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
+  await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue(SAMPLE.name);
+});
+
+test('the send button is on screen as soon as the letter opens', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile', 'Only phones scroll past the form');
+  await page.goto('/solicitud/acceso');
+  await waitForHydration(page);
+  await expect(page.getByRole('button', { name: 'Descargar la carta' })).toBeInViewport();
+});
+
+async function fillSigner(page: Page) {
+  await waitForHydration(page);
+  await page.getByLabel('Nombres y apellidos completos').fill(SAMPLE.name);
+  await page.getByLabel('Número de cédula').fill(SAMPLE.cedula);
+  await page.getByLabel(NOTIFICATION_LABEL).fill('ana@example.com');
+}

@@ -18,6 +18,8 @@ export async function waitForHydration(page: Page) {
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 }
 
+export const NOTIFICATION_LABEL = 'Tu correo o dirección, para que te respondan';
+
 export async function fillLetter(
   page: Page,
   values: { name: string; cedula: string; company: string; text: string },
@@ -25,14 +27,11 @@ export async function fillLetter(
   await waitForHydration(page);
   await page.getByLabel('Nombres y apellidos completos').fill(values.name);
   await page.getByLabel('Número de cédula').fill(values.cedula);
-  await page
-    .getByLabel('Correo o dirección para notificaciones')
-    .fill(`${values.text}@example.com`);
+  await page.getByLabel(NOTIFICATION_LABEL).fill(`${values.text}@example.com`);
   await page.getByLabel('Nombre de la empresa').fill(values.company);
   const describeData = page.getByRole('button', { name: 'Decir qué datos son' });
   if (await describeData.count()) await describeData.click();
   await page.getByLabel('Descripción de los datos (opcional)').fill(values.text);
-  await page.getByLabel('Ciudad').fill(values.text);
 }
 
 /** Answers the /reclamar helper that writes the texts for the SPDP online form. */

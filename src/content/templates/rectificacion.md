@@ -7,7 +7,7 @@ reviewed_by: null
 reviewed_at: null
 ---
 
-{{city}}, {{date}}
+{{#city}}{{city}}, {{/city}}{{date}}
 
 Señores
 {{company_name}}
