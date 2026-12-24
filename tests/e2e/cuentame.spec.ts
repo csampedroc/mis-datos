@@ -1,12 +1,15 @@
-import { expect, test, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import {
-  ADD_DETAIL,
+  AI_MARK,
+  FALLBACK_TITLES,
+  GENERIC_QUESTION,
   GROUNDS_TITLE,
-  GUIDED_QUESTIONS,
+  HOW_IT_WORKS_HREF,
   NEXT_EXAMPLE,
   RELATED_SUMMARY,
-  TREE_TITLES,
-} from '../../src/components/Cuentame';
+  RESTART,
+  WRITE_LETTER,
+} from '../../src/lib/chat';
 import { LABELS } from '../../src/lib/redact';
 import {
   CASE_LABEL,
@@ -50,6 +53,27 @@ const ANSWER = {
 };
 const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
 
+const REDACTED_CASE = `Un banco me llama a diario con publicidad. Mi cédula es ${LABELS.cedula}.`;
+const START_QUESTION = '¿Qué quieres lograr?';
+const ANSWER_HEADING = /Te corresponde/;
+
+async function openChat(page: Page) {
+  await page.goto('/cuentame');
+  await waitForHydration(page);
+}
+
+async function expectFreshChat(page: Page) {
+  await expect(
+    page.getByRole('log').getByRole('listitem').filter({ hasText: START_QUESTION }),
+  ).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: ANSWER_HEADING })).toHaveCount(0);
+}
+
+async function sendCase(page: Page, text = CASE) {
+  await page.getByLabel(CASE_LABEL).fill(text);
+  await page.getByRole('button', { name: 'Consultar' }).click();
+}
+
 test('a described case leads to its right and a prefilled request', async ({ page }) => {
   const noCspViolations = watchCsp(page);
   const sent: unknown[] = [];
@@ -57,27 +81,23 @@ test('a described case leads to its right and a prefilled request', async ({ pag
     if (route.request().method() === 'POST') sent.push(route.request().postDataJSON());
     return answerTriage(route, ANSWER);
   });
-  await page.goto('/cuentame');
-  await waitForHydration(page);
+  await openChat(page);
 
   await page.getByLabel(CASE_LABEL).fill(CASE);
-  await expect(page.locator('mark')).toHaveText(LABELS.cedula);
+  await expect(page.locator('.review mark')).toHaveText(LABELS.cedula);
   await page.getByRole('button', { name: 'Consultar' }).click();
 
+  const log = page.getByRole('log');
+  await expect(log.getByText(REDACTED_CASE)).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
+    log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
   ).toBeVisible();
-  await expect(page.getByText(/No es asesoría legal/)).toBeVisible();
+  await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
   await page.getByText('Art. 16').click();
   await expect(page.getByText('El titular tiene derecho a oponerse.')).toBeVisible();
-  expect(sent).toEqual([
-    {
-      description: `Un banco me llama a diario con publicidad. Mi cédula es ${LABELS.cedula}.`,
-      client_redacted: true,
-    },
-  ]);
+  expect(sent).toEqual([{ description: REDACTED_CASE, client_redacted: true }]);
 
-  await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
+  await page.getByRole('link', { name: WRITE_LETTER }).click();
   await expect(page).toHaveURL('/solicitud/oposicion/empresa');
   await page.getByRole('link', { name: WRITE_IT }).click();
   await waitForHydration(page);
@@ -97,52 +117,71 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   noCspViolations();
 });
 
+test('the guided options reach a right without asking the AI', async ({ page }) => {
+  const sent: unknown[] = [];
+  await page.route(TRIAGE_URL, (route) => {
+    sent.push(route.request().method());
+    return answerTriage(route, ANSWER);
+  });
+  await openChat(page);
+  await expect(page.getByText(START_QUESTION)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Que dejen de usarlos (llamadas, publicidad)' }).click();
+  await page
+    .getByRole('button', { name: 'Que dejen de usarlos para siempre o para publicidad' })
+    .click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
+  ).toBeVisible();
+  await expect(page.getByRole('img', { name: AI_MARK })).toHaveCount(0);
+  await page.getByRole('link', { name: WRITE_LETTER }).click();
+  await expect(page).toHaveURL('/solicitud/oposicion/empresa');
+  expect(sent).toEqual([]);
+});
+
 const FALLBACKS: [string, (route: Route) => Promise<void>, string][] = [
-  ['the API is down', (route) => route.abort(), TREE_TITLES.unavailable],
+  ['the API is down', (route) => route.abort(), FALLBACK_TITLES.unavailable],
   [
     'the API is busy',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'busy' }),
-    TREE_TITLES.unavailable,
+    FALLBACK_TITLES.unavailable,
   ],
   [
     'the person reached the consultation limit',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'limit' }),
-    TREE_TITLES.limit,
+    FALLBACK_TITLES.limit,
   ],
   [
     'the API rejects the text',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'validation' }),
-    TREE_TITLES.unclear,
+    FALLBACK_TITLES.unclear,
   ],
 ];
 
 for (const [situation, respond, title] of FALLBACKS) {
-  test(`when ${situation} the tree takes over with its reason and the text stays`, async ({
-    page,
-  }) => {
+  test(`when ${situation} the chat says why and offers the options`, async ({ page }) => {
     await page.route(TRIAGE_URL, respond);
-    await page.goto('/cuentame');
-    await waitForHydration(page);
+    await openChat(page);
+    await sendCase(page);
 
-    await page.getByLabel(CASE_LABEL).fill(CASE);
-    await page.getByRole('button', { name: 'Consultar' }).click();
-
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
-    await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
-    await expect(page.getByRole('link', { name: 'Que borren mis datos' })).toBeVisible();
-    await expect(page.getByRole('link', { name: GUIDED_QUESTIONS })).toBeHidden();
+    const log = page.getByRole('log');
+    await expect(log.getByRole('heading', { name: title })).toBeVisible();
+    await expect(log.getByText(REDACTED_CASE)).toBeVisible();
+    await expect(log.getByRole('button', { name: 'Que borren mis datos' })).toBeVisible();
   });
 }
 
 test('the next example is offered only while the text is empty', async ({ page }) => {
-  await page.goto('/cuentame');
-  await waitForHydration(page);
+  await openChat(page);
   await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeVisible();
   await page.getByLabel(CASE_LABEL).fill(CASE);
   await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeHidden();
 });
 
-test('an unclear case gets one follow-up question, then the tree', async ({ page }) => {
+test('an unclear case gets one AI question, sends both texts, then the options', async ({
+  page,
+}) => {
   const unclear = {
     ...ANSWER,
     kind: 'unclear',
@@ -151,36 +190,40 @@ test('an unclear case gets one follow-up question, then the tree', async ({ page
     related: [],
     clarifying_question: null,
   };
-  await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
-  await page.goto('/cuentame');
-  await waitForHydration(page);
-  const send = page.getByRole('button', { name: 'Consultar' });
+  const sent: { description: string }[] = [];
+  await page.route(TRIAGE_URL, (route) => {
+    if (route.request().method() === 'POST') sent.push(route.request().postDataJSON());
+    return answerTriage(route, unclear);
+  });
+  await openChat(page);
+  const log = page.getByRole('log');
 
-  await page.getByLabel(CASE_LABEL).fill(CASE);
-  await send.click();
-  await expect(page.getByRole('heading', { name: 'Necesitamos un detalle más' })).toBeVisible();
-  await expect(page.getByText(/Cuéntanos un poco más/)).toBeVisible();
-  await expect(page.getByText(ADD_DETAIL)).toBeVisible();
-  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
+  await sendCase(page);
+  await expect(log.getByText(GENERIC_QUESTION)).toBeVisible();
+  await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
+  await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
 
-  await send.click();
-  await expect(page.getByRole('heading', { name: TREE_TITLES.unclear })).toBeVisible();
+  await sendCase(page, 'Es el Banco Uno.');
+  await expect(log.getByRole('heading', { name: FALLBACK_TITLES.unclear })).toBeVisible();
+  expect(sent.at(-1)!.description).toBe(`${REDACTED_CASE}\nEs el Banco Uno.`);
 });
 
-test('/cuentame offers the guided questions to whoever prefers not to write', async ({ page }) => {
-  await page.goto('/cuentame');
-  await expect(page.getByRole('link', { name: GUIDED_QUESTIONS })).toHaveAttribute(
-    'href',
-    '/asistente',
-  );
+test('the old guided questions page opens the chat', async ({ page }) => {
+  await page.goto('/asistente');
+  await expect(page).toHaveURL('/cuentame');
+});
+
+test('the legend explains how the AI part works', async ({ page }) => {
+  await openChat(page);
+  await page.getByRole('link', { name: 'Cómo funciona' }).click();
+  await expect(page).toHaveURL(HOW_IT_WORKS_HREF);
+  await expect(page.getByRole('heading', { name: 'Si nos cuentas tu caso' })).toBeInViewport();
 });
 
 test('the answer shows its legal grounds first and folds the related law', async ({ page }) => {
   await page.route(TRIAGE_URL, (route) => answerTriage(route, ANSWER));
-  await page.goto('/cuentame');
-  await waitForHydration(page);
-  await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Consultar' }).click();
+  await openChat(page);
+  await sendCase(page);
 
   const grounds = page.getByRole('region', { name: GROUNDS_TITLE });
   await expect(grounds.getByText('Art. 16')).toBeVisible();
@@ -190,14 +233,31 @@ test('the answer shows its legal grounds first and folds the related law', async
   await expect(page.getByText('Art. 18')).toBeVisible();
 });
 
-test('after an answer, another case starts from an empty text', async ({ page }) => {
+test('starting again leaves only the first question and an empty text', async ({ page }) => {
   await page.route(TRIAGE_URL, (route) => answerTriage(route, ANSWER));
-  await page.goto('/cuentame');
-  await waitForHydration(page);
-  await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Consultar' }).click();
+  await openChat(page);
+  await sendCase(page);
+  await expect(page.getByRole('heading', { name: ANSWER_HEADING })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Contar otro caso' }).click();
+  await page.getByRole('button', { name: RESTART }).click();
+  await expectFreshChat(page);
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
   await expect(page.getByLabel(CASE_LABEL)).toBeFocused();
+});
+
+test('an answer that arrives after starting again is dropped', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(TRIAGE_URL, async (route) => {
+    await held;
+    return answerTriage(route, ANSWER);
+  });
+  await openChat(page);
+  await sendCase(page);
+
+  await page.getByRole('button', { name: RESTART }).click();
+  const answered = page.waitForResponse(TRIAGE_URL);
+  release();
+  await answered;
+  await expectFreshChat(page);
 });

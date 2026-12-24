@@ -5,7 +5,6 @@ const REVIEW_STATUS = /revis/i;
 const PAGES = ['/solicitud/oposicion', '/solicitud/oposicion/empresa', '/cuentame', '/reclamar'];
 const PAGES_WITHOUT = [
   '/',
-  '/asistente',
   '/derechos',
   '/derechos/acceso',
   '/empresas',

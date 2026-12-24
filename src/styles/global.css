@@ -811,6 +811,51 @@ input::file-selector-button {
   background: var(--color-warm-tint);
 }
 
+.chat-log ol {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.msg {
+  max-width: 40rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-paper) var(--radius) var(--radius) var(--radius);
+  background: var(--color-bg);
+}
+
+.msg > :first-child {
+  margin-top: 0;
+}
+
+.msg > :last-child {
+  margin-bottom: 0;
+}
+
+.msg-title {
+  font-weight: 700;
+}
+
+.msg-person {
+  justify-self: end;
+  max-width: 85%;
+  border-radius: var(--radius) var(--radius-paper) var(--radius) var(--radius);
+  background: var(--color-warm-tint);
+}
+
+.ai-mark {
+  display: inline-flex;
+  color: var(--color-action);
+}
+
+.chat-legend .icon {
+  vertical-align: middle;
+  color: var(--color-action);
+}
+
 .write-it {
   display: inline-flex;
   align-items: center;

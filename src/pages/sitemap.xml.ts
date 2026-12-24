@@ -4,7 +4,6 @@ import { RIGHT_IDS } from '../lib/rights';
 
 const STATIC_PATHS = [
   '/',
-  '/asistente',
   '/cuentame',
   '/derechos',
   '/plazos',
