@@ -39,6 +39,8 @@ export const CHANNEL_LABELS: Record<ChannelType, string> = {
 };
 const COMPANY_STATUSES = ['verified', 'needs_review', 'unreachable'] as const;
 export const MAX_VERIFIED_AGE_DAYS = 180;
+/** Query parameter that opens a letter with a directory company filled in. */
+export const COMPANY_PARAM = 'empresa';
 
 type CompanyStatus = (typeof COMPANY_STATUSES)[number];
 

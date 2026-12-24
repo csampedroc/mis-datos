@@ -1,0 +1,16 @@
+---
+import type { Fact } from '../lib/facts';
+
+interface Props {
+  fact: Fact;
+}
+const { fact } = Astro.props;
+---
+
+<aside class="fact" aria-label="Dato">
+  <p>
+    <strong>{fact.question}</strong>
+    {fact.answer}
+  </p>
+  <p class="hint">{fact.source}</p>
+</aside>

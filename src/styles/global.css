@@ -801,6 +801,21 @@ input::file-selector-button {
   border-radius: var(--radius-paper);
 }
 
+.fact {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-paper);
+  background: var(--color-warm-tint);
+}
+
+.fact p {
+  margin: 0;
+}
+
+.fact .hint {
+  margin-top: 0.5rem;
+}
+
 .inline-link {
   display: inline-flex;
   align-items: center;

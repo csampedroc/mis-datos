@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DirectoryEntry } from '../../src/lib/companies';
-import { findByName } from '../../src/lib/directory';
+import { findByName, searchCompanies } from '../../src/lib/directory';
 
 const tia: DirectoryEntry = {
   slug: 'tia',
@@ -17,5 +17,19 @@ describe('findByName', () => {
     ['an empty name', '', undefined],
   ])('with %s', (_, name, expected) => {
     expect(findByName([tia], name)).toBe(expected);
+  });
+});
+
+describe('searchCompanies', () => {
+  const pichincha: DirectoryEntry = { ...tia, slug: 'banco-pichincha', name: 'Banco Pichincha' };
+  const entries = [tia, pichincha];
+
+  it.each([
+    ['an empty query', '  ', [pichincha, tia]],
+    ['part of a name, without accents', 'TIA', [tia]],
+    ['a word in the middle', 'pich', [pichincha]],
+    ['no match', 'acme', []],
+  ])('with %s', (_, query, expected) => {
+    expect(searchCompanies(entries, query)).toEqual(expected);
   });
 });
