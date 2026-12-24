@@ -1,28 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { CEDULA_LENGTH } from '../../src/lib/cedula';
-import { SHEET_BLANKS } from '../../src/lib/letter';
-import { fillLetter, waitForHydration } from './helpers';
+import { prefillKey } from '../../src/lib/prefill';
+import { fillLetter, NOTIFICATION_LABEL, waitForHydration } from './helpers';
 
 const ON_DEMAND = [
   ['Decir qué datos son', 'Descripción de los datos (opcional)'],
   ['Cambiar lo que pides', 'Qué pides'],
   ['¿Usas pasaporte?', 'Número de pasaporte'],
+  ['Agregar tu ciudad (opcional)', 'Ciudad (opcional)'],
 ] as const;
+const PREVIEW_TOGGLE = 'Leer la carta antes de enviarla';
+const PHONE = 'mobile';
+const SUGGESTED_REQUEST = 'Corrijan mi apellido.';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/solicitud/oposicion');
   await waitForHydration(page);
-});
-
-test('the letter counts the blanks left until it is complete', async ({ page }) => {
-  await expect(page.getByText(`Faltan ${SHEET_BLANKS.length} espacios`)).toBeVisible();
-  await fillLetter(page, {
-    name: 'Ana Pérez',
-    cedula: '1710034065',
-    company: 'Acme',
-    text: 'Quito',
-  });
-  await expect(page.getByText('Tu carta está completa')).toBeVisible();
 });
 
 for (const [button, label] of ON_DEMAND) {
@@ -33,22 +26,43 @@ for (const [button, label] of ON_DEMAND) {
   });
 }
 
-const NOTIFICATION_LABEL = 'Correo o dirección para notificaciones';
+test('the letter preview shows what the person wrote and what is still missing', async ({
+  page,
+}) => {
+  const preview = page.getByTestId('letter-preview');
+  if (test.info().project.name === PHONE) {
+    await expect(preview).toBeHidden();
+    await page.getByRole('button', { name: PREVIEW_TOGGLE }).click();
+  } else {
+    await expect(page.getByRole('button', { name: PREVIEW_TOGGLE })).toBeHidden();
+  }
+  await expect(preview).toBeVisible();
+  await expect(preview.getByText('tus nombres y apellidos').first()).toBeVisible();
+  await page.getByLabel('Nombres y apellidos completos').fill('Ana Pérez');
+  await expect(preview.getByText('Ana Pérez').first()).toBeVisible();
+});
+
+test('a rectification asks for the wrong data and how it should read', async ({ page }) => {
+  await page.goto('/solicitud/rectificacion');
+  await waitForHydration(page);
+  await expect(page.getByRole('button', { name: 'Cambiar lo que pides' })).toHaveCount(0);
+  await page.getByLabel('¿Qué dato está mal?').fill('mi apellido');
+  await page.getByLabel('¿Cómo debería decir?').fill('Torres Andrade');
+  await expect(page.getByTestId('letter-preview')).toContainText(
+    'mi apellido. Debe decir: Torres Andrade',
+  );
+});
+
+test('the cedula field takes no more digits than a cedula has', async ({ page }) => {
+  await page.getByLabel('Número de cédula').fill('171234567890123');
+  expect(await page.getByLabel('Número de cédula').inputValue()).toHaveLength(CEDULA_LENGTH);
+});
+
 const NOTIFICATION_ERROR = 'Revisa el correo para notificaciones.';
 const NOTIFICATIONS = [
   ['ana@example', true],
   ['Av. Amazonas N24-03, Quito', false],
 ] as const;
-const SIGNATURE_STROKE = [
-  [20, 20],
-  [120, 60],
-] as const;
-const STROKE_STEPS = 5;
-
-test('the cedula blank takes no more digits than a cedula has', async ({ page }) => {
-  await page.getByLabel('Número de cédula').fill('171234567890123');
-  expect(await page.getByLabel('Número de cédula').inputValue()).toHaveLength(CEDULA_LENGTH);
-});
 
 for (const [address, invalid] of NOTIFICATIONS) {
   test(`notifications at "${address}" ${invalid ? 'ask' : 'do not ask'} to check the email`, async ({
@@ -61,24 +75,24 @@ for (const [address, invalid] of NOTIFICATIONS) {
       text: 'Quito',
     });
     await page.getByLabel(NOTIFICATION_LABEL).fill(address);
-    await page.getByRole('button', { name: 'Descargar PDF' }).click();
+    await page.getByRole('button', { name: 'Descargar la carta' }).click();
     await expect(page.getByText(NOTIFICATION_ERROR)).toHaveCount(invalid ? 1 : 0);
   });
 }
-
-test('the letter date is a blank that changes in place', async ({ page }) => {
-  await expect(page.getByRole('button', { name: 'Cambiar la fecha' })).toHaveCount(0);
-  await page.getByLabel('Fecha de la carta').fill('2026-12-24');
-  await expect(page.getByLabel('Fecha de la carta')).toHaveValue('2026-12-24');
-});
 
 test('the request keeps the new text when the field loses focus', async ({ page }) => {
   await page.getByRole('button', { name: 'Cambiar lo que pides' }).click();
   await page.getByLabel('Qué pides', { exact: true }).fill('Quiero una copia de mis datos.');
   await page.getByLabel('Qué pides', { exact: true }).blur();
   await expect(page.getByLabel('Qué pides', { exact: true })).toHaveCount(0);
-  await expect(page.getByTestId('letter-sheet')).toContainText('Quiero una copia de mis datos.');
+  await expect(page.getByTestId('letter-preview')).toContainText('Quiero una copia de mis datos.');
 });
+
+const SIGNATURE_STROKE = [
+  [20, 20],
+  [120, 60],
+] as const;
+const STROKE_STEPS = 5;
 
 test('a signature in use takes no more strokes', async ({ page }) => {
   await page.getByRole('button', { name: 'Firmar la carta (opcional)' }).click();
@@ -99,7 +113,7 @@ test('a signature in use takes no more strokes', async ({ page }) => {
   expect(await ink()).toBe(used);
 });
 
-const LINK_LIKE = ['¿Usas pasaporte?', 'Cambiar lo que pides', 'Decir qué datos son'];
+const LINK_LIKE = ['¿Usas pasaporte?', 'Cambiar lo que pides'];
 const NO_FILL = 'rgba(0, 0, 0, 0)';
 
 for (const name of LINK_LIKE) {
@@ -110,19 +124,22 @@ for (const name of LINK_LIKE) {
   });
 }
 
-test('every blank is wide enough for its whole hint', async ({ page }) => {
-  await page.getByRole('button', { name: '¿Usas pasaporte?' }).click();
-  const cut = await page.$$eval('.sheet input.blank[placeholder]', (blanks: HTMLInputElement[]) =>
-    blanks
-      .filter((blank) => {
-        const hint = getComputedStyle(blank, '::placeholder');
-        const box = getComputedStyle(blank);
-        const context = document.createElement('canvas').getContext('2d')!;
-        context.font = `${hint.fontStyle} ${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`;
-        const room = blank.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
-        return context.measureText(blank.placeholder).width > room;
-      })
-      .map((blank) => blank.placeholder),
-  );
-  expect(cut).toEqual([]);
+test('an emptied request shows why the letter cannot go yet', async ({ page }) => {
+  await page.getByRole('button', { name: 'Cambiar lo que pides' }).click();
+  await page.getByLabel('Qué pides', { exact: true }).fill('');
+  await page.getByLabel('Qué pides', { exact: true }).blur();
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await expect(page.getByText('Escribe qué pides.')).toBeVisible();
+});
+
+test('a cleared rectification asks again for the wrong data', async ({ page }) => {
+  await page.addInitScript(({ key, text }) => sessionStorage.setItem(key, text), {
+    key: prefillKey('rectificacion'),
+    text: SUGGESTED_REQUEST,
+  });
+  await page.goto('/solicitud/rectificacion');
+  await waitForHydration(page);
+  await expect(page.getByLabel('¿Qué dato está mal?')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Borrar solicitud' }).click();
+  await expect(page.getByLabel('¿Qué dato está mal?')).toBeVisible();
 });
