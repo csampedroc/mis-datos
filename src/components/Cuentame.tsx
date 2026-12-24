@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { NO_RIGHT, track } from '../lib/analytics';
 import type { TreeNode } from '../lib/decision-tree';
-import { savePrefill, takeCase } from '../lib/prefill';
+import { savePrefill } from '../lib/prefill';
 import { redact, redactedParts } from '../lib/redact';
 import type { RightId } from '../lib/rights';
 import {
@@ -26,7 +26,6 @@ type Step = 'write' | 'loading' | 'answer' | 'tree';
 const EXAMPLES = [
   'Un banco me llama todos los días para ofrecerme una tarjeta que nunca pedí.',
   'Quiero saber qué datos míos tiene una aseguradora y de dónde los sacó.',
-  'Pagué una deuda hace un año y sigo apareciendo como moroso.',
   'Cerré mi cuenta en una tienda en línea y quiero que borren mis datos.',
 ];
 const UNCLEAR_ROUNDS = 1;
@@ -79,11 +78,6 @@ export default function Cuentame({ apiUrl, nodes, rightTitles, deadlineLabels }:
   const [example, setExample] = useState(0);
   const [thanked, setThanked] = useState(false);
   const [treeTitle, setTreeTitle] = useState(TREE_TITLES.unclear);
-
-  useEffect(() => {
-    const carried = takeCase();
-    if (carried) setText(carried);
-  }, []);
 
   const show = (next: Step) => {
     setStep(next);
