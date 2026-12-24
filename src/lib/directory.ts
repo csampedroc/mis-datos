@@ -14,3 +14,17 @@ export function searchCompanies(entries: DirectoryEntry[], query: string): Direc
     .filter((entry) => searchKey(entry.name).includes(key))
     .sort((a, b) => a.name.localeCompare(b.name, LOCALE));
 }
+
+/** The recipient after a rename: a directory email replaces the one a previous company filled. */
+export function recipientFor(
+  entries: DirectoryEntry[],
+  previousName: string,
+  nextName: string,
+  email: string,
+): string {
+  const next = findByName(entries, nextName);
+  if (next?.channel.type === 'email') return next.channel.value;
+  const previous = findByName(entries, previousName);
+  const filledByPrevious = previous?.channel.type === 'email' && previous.channel.value === email;
+  return filledByPrevious ? '' : email;
+}
