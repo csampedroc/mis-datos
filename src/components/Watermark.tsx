@@ -56,9 +56,14 @@ interface Props {
   letterCompany?: string;
   /** Directory names suggested when the company is typed. */
   companyNames?: string[];
+  /** Hands the letter a way to build the marked copy, or null while there is none. */
+  onCedula?: (build: (() => Promise<File>) | null) => void;
 }
 
-export default function Watermark({ letterCompany, companyNames = [] }: Props) {
+const CEDULA_JPG = 'cedula-marca-de-agua.jpg';
+const CEDULA_PDF = 'cedula-marca-de-agua.pdf';
+
+export default function Watermark({ letterCompany, companyNames = [], onCedula }: Props) {
   const [source, setSource] = useState<Source | null>(null);
   const [typedCompany, setCompany] = useState('');
   const fromLetter = letterCompany !== undefined;
@@ -120,30 +125,34 @@ export default function Watermark({ letterCompany, companyNames = [] }: Props) {
   const saveJpg = () =>
     canvasRef.current!.toBlob(
       (blob) => {
-        downloadBlob(blob!, 'cedula-marca-de-agua.jpg');
+        downloadBlob(blob!, CEDULA_JPG);
         track('watermark_applied');
       },
       MIME.jpeg,
       JPEG_QUALITY,
     );
 
-  const savePdf = async () => {
+  const cedulaPdf = async (): Promise<File> => {
     const { jpegToPdf, watermarkPdf } = await loadPdf();
     if (source?.kind === 'pdf') {
-      downloadBlob(
-        new Blob([(await watermarkPdf(source.bytes, text)) as BlobPart], {
-          type: MIME.pdf,
-        }),
-        'cedula-marca-de-agua.pdf',
-      );
-    } else {
-      const canvas = canvasRef.current!;
-      const jpeg = await new Promise<Blob>((resolve) =>
-        canvas.toBlob((b) => resolve(b!), MIME.jpeg, JPEG_QUALITY),
-      );
-      const bytes = await jpegToPdf(await jpeg.arrayBuffer(), canvas.width, canvas.height);
-      downloadBlob(new Blob([bytes as BlobPart], { type: MIME.pdf }), 'cedula-marca-de-agua.pdf');
+      const bytes = await watermarkPdf(source.bytes, text);
+      return new File([bytes as BlobPart], CEDULA_PDF, { type: MIME.pdf });
     }
+    const canvas = canvasRef.current!;
+    const jpeg = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((b) => resolve(b!), MIME.jpeg, JPEG_QUALITY),
+    );
+    const bytes = await jpegToPdf(await jpeg.arrayBuffer(), canvas.width, canvas.height);
+    return new File([bytes as BlobPart], CEDULA_PDF, { type: MIME.pdf });
+  };
+
+  useEffect(() => {
+    onCedula?.(source && !missingCompany && !error ? cedulaPdf : null);
+  }, [source, text, missingCompany, error]);
+
+  const savePdf = async () => {
+    const file = await cedulaPdf();
+    downloadBlob(file, file.name);
     track('watermark_applied');
   };
 

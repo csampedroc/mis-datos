@@ -1,10 +1,12 @@
 ---
+import FactNote from '../../components/FactNote.astro';
 import LetterForm from '../../components/LetterForm';
 import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { toDirectoryEntry } from '../../lib/companies';
 import { CLARIFICATION_RULE_ID, loadContent } from '../../lib/content';
+import { LETTER_FACTS } from '../../lib/facts';
 
 export async function getStaticPaths() {
   const { rights, templates, deadlines } = await loadContent();
@@ -14,27 +16,34 @@ export async function getStaticPaths() {
     const template = templates.find((t) => t.data.id === guide.data.id)!;
     return {
       params: { id: guide.data.id },
-      props: { guide: guide.data, template, clarificationNotice },
+      props: {
+        guide: guide.data,
+        template,
+        clarificationNotice,
+      },
     };
   });
 }
 
 const { guide, template, clarificationNotice } = Astro.props;
+const fact = LETTER_FACTS[guide.id];
 const companies = (await getCollection('companies')).map(({ data }) => toDirectoryEntry(data));
 ---
 
 <Base
   title={`Genera tu solicitud: ${guide.title.toLowerCase()}`}
   description={`Crea gratis la carta para ejercer tu ${guide.title.toLowerCase()} ante una empresa en Ecuador. Tus datos no salen de tu dispositivo.`}
-  handwriting
   legalNotice
+  wide
 >
   <PageIntro slot="intro" title={`Solicitud: ${guide.title.toLowerCase()}`}>
     <p>
-      {guide.summary} <a href={`/derechos/${guide.id}`}>Leer la guía</a>.
+      {guide.summary} Llena esto y listo. Toma un minuto.{' '}
+      <a href={`/derechos/${guide.id}`}>Leer la guía</a>.
     </p>
     <p class="hint">Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.</p>
   </PageIntro>
+  {fact && <FactNote fact={fact} />}
   <LetterForm
     client:load
     rightId={guide.id}

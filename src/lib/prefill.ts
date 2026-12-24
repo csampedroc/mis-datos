@@ -3,6 +3,9 @@ import type { RightId } from './rights';
 type SessionStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const KEY_PREFIX = 'misdatos:suggested-request:';
+
+/** Where the suggested request for a right is kept in the tab. */
+export const prefillKey = (right: RightId) => KEY_PREFIX + right;
 const tabStorage = (): SessionStore => sessionStorage;
 
 function put(key: string, text: string, storage: () => SessionStore): void {
@@ -26,10 +29,10 @@ function take(key: string, storage: () => SessionStore): string | null {
 
 /** Keep the assistant's suggested request for the generator, in this tab only, never in the URL. */
 export function savePrefill(right: RightId, text: string, storage = tabStorage): void {
-  put(KEY_PREFIX + right, text, storage);
+  put(prefillKey(right), text, storage);
 }
 
 /** The suggested request for this right, removed as it is read; none when storage is blocked. */
 export function takePrefill(right: RightId, storage = tabStorage): string | null {
-  return take(KEY_PREFIX + right, storage);
+  return take(prefillKey(right), storage);
 }

@@ -74,9 +74,9 @@ test('no personal data leaves the device', async ({ page, context, browserName }
 
   await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+    page.getByRole('button', { name: 'Descargar la carta' }).click(),
   ]);
-  await page.getByRole('button', { name: 'Copiar texto' }).click();
+  await page.getByRole('button', { name: 'Copiar el texto de la carta' }).click();
   await expect(page.getByText('Texto copiado.')).toBeVisible();
   await page
     .getByRole('link', { name: 'Abrir mi correo' })
