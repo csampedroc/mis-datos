@@ -25,7 +25,7 @@ describe('searchCompanies', () => {
   const entries = [tia, pichincha];
 
   it.each([
-    ['an empty query', '  ', [pichincha, tia]],
+    ['an empty query', '  ', []],
     ['part of a name, without accents', 'TIA', [tia]],
     ['a word in the middle', 'pich', [pichincha]],
     ['no match', 'acme', []],
