@@ -1,14 +1,42 @@
 import { expect, test } from '@playwright/test';
 import { waitForHydration } from './helpers';
 
+const STEP = '/solicitud/oposicion/empresa';
+const SEARCH = 'Busca la empresa';
+
 test('searching the company step opens the letter for that company', async ({ page }) => {
-  await page.goto('/solicitud/oposicion/empresa');
+  await page.goto(STEP);
   await waitForHydration(page);
-  await page.getByRole('searchbox', { name: 'Busca la empresa' }).fill('pich');
+  await page.getByRole('searchbox', { name: SEARCH }).fill('pich');
   const results = page.getByRole('list', { name: 'Empresas' }).getByRole('link');
   await expect(results).toHaveText(['Banco Pichincha']);
   await results.first().click();
   await expect(page).toHaveURL('/solicitud/oposicion?empresa=banco-pichincha');
   await waitForHydration(page);
   await expect(page.getByText('Para: Banco Pichincha')).toBeVisible();
+});
+
+test('the objection step says the company must tell where it got your number', async ({ page }) => {
+  await page.goto(STEP);
+  const fact = page.getByRole('complementary', { name: 'Dato' });
+  await expect(fact).toContainText('¿De dónde sacaron tu número?');
+  await expect(fact).toContainText('arts. 12 y 13');
+});
+
+test('a company missing from the list can be written by hand', async ({ page }) => {
+  await page.goto(STEP);
+  await waitForHydration(page);
+  await page.getByRole('searchbox', { name: SEARCH }).fill('acme');
+  await expect(page.getByRole('status')).toHaveText('No la tenemos en la lista.');
+  await page.getByRole('link', { name: 'No está en la lista: la escribo yo' }).click();
+  await expect(page).toHaveURL('/solicitud/oposicion');
+  await waitForHydration(page);
+  await expect(page.getByLabel('Nombre de la empresa')).toBeEditable();
+});
+
+test('an unknown company in the link leaves the company to be written', async ({ page }) => {
+  await page.goto('/solicitud/oposicion?empresa=no-existe');
+  await waitForHydration(page);
+  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
+  await expect(page.getByText('Para:')).toHaveCount(0);
 });
