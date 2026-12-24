@@ -15,6 +15,7 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   await page.getByRole('link', { name: 'Que borren mis datos' }).click();
   await expect(page).toHaveURL('/solicitud/eliminacion/empresa');
   await page.getByRole('link', { name: WRITE_IT }).click();
+  await waitForHydration(page);
 
   await page.getByRole('button', { name: 'Descargar la carta' }).click();
   await expect(page.getByText('Revisa los campos marcados.')).toBeVisible();
