@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { waitForHydration } from './helpers';
+import { waitForHydration, WRITE_IT } from './helpers';
 
 const STEP = '/solicitud/oposicion/empresa';
 const SEARCH = 'Busca la empresa';
@@ -28,7 +28,7 @@ test('a company missing from the list can be written by hand', async ({ page }) 
   await waitForHydration(page);
   await page.getByRole('searchbox', { name: SEARCH }).fill('acme');
   await expect(page.getByRole('status')).toHaveText('No la tenemos en la lista.');
-  await page.getByRole('link', { name: 'No está en la lista: la escribo yo' }).click();
+  await page.getByRole('link', { name: WRITE_IT }).click();
   await expect(page).toHaveURL('/solicitud/oposicion');
   await waitForHydration(page);
   await expect(page.getByLabel('Nombre de la empresa')).toBeEditable();
@@ -39,4 +39,10 @@ test('an unknown company in the link leaves the company to be written', async ({
   await waitForHydration(page);
   await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
   await expect(page.getByText('Para:')).toHaveCount(0);
+});
+
+test('a right guide asks which company before the letter', async ({ page }) => {
+  await page.goto('/derechos/acceso');
+  await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
+  await expect(page).toHaveURL('/solicitud/acceso/empresa');
 });
