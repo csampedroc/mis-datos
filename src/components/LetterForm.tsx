@@ -12,6 +12,8 @@ import { buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/l
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
+import type { DeadlineRule } from '../lib/deadlines';
+import LetterDone from './LetterDone';
 import LetterFields from './LetterFields';
 import LetterPreview from './LetterPreview';
 import SignaturePad from './SignaturePad';
@@ -29,6 +31,9 @@ interface Props {
   /** Reglamento art. 14 notice shown after generating the letter. */
   clarificationNotice: string;
   companies: DirectoryEntry[];
+  /** The right's response deadline; null when the law sets none. */
+  rule: DeadlineRule | null;
+  holidays: string[];
 }
 
 const CORRECTING_RIGHT: RightId = 'rectificacion';
@@ -123,11 +128,15 @@ export default function LetterForm({
   template,
   subject,
   defaultRequest,
+  clarificationNotice,
   companies,
+  rule,
+  holidays,
 }: Props) {
   const [form, setForm] = useState(() => emptyForm(defaultRequest));
   const [signature, setSignature] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [done, setDone] = useState(false);
   const [status, setStatus] = useState('');
   const [statusIsError, setStatusIsError] = useState(false);
   const [errorRound, setErrorRound] = useState(0);
@@ -206,6 +215,7 @@ export default function LetterForm({
   const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
     track('letter_generated', { right: rightId, output });
     announce(message);
+    setDone(true);
   };
 
   const attachments = async () => {
@@ -280,12 +290,20 @@ export default function LetterForm({
     history.replaceState(null, '', location.pathname);
   };
 
+  const anotherCompany = () => {
+    forgetCompany();
+    setDone(false);
+    announce('');
+    scrollTo(0, 0);
+  };
+
   const clearAll = () => {
     setForm(emptyForm(defaultRequest));
     setSignature(null);
     setSuggested(false);
     setBuildCedula(null);
     setErrors({});
+    setDone(false);
     announce('Formulario borrado.');
     setResetKey(resetKey + 1);
   };
@@ -298,7 +316,19 @@ export default function LetterForm({
       onSubmit={(event) => event.preventDefault()}
       noValidate
     >
-      <div class="letter-steps">
+      {done && (
+        <LetterDone
+          company={form.company_name}
+          sentOn={form.date}
+          rule={rule}
+          holidays={holidays}
+          clarificationNotice={clarificationNotice}
+          notice={status}
+          onAnotherCompany={anotherCompany}
+          onBack={() => setDone(false)}
+        />
+      )}
+      <div class="letter-steps" hidden={done}>
         <LetterFields
           key={resetKey}
           form={form}
@@ -421,6 +451,7 @@ export default function LetterForm({
         </div>
       </div>
       <aside
+        hidden={done}
         class={previewOpen ? 'letter-preview open' : 'letter-preview'}
         aria-labelledby="preview-title"
       >
