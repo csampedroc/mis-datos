@@ -743,6 +743,28 @@ input::file-selector-button {
   margin-top: 0.5rem;
 }
 
+.company-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.company-picker label {
+  font-weight: 600;
+}
+
+.company-picker .option-list {
+  margin: 0.75rem 0;
+}
+
+.write-it {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-target);
+  font-weight: 700;
+}
+
 .letter-to,
 .request-text {
   margin: 0 0 0.75rem;

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { FACT_LABEL } from '../../src/lib/facts';
 import { waitForHydration, WRITE_IT } from './helpers';
 
 const STEP = '/solicitud/oposicion/empresa';
 const SEARCH = 'Busca la empresa';
+const LIST = 'Empresas';
 const GUIDE = '/derechos/acceso';
 const GUIDE_LINK = 'Generar mi solicitud';
 const ACCESS_STEP = '/solicitud/acceso/empresa';
@@ -12,7 +14,7 @@ test('searching the company step opens the letter for that company', async ({ pa
   await page.goto(STEP);
   await waitForHydration(page);
   await page.getByRole('searchbox', { name: SEARCH }).fill('pich');
-  const results = page.getByRole('list', { name: 'Empresas' }).getByRole('link');
+  const results = page.getByRole('list', { name: LIST }).getByRole('link');
   await expect(results).toHaveText(['Banco Pichincha']);
   await results.first().click();
   await expect(page).toHaveURL('/solicitud/oposicion?empresa=banco-pichincha');
@@ -22,7 +24,7 @@ test('searching the company step opens the letter for that company', async ({ pa
 
 test('the objection step says the company must tell where it got your number', async ({ page }) => {
   await page.goto(STEP);
-  const fact = page.getByRole('complementary', { name: 'Dato' });
+  const fact = page.getByRole('complementary', { name: FACT_LABEL });
   await expect(fact).toContainText('¿De dónde sacaron tu número?');
   await expect(fact).toContainText('arts. 12 y 13');
 });
@@ -63,4 +65,11 @@ test('"Atrás" goes home when the step was opened directly', async ({ page }) =>
   await page.goto(ACCESS_STEP);
   await page.getByRole('link', { name: BACK }).click();
   await expect(page).toHaveURL('/');
+});
+
+test('the objection fact comes before the company list', async ({ page }) => {
+  await page.goto(STEP);
+  const fact = await page.getByRole('complementary', { name: FACT_LABEL }).boundingBox();
+  const list = await page.getByRole('list', { name: LIST }).boundingBox();
+  expect(fact!.y).toBeLessThan(list!.y);
 });
