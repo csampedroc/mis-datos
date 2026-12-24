@@ -4,6 +4,7 @@ import Sources from '../../components/Sources.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
+import { companyStepPath } from '../../lib/rights';
 
 export async function getStaticPaths() {
   const { rights } = await loadContent();
@@ -53,7 +54,7 @@ const jsonLd = {
     ))}
   </ul>
   <div class="actions">
-    <a class="button" href={`/solicitud/${data.id}`}>
+    <a class="button" href={companyStepPath(data.id)}>
       Generar mi solicitud
     </a>
   </div>

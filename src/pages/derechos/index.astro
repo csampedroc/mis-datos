@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
-import type { RightId } from '../../lib/rights';
+import { companyStepPath, type RightId } from '../../lib/rights';
 
 const VERBS: Record<RightId, string> = {
   acceso: 'Saber',
@@ -51,7 +51,7 @@ const { rights } = await loadContent();
           <span>{requests[data.id]}</span>
         </p>
         <div>
-          <a class="right-create" href={`/solicitud/${data.id}`}>
+          <a class="right-create" href={companyStepPath(data.id)}>
             Crear la solicitud
           </a>
           <p class="right-law">
