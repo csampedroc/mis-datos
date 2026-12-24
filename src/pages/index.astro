@@ -1,9 +1,7 @@
 ---
-import callsIcon from '../assets/situations/calls.svg?raw';
 import clinicIcon from '../assets/situations/clinic.svg?raw';
 import debtIcon from '../assets/situations/debt.svg?raw';
 import photoIcon from '../assets/situations/photo.svg?raw';
-import CaseBox from '../components/CaseBox.astro';
 import ExampleDeadline from '../components/ExampleDeadline';
 import HeroScene from '../components/HeroScene.astro';
 import Peep from '../components/Peep.astro';
@@ -14,34 +12,39 @@ import { redact, redactedParts } from '../lib/redact';
 
 const EXAMPLE_RIGHT = 'oposicion';
 const EXAMPLE_CASE = 'Me llaman al 099 123 4567 y también me escriben a ana@correo.ec';
+const CHAT_ICON = 'M4 5h16v11H9l-5 4z';
 
-const situations = [
-  {
-    icon: callsIcon,
-    quote:
-      'Me llaman a cada rato a decirme que gané un viaje, un premio, un curso… ¿De dónde sacaron mi número?',
-    action: 'Pide que dejen de usar tus datos',
-    href: '/solicitud/oposicion',
-  },
-  {
-    icon: photoIcon,
-    quote: 'Una empresa publicó una foto mía en su página sin mi permiso.',
-    action: 'Pide que la borren',
-    href: '/solicitud/eliminacion',
-  },
+const companyStep = (right: string) => `/solicitud/${right}/empresa`;
+
+const triggers = [
   {
     icon: clinicIcon,
-    quote: 'Me atendí en una clínica hace años. ¿Puedo saber qué tienen guardado sobre mí?',
+    question: '¿Crees que alguien tiene datos tuyos?',
     action: 'Pide saber qué datos tienen',
-    href: '/solicitud/acceso',
+    href: companyStep('acceso'),
   },
   {
     icon: debtIcon,
-    quote: 'Mijo, ya pagué la deuda y en la cooperativa sigo saliendo como moroso.',
-    action: 'Pide que corrijan el registro',
-    href: '/solicitud/rectificacion',
+    question: '¿Una empresa tiene un dato tuyo mal?',
+    action: 'Pide que lo corrijan',
+    href: companyStep('rectificacion'),
+  },
+  {
+    icon: photoIcon,
+    question: '¿Ya no quieres que una empresa tenga tus datos?',
+    action: 'Pide que los borren',
+    href: companyStep('eliminacion'),
   },
 ];
+
+const portability = {
+  text: 'llevarte tus datos a otra empresa',
+  href: companyStep('portabilidad'),
+};
+const suspension = {
+  text: 'pedir que no usen un dato mientras lo revisan',
+  href: companyStep('suspension'),
+};
 
 const { rights, holidays } = await loadCalculatorContent();
 const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
@@ -58,13 +61,28 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
         <span>Las empresas tienen tus datos.</span> <span>Tú decides qué hacen con ellos.</span>
       </h1>
       <div class="start">
-        <a class="button" href="/asistente">
-          Escribe tu carta
-        </a>
-        <p>
-          <span class="promise">Toma un minuto. Es gratis y sin registrarte.</span>{' '}
-          <a href="#asistente">¿No sabes qué pedir? Pregúntale al asistente</a>
-        </p>
+        <p class="pitch">¿Te llaman o te escriben para ofrecerte algo que no pediste?</p>
+        <div class="primary">
+          <a class="button" href={companyStep('oposicion')}>
+            ¡Pide que paren!
+          </a>
+          <p>Toma un minuto. Es gratis y sin registrarte.</p>
+        </div>
+        <div class="assistant">
+          <p>
+            <strong>¿Es otra cosa o no sabes qué pedir?</strong>
+            <span>
+              Cuéntale tu caso al asistente, como se lo contarías a un amigo. Busca en la ley y te
+              dice qué puedes pedir.
+            </span>
+          </p>
+          <a class="button button-secondary" href="/cuentame">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={CHAT_ICON}></path>
+            </svg>
+            Pregúntale al asistente
+          </a>
+        </div>
       </div>
       <HeroScene />
     </div>
@@ -72,24 +90,26 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
 
   <div class="wrap">
     <section class="first">
-      <h2>¿Te pasó algo de esto?</h2>
+      <h2>¿Es otra cosa?</h2>
       <ul class="situations">
-        {situations.map(({ icon, quote, action, href }) => (
+        {triggers.map(({ icon, question, action, href }) => (
           <li>
             <a href={href}>
               <span class="icon" set:html={icon} />
-              <span class="quote">{quote}</span>
+              <span class="quote">{question}</span>
               <strong>{action}</strong>
             </a>
           </li>
         ))}
       </ul>
+      <p class="others">
+        También puedes <a href={portability.href}>{portability.text}</a> o{' '}
+        <a href={suspension.href}>{suspension.text}</a>.
+      </p>
       <a class="more" href="/derechos">
         Ver todos tus derechos
       </a>
     </section>
-
-    <CaseBox />
 
     <section class="after">
       <h2>Y cuando ya tienes tu carta</h2>
@@ -189,22 +209,62 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
   }
 
   .start {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 44rem;
     margin: clamp(1rem, 1.7vw, 1.4rem) 0 clamp(1.25rem, 2.3vw, 1.9rem);
   }
 
-  .start .button {
+  .start p {
+    margin: 0;
+  }
+
+  .pitch {
+    font-size: clamp(1.1875rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .primary,
+  .assistant {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .primary .button {
     min-height: 3.5rem;
     padding: 0 1.6rem;
     font-size: 1.25rem;
   }
 
-  .start p {
-    max-width: 44ch;
-    margin: 0;
+  .assistant {
+    margin-top: 0.4rem;
+    padding-top: 1rem;
+    border-top: 2px dashed var(--color-text);
+  }
+
+  .assistant strong,
+  .assistant span {
+    display: block;
+  }
+
+  .assistant span {
+    margin-top: 0.4rem;
+    max-width: 38ch;
+  }
+
+  .assistant .button {
+    flex: none;
+  }
+
+  .assistant svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   h2 {
@@ -258,6 +318,11 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
     text-underline-offset: 0.22em;
   }
 
+  .others {
+    max-width: 58ch;
+    margin: 1rem 0 0;
+  }
+
   .more {
     display: inline-flex;
     align-items: center;
@@ -294,7 +359,6 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
 
   .steps-after .object,
   .steps-after :global(.calendar),
-  .promise,
   .compare,
   .friend {
     display: none;
@@ -404,8 +468,15 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
       margin-top: 0;
     }
 
-    .promise {
-      display: inline;
+    .primary,
+    .assistant {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .primary p {
+      max-width: 22ch;
     }
 
     .steps-after {

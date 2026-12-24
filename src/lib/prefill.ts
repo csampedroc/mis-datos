@@ -3,15 +3,13 @@ import type { RightId } from './rights';
 type SessionStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const KEY_PREFIX = 'misdatos:suggested-request:';
-const CASE_KEY = 'misdatos:case';
 const tabStorage = (): SessionStore => sessionStorage;
 
-function put(key: string, text: string, storage: () => SessionStore): boolean {
+function put(key: string, text: string, storage: () => SessionStore): void {
   try {
     storage().setItem(key, text);
-    return true;
   } catch {
-    return false;
+    return;
   }
 }
 
@@ -34,14 +32,4 @@ export function savePrefill(right: RightId, text: string, storage = tabStorage):
 /** The suggested request for this right, removed as it is read; none when storage is blocked. */
 export function takePrefill(right: RightId, storage = tabStorage): string | null {
   return take(KEY_PREFIX + right, storage);
-}
-
-/** Keep the case for /cuentame, in this tab only, never in the URL; false when storage is blocked. */
-export function saveCase(text: string, storage = tabStorage): boolean {
-  return put(CASE_KEY, text, storage);
-}
-
-/** The case written on the home page, removed as it is read; none when storage is blocked. */
-export function takeCase(storage = tabStorage): string | null {
-  return take(CASE_KEY, storage);
 }

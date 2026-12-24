@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { LABELS } from '../../src/lib/redact';
-import { CASE_LABEL, TRIAGE_URL, waitForHydration, watchCsp } from './helpers';
 
-const SITUATIONS = [
-  { action: 'Pide que dejen de usar tus datos', path: '/solicitud/oposicion' },
-  { action: 'Pide que la borren', path: '/solicitud/eliminacion' },
-  { action: 'Pide saber qué datos tienen', path: '/solicitud/acceso' },
-  { action: 'Pide que corrijan el registro', path: '/solicitud/rectificacion' },
+const TRIGGERS = [
+  { name: 'Pide saber qué datos tienen', path: '/solicitud/acceso/empresa' },
+  { name: 'Pide que lo corrijan', path: '/solicitud/rectificacion/empresa' },
+  { name: 'Pide que los borren', path: '/solicitud/eliminacion/empresa' },
+  { name: 'llevarte tus datos a otra empresa', path: '/solicitud/portabilidad/empresa' },
+  {
+    name: 'pedir que no usen un dato mientras lo revisan',
+    path: '/solicitud/suspension/empresa',
+  },
 ];
 
-const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
 const VISIT = '2027-06-01T12:00:00';
 const WIDTHS = [320, 390, 768, 1024, 1280];
 const STYLED_PAGES = [
@@ -26,79 +27,24 @@ const STYLED_PAGES = [
   '/privacidad',
 ];
 
-for (const { action, path } of SITUATIONS) {
-  test(`situation "${action}" opens ${path}`, async ({ page }) => {
+for (const { name, path } of TRIGGERS) {
+  test(`"${name}" asks which company in ${path}`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: action }).click();
+    await page.getByRole('link', { name }).click();
     await expect(page).toHaveURL(path);
   });
 }
 
-test('the main button asks what to request in the assistant', async ({ page }) => {
+test('the main button asks which company to stop', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Escribe tu carta' }).click();
-  await expect(page).toHaveURL('/asistente');
+  await page.getByRole('link', { name: '¡Pide que paren!' }).click();
+  await expect(page).toHaveURL('/solicitud/oposicion/empresa');
 });
 
-test('the secondary link goes to the case box, which says an AI assistant reads it', async ({
-  page,
-}) => {
+test('the assistant button opens Cuentame', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Pregúntale al asistente' }).click();
-  await expect(page.getByLabel(CASE_LABEL)).toBeInViewport();
-  await expect(page.getByText(/Un asistente con inteligencia artificial/)).toBeVisible();
-});
-
-test('a case written on the home page waits in Cuentame, redacted and not sent', async ({
-  page,
-}) => {
-  const noCspViolations = watchCsp(page);
-  const sent: string[] = [];
-  page.on('request', (request) => {
-    if (request.url() === TRIAGE_URL) sent.push(request.url());
-  });
-  await page.goto('/');
-  await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Continuar' }).click();
-
   await expect(page).toHaveURL('/cuentame');
-  await waitForHydration(page);
-  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
-  await expect(page.locator('mark')).toHaveText(LABELS.cedula);
-  expect(sent).toEqual([]);
-  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
-  noCspViolations();
-});
-
-test('an empty case stays on the home page', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page).toHaveURL('/');
-});
-
-test('a case of only spaces stays on the home page', async ({ page }) => {
-  await page.goto('/');
-  await page.getByLabel(CASE_LABEL).fill('   ');
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page).toHaveURL('/');
-  await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
-});
-
-test('a case the browser cannot carry stays on the home page, with a way out', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'sessionStorage', {
-      get: () => {
-        throw new DOMException('blocked', 'SecurityError');
-      },
-    });
-  });
-  await page.goto('/');
-  await page.getByLabel(CASE_LABEL).fill(CASE);
-  await page.getByRole('button', { name: 'Continuar' }).click();
-
-  await expect(page.getByRole('alert')).toContainText('Cópialo y pégalo');
-  await expect(page).toHaveURL('/');
-  await expect(page.getByLabel(CASE_LABEL)).toHaveValue(CASE);
 });
 
 test('the examples use the date of the visit, not of the build', async ({ page }) => {
@@ -106,14 +52,6 @@ test('the examples use the date of the visit, not of the build', async ({ page }
   await page.goto('/');
   await expect(page.getByText('Si la envías el 1 de junio, espera hasta el')).toBeVisible();
   await expect(page.locator('.letter .today')).toHaveText('1 de junio de 2027');
-});
-
-test('the next example changes the sample case', async ({ page }) => {
-  await page.goto('/');
-  const box = page.getByLabel(CASE_LABEL);
-  const first = await box.getAttribute('placeholder');
-  await page.getByRole('button', { name: 'Ver otro ejemplo' }).click();
-  await expect(box).not.toHaveAttribute('placeholder', first!);
 });
 
 for (const path of STYLED_PAGES) {
