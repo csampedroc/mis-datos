@@ -1,3 +1,6 @@
+/** Template value that keeps the optional access paragraph in the letter. */
+export const ACCESS_ON = 'yes';
+
 /** Line in the letter text where the signature image goes. */
 export const SIGNATURE_MARK = '[[signature]]';
 

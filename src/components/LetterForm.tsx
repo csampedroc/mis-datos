@@ -3,12 +3,12 @@ import downloadIcon from '../assets/icons/download.svg?raw';
 import copyIcon from '../assets/icons/copy.svg?raw';
 import mailIcon from '../assets/icons/mail.svg?raw';
 import shareIcon from '../assets/icons/share-2.svg?raw';
-import { track } from '../lib/analytics';
+import { COMBINED_LETTER, track } from '../lib/analytics';
 import { COMPANY_PARAM, type DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
 import { findByName, recipientFor } from '../lib/directory';
-import { buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/letter';
+import { ACCESS_ON, buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
@@ -27,6 +27,8 @@ interface Props {
   rightId: RightId;
   template: string;
   subject: string;
+  /** Optional access paragraph the template offers, with its subject and checkbox label. */
+  access?: { subject: string; option: string } | undefined;
   defaultRequest: string;
   /** Reglamento art. 14 notice shown after generating the letter. */
   clarificationNotice: string;
@@ -70,7 +72,7 @@ const SEND_TEXT = {
   notDownloaded: 'No se pudo preparar la carta. Inténtalo de nuevo.',
 } as const;
 
-const emptyForm = (defaultRequest: string) => ({
+const emptyForm = (defaultRequest: string, access = '') => ({
   full_name: '',
   id_type: 'cedula' as IdType,
   id_number: '',
@@ -81,6 +83,7 @@ const emptyForm = (defaultRequest: string) => ({
   wrong_data: '',
   correct_data: '',
   request: defaultRequest,
+  access,
   city: '',
   date: todayIso(),
 });
@@ -125,13 +128,15 @@ export default function LetterForm({
   rightId,
   template,
   subject,
+  access,
   defaultRequest,
   clarificationNotice,
   companies,
   rule,
   holidays,
 }: Props) {
-  const [form, setForm] = useState(() => emptyForm(defaultRequest));
+  const startForm = () => emptyForm(defaultRequest, access ? ACCESS_ON : '');
+  const [form, setForm] = useState(startForm);
   const [signature, setSignature] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
@@ -180,6 +185,7 @@ export default function LetterForm({
   const letterFor = (signatureLine: string) =>
     fillTemplate(template, { ...values, signature: signatureLine });
   const letter = useMemo(() => letterFor(''), [form, template, correcting]);
+  const letterSubject = access && form.access ? access.subject : subject;
 
   const set = (key: keyof FormState) => (event: Event) =>
     setForm({ ...form, [key]: (event.currentTarget as HTMLInputElement).value });
@@ -215,7 +221,7 @@ export default function LetterForm({
   };
 
   const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
-    track('letter_generated', { right: rightId, output });
+    track('letter_generated', { right: form.access ? COMBINED_LETTER : rightId, output });
     announce(message);
     setDone(true);
   };
@@ -277,7 +283,7 @@ export default function LetterForm({
     await orAnnounce(async () => {
       await navigator.share({
         files: await (files ?? attachments()),
-        title: subject,
+        title: letterSubject,
         text: letter,
       });
       finish('share', SEND_TEXT.shared);
@@ -304,7 +310,7 @@ export default function LetterForm({
 
   const clearAll = () => {
     forgetCompany();
-    setForm(emptyForm(defaultRequest));
+    setForm(startForm());
     setSignature(null);
     setSuggested(false);
     setBuildCedula(null);
@@ -344,6 +350,7 @@ export default function LetterForm({
           onChangeCompany={forgetCompany}
           companyNames={companies.map((entry) => entry.name)}
           correcting={correcting}
+          accessOption={access?.option}
           signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
         />
         <section class="card" aria-labelledby="cedula-title" id="cedula">
@@ -420,7 +427,7 @@ export default function LetterForm({
             <li>
               <a
                 class="button button-secondary"
-                href={buildMailto(form.company_email.trim(), subject, letter)}
+                href={buildMailto(form.company_email.trim(), letterSubject, letter)}
                 onClick={openMail}
               >
                 <Icon svg={mailIcon} />
