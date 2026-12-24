@@ -36,7 +36,8 @@ const TEXT = {
   passport: 'Número de pasaporte',
   usePassport: '¿Usas pasaporte?',
   useCedula: '¿Usas cédula?',
-  notification: 'Tu correo o dirección, para que te respondan',
+  notification: 'Tu correo, para que te respondan',
+  notificationHint: 'Si no tienes correo, escribe tu dirección.',
   addCity: 'Agregar tu ciudad (opcional)',
   city: 'Ciudad (opcional)',
   sign: 'Firmar la carta (opcional)',
@@ -192,7 +193,10 @@ export default function LetterFields({
         >
           {isCedula ? TEXT.usePassport : TEXT.useCedula}
         </button>
-        {field('notification_address', TEXT.notification, { autocomplete: 'email' })}
+        {field('notification_address', TEXT.notification, {
+          hint: TEXT.notificationHint,
+          autocomplete: 'email',
+        })}
         {addingCity ? (
           <>
             {field('city', TEXT.city, { list: CITY_LIST, autocomplete: 'off', autoFocus: true })}
