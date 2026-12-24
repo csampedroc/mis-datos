@@ -787,6 +787,14 @@ input::file-selector-button {
   font-size: 1.125rem;
 }
 
+.letter-done .another {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 2rem 0;
+}
+
 .send-bar {
   display: flex;
   flex-direction: column;
