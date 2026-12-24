@@ -13,8 +13,9 @@ const BACK = '← Atrás';
 test('searching the company step opens the letter for that company', async ({ page }) => {
   await page.goto(STEP);
   await waitForHydration(page);
-  await page.getByRole('searchbox', { name: SEARCH }).fill('pich');
   const results = page.getByRole('list', { name: LIST }).getByRole('link');
+  await expect(results).toHaveCount(0);
+  await page.getByRole('searchbox', { name: SEARCH }).fill('pich');
   await expect(results).toHaveText(['Banco Pichincha']);
   await results.first().click();
   await expect(page).toHaveURL('/solicitud/oposicion?empresa=banco-pichincha');
@@ -25,7 +26,7 @@ test('searching the company step opens the letter for that company', async ({ pa
 test('the objection step says the company must tell where it got your number', async ({ page }) => {
   await page.goto(STEP);
   const fact = page.getByRole('complementary', { name: FACT_LABEL });
-  await expect(fact).toContainText('¿De dónde sacaron tu número?');
+  await expect(fact).toContainText('¿De dónde sacaron tu número? Puedes');
   await expect(fact).toContainText('arts. 12 y 13');
 });
 
@@ -67,9 +68,16 @@ test('"Atrás" goes home when the step was opened directly', async ({ page }) =>
   await expect(page).toHaveURL('/');
 });
 
-test('the objection fact comes before the company list', async ({ page }) => {
+test('the objection fact comes before the company search', async ({ page }) => {
   await page.goto(STEP);
   const fact = await page.getByRole('complementary', { name: FACT_LABEL }).boundingBox();
-  const list = await page.getByRole('list', { name: LIST }).boundingBox();
-  expect(fact!.y).toBeLessThan(list!.y);
+  const search = await page.getByRole('searchbox', { name: SEARCH }).boundingBox();
+  expect(fact!.y).toBeLessThan(search!.y);
+});
+
+test('the company search says how many companies the list has', async ({ page }) => {
+  await page.goto(STEP);
+  await expect(page.getByRole('searchbox', { name: SEARCH })).toHaveAccessibleDescription(
+    /^Tenemos \d+ empresas en la lista\. Escribe el nombre para buscar la tuya\.$/,
+  );
 });
