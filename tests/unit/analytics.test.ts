@@ -5,6 +5,11 @@ describe('sanitizeEvent', () => {
   it.each([
     ['assistant_result', { right: 'acceso' }, { right: 'acceso' }],
     ['letter_generated', { right: 'acceso', output: 'pdf' }, { right: 'acceso', output: 'pdf' }],
+    [
+      'letter_generated',
+      { right: 'oposicion_acceso', output: 'share' },
+      { right: 'oposicion_acceso', output: 'share' },
+    ],
     ['deadline_calculated', {}, {}],
     [
       'ai_result',
