@@ -160,3 +160,30 @@ test('the notification field tells who has no email to write an address', async 
     'Si no tienes correo, escribe tu dirección.',
   );
 });
+
+const ACCESS_OPTION =
+  'También pedir qué datos tienen, de dónde los sacaron y a quién se los pasaron';
+const ACCESS_TEXT = 'en ejercicio del derecho de acceso reconocido en el artículo 13';
+const ACCESS_SUBJECT = encodeURIComponent('y de acceso a ellos');
+const ACCESS_CASES = [
+  { box: 'kept', clear: false, asks: true },
+  { box: 'cleared', clear: true, asks: false },
+];
+
+for (const { box, clear, asks } of ACCESS_CASES) {
+  test(`the objection letter asks for access only while its box is checked (${box})`, async ({
+    page,
+  }) => {
+    await page.goto('/solicitud/oposicion');
+    await waitForHydration(page);
+    const option = page.getByRole('checkbox', { name: ACCESS_OPTION });
+    await expect(option).toBeChecked();
+    await option.setChecked(!clear);
+    const preview = page.getByTestId('letter-preview');
+    const mailto = page.getByRole('link', { name: 'Abrir mi correo' });
+    await expect.poll(async () => (await preview.innerText()).includes(ACCESS_TEXT)).toBe(asks);
+    await expect
+      .poll(async () => (await mailto.getAttribute('href'))!.includes(ACCESS_SUBJECT))
+      .toBe(asks);
+  });
+}

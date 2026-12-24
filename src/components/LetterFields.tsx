@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import cityData from '../data/cities.json' with { type: 'json' };
 import { CEDULA_LENGTH } from '../lib/cedula';
+import { ACCESS_ON } from '../lib/letter';
 import type { Errors, FormState } from './LetterForm';
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   companyNames: string[];
   /** Rectification asks for the wrong data and its correct value instead of a free request. */
   correcting: boolean;
+  /** Label of the optional access request; without one the letter asks only its right. */
+  accessOption?: string | undefined;
   signaturePad: ComponentChildren;
 }
 
@@ -62,6 +65,7 @@ export default function LetterFields({
   onChangeCompany,
   companyNames,
   correcting,
+  accessOption,
   signaturePad,
 }: Props) {
   const [describing, setDescribing] = useState(false);
@@ -169,6 +173,18 @@ export default function LetterFields({
               {TEXT.changeRequest}
             </button>
           </p>
+        )}
+        {accessOption && (
+          <label class="choice">
+            <input
+              type="checkbox"
+              checked={form.access === ACCESS_ON}
+              onChange={(event) =>
+                onChange({ access: event.currentTarget.checked ? ACCESS_ON : '' })
+              }
+            />{' '}
+            {accessOption}
+          </label>
         )}
         {!correcting &&
           (describing

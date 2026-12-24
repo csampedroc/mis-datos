@@ -2,12 +2,13 @@ import { RIGHT_IDS } from './rights';
 import { ANSWER_KINDS, FALLBACK_REASONS } from './triage';
 
 const LETTER_OUTPUTS = ['pdf', 'text', 'share', 'mailto'] as const;
+export const COMBINED_LETTER = 'oposicion_acceso';
 export const NO_RIGHT = 'none';
 
 /** Closed list: each event names its allowed properties and the only values they may take. */
 const EVENTS = {
   assistant_result: { right: RIGHT_IDS },
-  letter_generated: { right: RIGHT_IDS, output: LETTER_OUTPUTS },
+  letter_generated: { right: [...RIGHT_IDS, COMBINED_LETTER], output: LETTER_OUTPUTS },
   deadline_calculated: {},
   response_checked: {},
   ics_downloaded: {},
