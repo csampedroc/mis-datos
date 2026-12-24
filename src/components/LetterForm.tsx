@@ -4,7 +4,7 @@ import copyIcon from '../assets/icons/copy.svg?raw';
 import mailIcon from '../assets/icons/mail.svg?raw';
 import shareIcon from '../assets/icons/share-2.svg?raw';
 import { track } from '../lib/analytics';
-import type { DirectoryEntry } from '../lib/companies';
+import { COMPANY_PARAM, type DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
 import { findByName } from '../lib/directory';
@@ -29,8 +29,6 @@ interface Props {
   clarificationNotice: string;
   companies: DirectoryEntry[];
 }
-
-const COMPANY_PARAM = 'empresa';
 
 const emptyForm = (defaultRequest: string) => ({
   full_name: '',
