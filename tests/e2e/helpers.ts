@@ -20,7 +20,7 @@ export async function waitForHydration(page: Page) {
 
 export const WRITE_IT = 'No está en la lista: la escribo yo';
 
-export const NOTIFICATION_LABEL = 'Tu correo o dirección, para que te respondan';
+export const NOTIFICATION_LABEL = 'Tu correo, para que te respondan';
 
 export async function fillLetter(
   page: Page,

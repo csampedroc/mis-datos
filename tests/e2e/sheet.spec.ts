@@ -152,3 +152,10 @@ test('the objection letter says when the company must prove consent, with its so
   await expect(fact).toContainText('cuando la autoridad se lo pida');
   await expect(fact).toContainText('art. 5');
 });
+
+test('the notification field tells who has no email to write an address', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await expect(page.getByLabel(NOTIFICATION_LABEL)).toHaveAccessibleDescription(
+    'Si no tienes correo, escribe tu dirección.',
+  );
+});
