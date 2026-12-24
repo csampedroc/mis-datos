@@ -9,8 +9,7 @@ const { fact } = Astro.props;
 
 <aside class="fact" aria-label={FACT_LABEL}>
   <p>
-    <strong>{fact.question}</strong>
-    {fact.answer}
+    <strong>{fact.question}</strong> {fact.answer}
   </p>
   <p class="hint">{fact.source}</p>
 </aside>

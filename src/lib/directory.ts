@@ -7,9 +7,10 @@ export function findByName(entries: DirectoryEntry[], name: string): DirectoryEn
   return key ? entries.find((entry) => searchKey(entry.name) === key) : undefined;
 }
 
-/** Companies whose name contains the query, ignoring case and accents, in alphabetical order. */
+/** Companies whose name contains the query, ignoring case and accents; none for an empty query. */
 export function searchCompanies(entries: DirectoryEntry[], query: string): DirectoryEntry[] {
   const key = searchKey(query);
+  if (!key) return [];
   return entries
     .filter((entry) => searchKey(entry.name).includes(key))
     .sort((a, b) => a.name.localeCompare(b.name, LOCALE));
