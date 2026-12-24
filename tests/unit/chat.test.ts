@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHAT_START,
   FALLBACK_TITLES,
   GENERIC_QUESTION,
   joinCase,
   pickOption,
+  reachedRight,
   replies,
   roomLeft,
   type ChatMessage,
@@ -90,5 +92,16 @@ describe('roomLeft', () => {
     { texts: ['x'.repeat(MAX_DESCRIPTION)], room: 0 },
   ])('leaves $room characters after $texts.length texts', ({ texts, room }) => {
     expect(roomLeft(texts)).toBe(room);
+  });
+});
+
+describe('reachedRight', () => {
+  it.each<{ last: ChatMessage; reached: boolean }>([
+    { last: { kind: 'right', right: 'acceso' }, reached: true },
+    { last: { kind: 'answer', answer: ANSWER }, reached: true },
+    { last: { kind: 'answer', answer: { ...ANSWER, kind: 'out_of_scope' } }, reached: false },
+    { last: { kind: 'ask', question: GENERIC_QUESTION }, reached: false },
+  ])('is $reached when the chat ends in $last.kind', ({ last, reached }) => {
+    expect(reachedRight([...CHAT_START, last])).toBe(reached);
   });
 });

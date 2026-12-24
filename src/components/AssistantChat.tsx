@@ -7,6 +7,7 @@ import {
   joinCase,
   NEXT_EXAMPLE,
   pickOption,
+  reachedRight,
   replies,
   RESTART,
   roomLeft,
@@ -57,15 +58,15 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const [text, setText] = useState('');
   const [example, setExample] = useState(0);
   const [thanked, setThanked] = useState(false);
-  const [moved, setMoved] = useState(false);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const chat = useRef(0);
 
   useEffect(() => {
-    if (moved) document.getElementById(LATEST_MESSAGE)?.focus();
+    if (focusId) document.getElementById(focusId)?.focus();
   }, [messages]);
 
   const add = (next: Message[]) => {
-    setMoved(true);
+    setFocusId(LATEST_MESSAGE);
     setMessages((current) => [...current, ...next]);
   };
 
@@ -106,15 +107,15 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
 
   const restart = () => {
     chat.current += 1;
-    setMoved(false);
+    setFocusId(CASE_TEXT);
     setMessages(CHAT_START);
     setTexts([]);
     setText('');
-    document.getElementById(CASE_TEXT)?.focus();
   };
 
   const room = roomLeft(texts);
   const busy = messages.at(-1)?.kind === 'searching';
+  const done = reachedRight(messages);
 
   return (
     <section class="chat">
@@ -142,37 +143,43 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
           send();
         }}
       >
-        <div class="field">
-          <label for={CASE_TEXT}>{TEXT.caseLabel}</label>
-          <p class="hint" id={CASE_HINT}>
-            {TEXT.caseHint}
-          </p>
-          <textarea
-            id={CASE_TEXT}
-            aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
-            maxLength={room}
-            disabled={!room}
-            placeholder={`${TEXT.example} ${EXAMPLES[example]}`}
-            value={text}
-            onInput={(event) => setText(event.currentTarget.value)}
-          />
-          <p class="hint" id={CASE_COUNT}>
-            {room ? `${text.length} / ${room} ${TEXT.characters}` : TEXT.full}
-          </p>
-        </div>
-        {text.trim() && (
+        {!done && (
           <>
-            <p class="hint">{TEXT.preview}</p>
-            <p class="card review">
-              <RedactedText text={redact(text)} />
-            </p>
+            <div class="field">
+              <label for={CASE_TEXT}>{TEXT.caseLabel}</label>
+              <p class="hint" id={CASE_HINT}>
+                {TEXT.caseHint}
+              </p>
+              <textarea
+                id={CASE_TEXT}
+                aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
+                maxLength={room}
+                disabled={!room}
+                placeholder={`${TEXT.example} ${EXAMPLES[example]}`}
+                value={text}
+                onInput={(event) => setText(event.currentTarget.value)}
+              />
+              <p class="hint" id={CASE_COUNT}>
+                {room ? `${text.length} / ${room} ${TEXT.characters}` : TEXT.full}
+              </p>
+            </div>
+            {text.trim() && (
+              <>
+                <p class="hint">{TEXT.preview}</p>
+                <p class="card review">
+                  <RedactedText text={redact(text)} />
+                </p>
+              </>
+            )}
           </>
         )}
         <div class="actions">
-          <button type="submit" disabled={!text.trim() || busy}>
-            {TEXT.send}
-          </button>
-          {!text && (
+          {!done && (
+            <button type="submit" disabled={!text.trim() || busy}>
+              {TEXT.send}
+            </button>
+          )}
+          {!done && !text && (
             <button
               type="button"
               class="secondary"
