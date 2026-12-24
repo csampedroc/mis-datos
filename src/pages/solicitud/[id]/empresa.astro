@@ -1,0 +1,69 @@
+---
+import FactNote from '../../../components/FactNote.astro';
+import CompanyPicker from '../../../components/CompanyPicker';
+import PageIntro from '../../../components/PageIntro.astro';
+import Base from '../../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { COMPANY_PARAM, toDirectoryEntry } from '../../../lib/companies';
+import { loadContent } from '../../../lib/content';
+import { COMPANY_FACTS } from '../../../lib/facts';
+
+export async function getStaticPaths() {
+  const { rights } = await loadContent();
+  return rights.map((guide) => ({ params: { id: guide.data.id }, props: { guide: guide.data } }));
+}
+
+const { guide } = Astro.props;
+const fact = COMPANY_FACTS[guide.id];
+const companies = (await getCollection('companies')).map(({ data }) => toDirectoryEntry(data));
+---
+
+<Base
+  title={`¿Qué empresa es? · ${guide.title}`}
+  description={`Elige la empresa a la que le escribes para ejercer tu ${guide.title.toLowerCase()}.`}
+  noindex
+>
+  <PageIntro slot="intro" title="¿Qué empresa es?">
+    <a slot="before" class="back" href="/">
+      ← Atrás
+    </a>
+    <p>{guide.summary}</p>
+  </PageIntro>
+  <CompanyPicker
+    client:idle
+    companies={companies}
+    letterPath={`/solicitud/${guide.id}`}
+    companyParam={COMPANY_PARAM}
+  />
+  {fact && <FactNote fact={fact} />}
+</Base>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-target);
+  }
+
+  :global(.company-picker) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  :global(.company-picker label) {
+    font-weight: 600;
+  }
+
+  :global(.company-picker .option-list) {
+    margin: 0.75rem 0;
+  }
+
+  :global(.write-it) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-target);
+    font-weight: 700;
+  }
+</style>
