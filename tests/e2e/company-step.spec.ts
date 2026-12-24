@@ -3,6 +3,10 @@ import { waitForHydration, WRITE_IT } from './helpers';
 
 const STEP = '/solicitud/oposicion/empresa';
 const SEARCH = 'Busca la empresa';
+const GUIDE = '/derechos/acceso';
+const GUIDE_LINK = 'Generar mi solicitud';
+const ACCESS_STEP = '/solicitud/acceso/empresa';
+const BACK = '← Atrás';
 
 test('searching the company step opens the letter for that company', async ({ page }) => {
   await page.goto(STEP);
@@ -26,6 +30,7 @@ test('the objection step says the company must tell where it got your number', a
 test('a company missing from the list can be written by hand', async ({ page }) => {
   await page.goto(STEP);
   await waitForHydration(page);
+  await expect(page.getByRole('status')).toHaveText('');
   await page.getByRole('searchbox', { name: SEARCH }).fill('acme');
   await expect(page.getByRole('status')).toHaveText('No la tenemos en la lista.');
   await page.getByRole('link', { name: WRITE_IT }).click();
@@ -42,7 +47,20 @@ test('an unknown company in the link leaves the company to be written', async ({
 });
 
 test('a right guide asks which company before the letter', async ({ page }) => {
-  await page.goto('/derechos/acceso');
-  await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
-  await expect(page).toHaveURL('/solicitud/acceso/empresa');
+  await page.goto(GUIDE);
+  await page.getByRole('link', { name: GUIDE_LINK }).click();
+  await expect(page).toHaveURL(ACCESS_STEP);
+});
+
+test('"Atrás" goes back to the page the person came from', async ({ page }) => {
+  await page.goto(GUIDE);
+  await page.getByRole('link', { name: GUIDE_LINK }).click();
+  await page.getByRole('link', { name: BACK }).click();
+  await expect(page).toHaveURL(GUIDE);
+});
+
+test('"Atrás" goes home when the step was opened directly', async ({ page }) => {
+  await page.goto(ACCESS_STEP);
+  await page.getByRole('link', { name: BACK }).click();
+  await expect(page).toHaveURL('/');
 });
