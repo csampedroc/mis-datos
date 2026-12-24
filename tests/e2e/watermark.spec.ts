@@ -90,7 +90,7 @@ test('the letter page prepares the cedula copy for the company in the letter', a
     company: 'Acme',
     text: 'quito',
   });
-  await expect(page.getByRole('heading', { name: 'Prepara la copia de tu cédula' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu cédula', exact: true })).toBeVisible();
   await expect(page.getByTestId('watermark-text')).toHaveText(
     /Solo para solicitud LOPDP a Acme — /,
   );
