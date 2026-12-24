@@ -25,7 +25,7 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
   legalNotice
 >
   <PageIntro slot="intro" title="¿Qué empresa es?">
-    <a slot="before" class="back" href="/">
+    <a slot="before" class="back" href="/" data-back>
       ← Atrás
     </a>
     <p>{guide.summary}</p>
@@ -38,6 +38,14 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
   />
   {fact && <FactNote fact={fact} />}
 </Base>
+
+<script>
+  document.querySelector('[data-back]')?.addEventListener('click', (event) => {
+    if (!('navigation' in window) || !navigation.canGoBack) return;
+    event.preventDefault();
+    history.back();
+  });
+</script>
 
 <style>
   .back {
