@@ -64,3 +64,9 @@ export function roomLeft(texts: string[]): number {
   if (!texts.length) return MAX_DESCRIPTION;
   return Math.max(0, MAX_DESCRIPTION - joinCase(texts).length - CASE_SEPARATOR.length);
 }
+
+/** Whether the chat already led to a right, so nothing else needs asking. */
+export function reachedRight(messages: ChatMessage[]): boolean {
+  const last = messages.at(-1);
+  return last?.kind === 'right' || (last?.kind === 'answer' && last.answer.kind === 'right');
+}

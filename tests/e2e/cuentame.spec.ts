@@ -93,6 +93,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
     log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
   ).toBeVisible();
   await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
+  await expect(page.getByLabel(CASE_LABEL)).toHaveCount(0);
   await page.getByText('Art. 16').click();
   await expect(page.getByText('El titular tiene derecho a oponerse.')).toBeVisible();
   expect(sent).toEqual([{ description: REDACTED_CASE, client_redacted: true }]);
@@ -135,6 +136,7 @@ test('the guided options reach a right without asking the AI', async ({ page }) 
     page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
   ).toBeVisible();
   await expect(page.getByRole('img', { name: AI_MARK })).toHaveCount(0);
+  await expect(page.getByLabel(CASE_LABEL)).toHaveCount(0);
   await page.getByRole('link', { name: WRITE_LETTER }).click();
   await expect(page).toHaveURL('/solicitud/oposicion/empresa');
   expect(sent).toEqual([]);
