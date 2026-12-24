@@ -1,5 +1,5 @@
 ---
-import type { Fact } from '../lib/facts';
+import { FACT_LABEL, type Fact } from '../lib/facts';
 
 interface Props {
   fact: Fact;
@@ -7,7 +7,7 @@ interface Props {
 const { fact } = Astro.props;
 ---
 
-<aside class="fact" aria-label="Dato">
+<aside class="fact" aria-label={FACT_LABEL}>
   <p>
     <strong>{fact.question}</strong>
     {fact.answer}
