@@ -79,7 +79,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   await page.getByRole('link', { name: 'Generar mi solicitud' }).click();
   await expect(page).toHaveURL(/\/solicitud\/oposicion$/);
   await waitForHydration(page);
-  await expect(page.getByTestId('letter-sheet')).toContainText(SUGGESTED);
+  await expect(page.getByTestId('letter-preview')).toContainText(SUGGESTED);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 
   await fillLetter(page, {
@@ -89,7 +89,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
     text: 'Quito',
   });
   const { body } = await downloadText(page, () =>
-    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+    page.getByRole('button', { name: 'Descargar la carta' }).click(),
   );
   expect(body.startsWith('%PDF-')).toBe(true);
   noCspViolations();
