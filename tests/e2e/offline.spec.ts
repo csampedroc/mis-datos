@@ -11,9 +11,9 @@ test('works offline after the first visit', async ({ page, context }) => {
     }
   });
   await context.setOffline(true);
-  await page.goto('/plazos');
+  await page.goto('/respuesta');
   await expect(
-    page.getByRole('heading', { name: '¿Hasta cuándo debe responder la empresa?' }),
+    page.getByRole('heading', { name: '¿La empresa respondió a tiempo?' }),
   ).toBeVisible();
   await page.goto('/solicitud/acceso');
   await expect(page.getByLabel('Nombres y apellidos completos')).toBeVisible();
