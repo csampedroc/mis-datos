@@ -22,7 +22,7 @@ export default function ExampleDeadline({ rule, holidays, builtOn }: Props) {
       </div>
       <p>
         <strong>La empresa tiene un plazo.</strong> Si la envías el {formatDayMonth(sentOn)}, espera
-        hasta el {formatDayMonth(prudent)}. <a href="/plazos">Calcula tu fecha</a>
+        hasta el {formatDayMonth(prudent)}.
       </p>
     </>
   );

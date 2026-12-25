@@ -42,7 +42,7 @@ const TEXT = {
   checkAnswer: 'Revisa la respuesta',
   complain: 'reclama ante la Superintendencia de Protección de Datos',
   clarifyTitle: 'Si la empresa te pide aclarar',
-  clarifyLink: 'Calcula tu plazo para responder',
+  clarifyLink: 'Revisa hasta cuándo tienes para responder',
   back: 'Volver a la carta',
 } as const;
 const ICS_NAME = 'plazo.ics';
@@ -159,7 +159,7 @@ export default function LetterDone({
 
           <h3>{TEXT.clarifyTitle}</h3>
           <p>
-            {clarificationNotice} <a href="/plazos#aclaracion">{TEXT.clarifyLink}</a>.
+            {clarificationNotice} <a href="/respuesta">{TEXT.clarifyLink}</a>.
           </p>
 
           <button type="button" class="inline-link" onClick={onBack}>

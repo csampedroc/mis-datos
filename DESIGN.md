@@ -123,7 +123,7 @@ Rights, companies and situations are ruled lists: icon, name, detail, action. Th
 
 ### Peeps
 
-Open Peeps (Pablo Stanley, CC0), one mood per moment: `telling` (cuentame and the case box), `unsure` (asistente, 404), `waiting` (plazos, respuesta), `claiming` (reclamar), `careful` (cedula), `calm` (privacy). On wide screens only, cut by the ink line at their feet. Pages with long lists or the letter go without.
+Open Peeps (Pablo Stanley, CC0), one mood per moment: `telling` (cuentame and the case box), `unsure` (asistente, 404), `waiting` (respuesta), `claiming` (reclamar), `careful` (cedula), `calm` (privacy). On wide screens only, cut by the ink line at their feet. Pages with long lists or the letter go without.
 
 ### Case box
 
