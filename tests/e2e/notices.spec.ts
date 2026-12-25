@@ -9,7 +9,6 @@ const PAGES_WITHOUT = [
   '/derechos/acceso',
   '/empresas',
   '/empresas/claro',
-  '/plazos',
   '/respuesta',
   '/cedula',
   '/privacidad',
