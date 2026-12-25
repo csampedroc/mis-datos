@@ -76,9 +76,8 @@ def database_url(blank_db_url: str) -> str:
 
 
 def client(database_url: str, provider: FakeProvider, **overrides: Any) -> TestClient:
-    settings = Settings(
-        database_url=database_url, **{"min_similarity": EVERYTHING_RELEVANT} | overrides
-    )
+    options: dict[str, Any] = {"min_similarity": EVERYTHING_RELEVANT} | overrides
+    settings = Settings(database_url=database_url, **options)
     return TestClient(create_app(settings, provider=provider, embedder=HashEmbedder()))
 
 
