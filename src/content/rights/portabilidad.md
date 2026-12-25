@@ -39,7 +39,7 @@ No procede para información inferida, derivada o creada por la empresa, como pe
 
 ## Excepciones
 
-Según el art. 18 de la LOPDP, no proceden la rectificación, actualización, eliminación, oposición, anulación ni portabilidad en estos casos (resumen; consulta el [texto oficial](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)):
+Según el art. 18 de la LOPDP, no proceden la rectificación, actualización, eliminación, oposición, anulación ni portabilidad en estos casos (resumen; consulta el <a href="https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales" target="_blank" rel="noopener noreferrer">texto oficial</a>):
 
 1. Si el solicitante no es el titular o su representante legal no está debidamente acreditado.
 2. Cuando los datos son necesarios para cumplir una obligación legal o contractual.
