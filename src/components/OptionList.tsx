@@ -7,10 +7,10 @@ interface Props {
 
 const LIST_LABEL = 'Opciones';
 
-/** The tree's options as one card: a choice stays in the chat, a link leaves it. */
+/** The tree's options as quick replies: a choice stays in the chat, a link leaves it. */
 export default function OptionList({ options, onPick }: Props) {
   return (
-    <ul class="pick-list" aria-label={LIST_LABEL}>
+    <ul class="quick-replies" aria-label={LIST_LABEL}>
       {options.map((option) => (
         <li key={option.label}>
           {'href' in option ? (

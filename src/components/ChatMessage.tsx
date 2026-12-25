@@ -1,8 +1,5 @@
-import { EXTERNAL_LINK } from '../lib/external-link';
-import sparklesIcon from '../assets/icons/sparkles.svg?raw';
 import { track } from '../lib/analytics';
 import {
-  AI_MARK,
   GROUNDS_TITLE,
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
@@ -10,9 +7,10 @@ import {
   type ChatMessage as Message,
 } from '../lib/chat';
 import { START_NODE, type TreeNode, type TreeOption } from '../lib/decision-tree';
+import { EXTERNAL_LINK } from '../lib/external-link';
 import { companyStepPath, type RightId } from '../lib/rights';
 import type { Citation } from '../lib/triage';
-import Icon from './Icon';
+import AssistantTurn from './AssistantTurn';
 import OptionList from './OptionList';
 import RedactedText from './RedactedText';
 
@@ -29,7 +27,6 @@ interface Props {
   onFeedback: (answer: 'yes' | 'no') => void;
 }
 
-export const LATEST_MESSAGE = 'latest-message';
 const TEXT = {
   yourRight: 'Te corresponde:',
   searching: 'Buscando en la ley…',
@@ -56,14 +53,6 @@ function cite(citation: Citation) {
   );
 }
 
-function AiMark() {
-  return (
-    <span class="ai-mark" role="img" aria-label={AI_MARK}>
-      <Icon svg={sparklesIcon} />
-    </span>
-  );
-}
-
 /** One message of the assistant chat: what the person said, a tree step or an AI reply. */
 export default function ChatMessage({
   message,
@@ -79,7 +68,6 @@ export default function ChatMessage({
   const nodeOf = (id: string) => nodes.find((node) => node.id === id)!;
   const optionsOf = (id: string) =>
     latest && <OptionList options={nodeOf(id).options} onPick={onPick} />;
-  const focus = latest ? { id: LATEST_MESSAGE, tabIndex: -1 } : {};
 
   const writeLetter = (right: RightId, onClick: () => void) => (
     <a class="button" href={companyStepPath(right)} onClick={onClick}>
@@ -89,8 +77,8 @@ export default function ChatMessage({
 
   if (message.kind === 'said') {
     return (
-      <li class="msg msg-person">
-        <p>
+      <li class="turn turn-person">
+        <p class="msg msg-person">
           <RedactedText text={message.text} />
         </p>
       </li>
@@ -98,56 +86,52 @@ export default function ChatMessage({
   }
   if (message.kind === 'searching') {
     return (
-      <li class="msg">
+      <AssistantTurn>
         <p role="status" class="searching">
           {TEXT.searching}
         </p>
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'question') {
     const node = nodeOf(message.node);
     return (
-      <li class="msg" {...focus}>
+      <AssistantTurn latest={latest} replies={optionsOf(node.id)}>
         <p class="msg-title">{node.text}</p>
-        {optionsOf(node.id)}
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'right') {
     return (
-      <li class="msg" {...focus}>
+      <AssistantTurn latest={latest}>
         <h2>
           {TEXT.yourRight} {rightTitles[message.right]}
         </h2>
         {writeLetter(message.right, () => track('assistant_result', { right: message.right }))}
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'ask') {
     return (
-      <li class="msg msg-ai" {...focus}>
-        <AiMark />
+      <AssistantTurn ai latest={latest}>
         <p class="msg-title">{message.question}</p>
         <p class="hint">{TEXT.answerBelow}</p>
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'fallback') {
     return (
-      <li class="msg" {...focus}>
+      <AssistantTurn latest={latest} replies={optionsOf(START_NODE)}>
         <h2>{message.title}</h2>
         <p>{TEXT.pickOne}</p>
-        {optionsOf(START_NODE)}
-      </li>
+      </AssistantTurn>
     );
   }
 
   const { answer } = message;
   const right = answer.kind === 'right' ? answer.right_id : null;
   return (
-    <li class="msg msg-ai" {...focus}>
-      <AiMark />
+    <AssistantTurn ai latest={latest} replies={right ? null : optionsOf(START_NODE)}>
       {right ? (
         <>
           <h2>
@@ -177,7 +161,6 @@ export default function ChatMessage({
         <>
           <h2>{TEXT.outOfScope}</h2>
           <p>{OUT_OF_SCOPE_TEXT}</p>
-          {optionsOf(START_NODE)}
         </>
       )}
       {latest &&
@@ -194,6 +177,6 @@ export default function ChatMessage({
             </button>
           </div>
         ))}
-    </li>
+    </AssistantTurn>
   );
 }

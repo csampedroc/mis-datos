@@ -5,6 +5,7 @@ import {
   CHAT_START,
   HOW_IT_WORKS_HREF,
   joinCase,
+  LATEST_MESSAGE,
   NEXT_EXAMPLE,
   pickOption,
   reachedRight,
@@ -18,7 +19,7 @@ import { savePrefill } from '../lib/prefill';
 import { redact } from '../lib/redact';
 import type { RightId } from '../lib/rights';
 import { requestTriage, type TriageResult } from '../lib/triage';
-import ChatMessage, { LATEST_MESSAGE } from './ChatMessage';
+import ChatMessage from './ChatMessage';
 import Icon from './Icon';
 import RedactedText from './RedactedText';
 
@@ -151,15 +152,20 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
               <p class="hint" id={CASE_HINT}>
                 {TEXT.caseHint}
               </p>
-              <textarea
-                id={CASE_TEXT}
-                aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
-                maxLength={room}
-                disabled={!room}
-                placeholder={answering ? undefined : `${TEXT.example} ${EXAMPLES[example]}`}
-                value={text}
-                onInput={(event) => setText(event.currentTarget.value)}
-              />
+              <div class="composer">
+                <textarea
+                  id={CASE_TEXT}
+                  aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
+                  maxLength={room}
+                  disabled={!room}
+                  placeholder={answering ? undefined : `${TEXT.example} ${EXAMPLES[example]}`}
+                  value={text}
+                  onInput={(event) => setText(event.currentTarget.value)}
+                />
+                <button type="submit" disabled={!text.trim() || busy}>
+                  {TEXT.send}
+                </button>
+              </div>
               <p class="hint" id={CASE_COUNT}>
                 {room ? `${text.length} / ${room} ${TEXT.characters}` : TEXT.full}
               </p>
@@ -174,23 +180,18 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
             )}
           </>
         )}
-        <div class="actions">
-          {!done && (
-            <button type="submit" disabled={!text.trim() || busy}>
-              {TEXT.send}
-            </button>
-          )}
+        <div class="chat-tools">
           {!done && !answering && !text && (
             <button
               type="button"
-              class="secondary"
+              class="inline-link"
               onClick={() => setExample((example + 1) % EXAMPLES.length)}
             >
               {NEXT_EXAMPLE}
             </button>
           )}
           {messages.length > CHAT_START.length && (
-            <button type="button" class="secondary" onClick={restart}>
+            <button type="button" class="inline-link" onClick={restart}>
               {RESTART}
             </button>
           )}
