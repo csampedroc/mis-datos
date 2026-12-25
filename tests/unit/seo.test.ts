@@ -5,9 +5,9 @@ describe('canonicalPath', () => {
   it.each([
     ['/index.html', '/'],
     ['/', '/'],
-    ['/plazos.html', '/plazos'],
+    ['/respuesta.html', '/respuesta'],
     ['/derechos/acceso.html', '/derechos/acceso'],
-    ['/plazos', '/plazos'],
+    ['/respuesta', '/respuesta'],
   ])('%s -> %s', (pathname, expected) => {
     expect(canonicalPath(pathname)).toBe(expected);
   });
