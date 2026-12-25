@@ -51,6 +51,7 @@
   --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
   --radius: 14px;
   --radius-paper: 4px;
+  --radius-window: 20px;
   --motion-fade: 250ms;
   --motion-arrive: 300ms;
   --motion-sweep: 1.2s;
@@ -61,6 +62,9 @@
   --max-width: 44rem;
   --max-width-wide: 68rem;
   --bubble-width: min(40rem, 88%);
+  --color-chat: color-mix(in srgb, var(--color-sun) 6%, var(--color-bg));
+  --chat-window-height: min(46rem, calc(100dvh - 9rem));
+  --composer-room: 13rem;
   font-family: var(--font-body);
   font-size: 100%;
   line-height: 1.55;
@@ -812,12 +816,96 @@ input::file-selector-button {
   background: var(--color-warm-tint);
 }
 
+.chat {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(-1 * var(--space));
+  background: var(--color-chat);
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  padding: 0.625rem var(--space);
+  border-block: 2px solid var(--color-text);
+  background: var(--color-bg);
+}
+
+.chat-who {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.chat-who span {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.chat-log {
+  padding: var(--space);
+}
+
 .chat-log ol {
   list-style: none;
-  margin: 0 0 1.5rem;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: 1.25rem;
+}
+
+.chat-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.625rem var(--space) 0.25rem;
+  border-top: 2px solid var(--color-text);
+  background: var(--color-bg);
+}
+
+.chat-composer label {
+  font-weight: 700;
+}
+
+:root:has(.chat-composer) {
+  scroll-padding-bottom: var(--composer-room);
+}
+
+@media (min-width: 48rem) {
+  .chat {
+    height: var(--chat-window-height);
+    margin: 0;
+    overflow: hidden;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-window);
+    box-shadow: 0 6px 0 var(--color-text);
+  }
+
+  .chat-head {
+    border-top: 0;
+    padding-inline: 1.25rem;
+  }
+
+  .chat-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem;
+  }
+
+  .chat-composer {
+    position: static;
+    padding-inline: 1.25rem;
+  }
+
+  :root:has(.chat-composer) {
+    scroll-padding-bottom: 0;
+  }
 }
 
 .turn {
@@ -830,11 +918,10 @@ input::file-selector-button {
   justify-items: end;
 }
 
-.speaker {
-  display: inline-flex;
+.ai-line {
+  display: flex;
   align-items: center;
   gap: 0.375rem;
-  margin: 0;
   color: var(--color-muted);
   font-size: 0.9375rem;
   font-weight: 700;
@@ -904,7 +991,6 @@ input::file-selector-button {
 
 .composer {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: flex-end;
   gap: 0.5rem;
@@ -920,34 +1006,35 @@ input::file-selector-button {
 }
 
 .composer textarea {
-  flex: 1 1 100%;
-  min-height: 4.5rem;
+  flex: 1;
+  field-sizing: content;
+  min-height: 3rem;
+  max-height: var(--composer-room);
   padding: 0.25rem 0.5rem;
   border: 0;
   outline: none;
   resize: vertical;
 }
 
-@media (min-width: 48rem) {
-  .composer {
-    flex-wrap: nowrap;
-  }
-
-  .composer textarea {
-    flex-basis: auto;
-  }
-}
-
 .chat-tools {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
-  margin: 0.5rem 0 var(--space);
 }
 
 .ai-mark {
   display: inline-flex;
   color: var(--color-action);
+}
+
+.feedback {
+  align-items: center;
+}
+
+.chat-legend {
+  margin-top: var(--space);
 }
 
 .chat-legend .icon {
