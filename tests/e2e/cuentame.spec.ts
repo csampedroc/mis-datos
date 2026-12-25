@@ -204,6 +204,8 @@ test('an unclear case gets one AI question, sends both texts, then the options',
   await expect(log.getByText(GENERIC_QUESTION)).toBeVisible();
   await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
+  await expect(page.getByLabel(CASE_LABEL)).toHaveAttribute('placeholder', '');
+  await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeHidden();
 
   await sendCase(page, 'Es el Banco Uno.');
   await expect(log.getByRole('heading', { name: FALLBACK_TITLES.unclear })).toBeVisible();
