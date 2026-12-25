@@ -1,3 +1,4 @@
+import { EXTERNAL_LINK } from '../lib/external-link';
 import sparklesIcon from '../assets/icons/sparkles.svg?raw';
 import { track } from '../lib/analytics';
 import {
@@ -47,7 +48,9 @@ function cite(citation: Citation) {
     <details key={citation.chunk_id}>
       <summary>{citation.article ?? citation.title}</summary>
       <p>{citation.excerpt}</p>
-      <a href={citation.url}>{TEXT.official}</a>
+      <a href={citation.url} {...EXTERNAL_LINK}>
+        {TEXT.official}
+      </a>
     </details>
   );
 }

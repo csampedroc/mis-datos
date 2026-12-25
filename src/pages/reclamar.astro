@@ -1,4 +1,5 @@
 ---
+import { EXTERNAL_LINK } from '../lib/external-link';
 import { getCollection, getEntry, render } from 'astro:content';
 import FilingHelper from '../components/FilingHelper';
 import Sources from '../components/Sources.astro';
@@ -82,7 +83,7 @@ const jsonLd = {
       </p>
       <p>
         Abre el{' '}
-        <a href={SPDP_FILING_URL} rel="noopener noreferrer">
+        <a href={SPDP_FILING_URL} {...EXTERNAL_LINK}>
           formulario en línea de la SPDP
         </a>{' '}
         y llena tus datos, los de la empresa (la busca por su RUC) y el derecho. Para los campos
@@ -120,7 +121,7 @@ const jsonLd = {
           revisa la{' '}
           <a
             href="https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo"
-            rel="noopener noreferrer"
+            {...EXTERNAL_LINK}
           >
             ficha del Registro Civil
           </a>{' '}
