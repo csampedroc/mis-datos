@@ -6,7 +6,7 @@ import ExampleDeadline from '../components/ExampleDeadline';
 import HeroScene from '../components/HeroScene.astro';
 import Peep from '../components/Peep.astro';
 import Base from '../layouts/Base.astro';
-import { loadCalculatorContent } from '../lib/content';
+import { loadDeadlineContent } from '../lib/content';
 import { todayIso } from '../lib/dates';
 import { redact, redactedParts } from '../lib/redact';
 import { companyStepPath } from '../lib/rights';
@@ -45,13 +45,13 @@ const suspension = {
   href: companyStepPath('suspension'),
 };
 
-const { rights, holidays } = await loadCalculatorContent();
+const { rights, holidays } = await loadDeadlineContent();
 const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
 ---
 
 <Base
   title="Tu carta a la empresa que usa tus datos, en un minuto"
-  description="Ejerce tus derechos de protección de datos personales en Ecuador: genera tu solicitud a una empresa, calcula el plazo y aprende a reclamar ante la SPDP."
+  description="Ejerce tus derechos de protección de datos personales en Ecuador: genera tu solicitud a una empresa, revisa si responde a tiempo y aprende a reclamar ante la SPDP."
   landing
 >
   <section class="hero">

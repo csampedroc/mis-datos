@@ -28,7 +28,7 @@ reviewed_at: null
 
 Puedes acudir a la SPDP si la empresa (art. 64 de la Ley Orgánica de Protección de Datos Personales, LOPDP; art. 16 de su Reglamento; Res. SPDP-SPDP-2024-0013-R, num. 4.2, reformado por la Res. SPDP-SPD-2026-0003-R):
 
-- no responde en el plazo ([calcula hasta cuándo esperar](/plazos)),
+- no responde en el plazo ([revisa si respondió a tiempo](/respuesta)),
 - niega tu solicitud, o
 - responde de forma insatisfactoria.
 
