@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import sendIcon from '../assets/icons/send.svg?raw';
 import sparklesIcon from '../assets/icons/sparkles.svg?raw';
 import { NO_RIGHT, track } from '../lib/analytics';
 import {
@@ -127,17 +128,18 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const busy = messages.at(-1)?.kind === 'searching';
   const done = reachedRight(messages);
   const answering = messages.at(-1)?.kind === 'ask';
+  const started = messages.length > CHAT_START.length;
   const redacted = redact(text);
 
   return (
     <>
-      <section class="chat" ref={windowRef}>
+      <section class={started ? 'chat chat-started' : 'chat'} ref={windowRef}>
         <header class="chat-head">
           <p class="chat-who">
             <strong>{TEXT.who}</strong>
             <span>{TEXT.whoHint}</span>
           </p>
-          {messages.length > CHAT_START.length && (
+          {started && (
             <button type="button" class="inline-link" onClick={restart}>
               {RESTART}
             </button>
@@ -192,7 +194,8 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 onInput={(event) => setText(event.currentTarget.value)}
               />
               <button type="submit" disabled={!text.trim() || busy}>
-                {TEXT.send}
+                <Icon svg={sendIcon} />
+                <span class="send-label">{TEXT.send}</span>
               </button>
             </div>
             <div class="chat-tools">
