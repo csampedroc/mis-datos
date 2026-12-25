@@ -312,6 +312,19 @@ test('an out-of-scope answer shows our text, never the model hint', async ({ pag
   await expect(log.getByText(HELPED)).toHaveCount(0);
 });
 
+test('the first question and its common cases show on load, not under the case box', async ({
+  page,
+}) => {
+  await openChat(page);
+  const cases = page.getByRole('button', { name: COMMON_CASES });
+  await expect(cases).toBeInViewport();
+  const uncovered = await cases.evaluate((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === button;
+  });
+  expect(uncovered).toBe(true);
+});
+
 test('the case box stays on screen while the conversation grows', async ({ page }) => {
   await page.route(TRIAGE_URL, (route) =>
     answerTriage(route, { kind: 'fallback', reason: 'busy' }),
