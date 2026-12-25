@@ -11,6 +11,7 @@ import {
   type RuleOutcome,
 } from '../lib/response-rules';
 import { downloadBlob, MIME } from './files';
+import DateInput from './DateInput';
 import HolidayNotice from './HolidayNotice';
 import Icon from './Icon';
 
@@ -141,9 +142,8 @@ export default function ResponseChecker({
       </div>
       <div class="field">
         <label for="r-sentOn">Fecha en que enviaste la solicitud</label>
-        <input
+        <DateInput
           id="r-sentOn"
-          type="date"
           value={sentOn}
           onInput={(e) => edit(setSentOn, e.currentTarget.value)}
           {...errorProps('sentOn')}
@@ -162,9 +162,8 @@ export default function ResponseChecker({
         <>
           <div class="field">
             <label for="r-respondedOn">Fecha de la respuesta</label>
-            <input
+            <DateInput
               id="r-respondedOn"
-              type="date"
               value={respondedOn}
               onInput={(e) => edit(setRespondedOn, e.currentTarget.value)}
               {...errorProps('respondedOn')}
