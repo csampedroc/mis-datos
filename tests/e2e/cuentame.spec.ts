@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import {
   AI_MARK,
+  COMMON_CASES,
   FALLBACK_TITLES,
   GENERIC_QUESTION,
   GROUNDS_TITLE,
@@ -17,6 +18,7 @@ import {
   answerTriage,
   downloadText,
   fillLetter,
+  pickCommonCase,
   TRIAGE_URL,
   waitForHydration,
   watchCsp,
@@ -59,7 +61,8 @@ const HELPED = '¿Te sirvió?';
 const PREVIEW_NOTE = 'Esto es lo que se enviará.';
 const PLAIN_CASE = 'Un banco me llama a diario con publicidad.';
 const ATTEMPTS = ['Primer intento.', 'Segundo intento.', 'Tercer intento.'];
-const START_QUESTION = '¿Qué quieres lograr?';
+const START_QUESTION = '¿Qué te está pasando?';
+const OUTSIDE = { x: 4, y: 4 };
 const ANSWER_HEADING = /Te corresponde/;
 
 async function openChat(page: Page) {
@@ -133,10 +136,8 @@ test('the guided options reach a right without asking the AI', async ({ page }) 
   await openChat(page);
   await expect(page.getByText(START_QUESTION)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Que dejen de usarlos (llamadas, publicidad)' }).click();
-  await page
-    .getByRole('button', { name: 'Que dejen de usarlos para siempre o para publicidad' })
-    .click();
+  await pickCommonCase(page, 'Me llaman o escriben para venderme algo');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   await expect(
     page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
@@ -168,7 +169,7 @@ const FALLBACKS: [string, (route: Route) => Promise<void>, string][] = [
 ];
 
 for (const [situation, respond, title] of FALLBACKS) {
-  test(`when ${situation} the chat says why and offers the options`, async ({ page }) => {
+  test(`when ${situation} the chat says why and offers the common cases`, async ({ page }) => {
     await page.route(TRIAGE_URL, respond);
     await openChat(page);
     await sendCase(page);
@@ -176,9 +177,19 @@ for (const [situation, respond, title] of FALLBACKS) {
     const log = page.getByRole('log');
     await expect(log.getByRole('heading', { name: title })).toBeVisible();
     await expect(log.getByText(REDACTED_CASE)).toBeVisible();
-    await expect(log.getByRole('button', { name: 'Que borren mis datos' })).toBeVisible();
+    await expect(log.getByRole('button', { name: COMMON_CASES })).toBeVisible();
   });
 }
+
+test('the common cases close without a choice when clicking outside them', async ({ page }) => {
+  await openChat(page);
+  await page.getByRole('button', { name: COMMON_CASES }).click();
+  const cases = page.getByRole('dialog');
+  await expect(cases).toBeVisible();
+  await page.mouse.click(OUTSIDE.x, OUTSIDE.y);
+  await expect(cases).toBeHidden();
+  await expectFreshChat(page);
+});
 
 test('the preview appears only when something was replaced', async ({ page }) => {
   await openChat(page);

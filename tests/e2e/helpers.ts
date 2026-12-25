@@ -2,6 +2,7 @@ import { expect, type Download, type Page, type Route } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { DEFAULT_API_URL } from '../../src/lib/api-url';
+import { COMMON_CASES } from '../../src/lib/chat';
 
 export const DIST = new URL('../../dist/', import.meta.url);
 
@@ -19,6 +20,12 @@ export const CASE_LABEL = 'Tu caso, con tus palabras';
 /** Islands drop the ssr attribute once hydrated; typing earlier would be lost. */
 export async function waitForHydration(page: Page) {
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+}
+
+export async function pickCommonCase(page: Page, name: string | RegExp) {
+  await page.getByRole('button', { name: COMMON_CASES }).click();
+  const cases = page.getByRole('dialog');
+  await cases.getByRole('button', { name }).or(cases.getByRole('link', { name })).click();
 }
 
 export const WRITE_IT = 'No está en la lista: la escribo yo';

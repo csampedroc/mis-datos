@@ -11,7 +11,7 @@ import { EXTERNAL_LINK } from '../lib/external-link';
 import { companyStepPath, type RightId } from '../lib/rights';
 import type { Citation } from '../lib/triage';
 import AssistantTurn from './AssistantTurn';
-import OptionList from './OptionList';
+import CommonCases from './CommonCases';
 import RedactedText from './RedactedText';
 
 interface Props {
@@ -32,7 +32,8 @@ const TEXT = {
   searching: 'Buscando en la ley…',
   outOfScope: 'Esto no parece un caso de protección de datos',
   answerBelow: 'Respóndele abajo, con tus palabras.',
-  pickOne: 'Elige una opción y te llevamos a tu solicitud.',
+  retryOrPick: 'Cuéntalo de otra forma o elige el caso que más se parece al tuyo.',
+  tellOrPick: 'Cuéntamelo abajo con tus palabras, o mira los casos más comunes.',
   deadline: 'Plazo de respuesta de la empresa:',
   official: 'Leer el texto oficial',
   helped: '¿Te sirvió?',
@@ -66,8 +67,8 @@ export default function ChatMessage({
   onFeedback,
 }: Props) {
   const nodeOf = (id: string) => nodes.find((node) => node.id === id)!;
-  const optionsOf = (id: string) =>
-    latest && <OptionList options={nodeOf(id).options} onPick={onPick} />;
+  const casesOf = (id: string) =>
+    latest && <CommonCases options={nodeOf(id).options} onPick={onPick} />;
 
   const writeLetter = (right: RightId, onClick: () => void) => (
     <a class="button" href={companyStepPath(right)} onClick={onClick}>
@@ -96,8 +97,10 @@ export default function ChatMessage({
   if (message.kind === 'question') {
     const node = nodeOf(message.node);
     return (
-      <AssistantTurn latest={latest} replies={optionsOf(node.id)}>
+      <AssistantTurn latest={latest}>
         <p class="msg-title">{node.text}</p>
+        <p>{TEXT.tellOrPick}</p>
+        {casesOf(node.id)}
       </AssistantTurn>
     );
   }
@@ -121,9 +124,10 @@ export default function ChatMessage({
   }
   if (message.kind === 'fallback') {
     return (
-      <AssistantTurn latest={latest} replies={optionsOf(START_NODE)}>
+      <AssistantTurn latest={latest}>
         <h2>{message.title}</h2>
-        <p>{TEXT.pickOne}</p>
+        <p>{TEXT.retryOrPick}</p>
+        {casesOf(START_NODE)}
       </AssistantTurn>
     );
   }
@@ -131,7 +135,7 @@ export default function ChatMessage({
   const { answer } = message;
   const right = answer.kind === 'right' ? answer.right_id : null;
   return (
-    <AssistantTurn ai latest={latest} replies={right ? null : optionsOf(START_NODE)}>
+    <AssistantTurn ai latest={latest}>
       {right ? (
         <>
           <h2>
@@ -161,6 +165,7 @@ export default function ChatMessage({
         <>
           <h2>{TEXT.outOfScope}</h2>
           <p>{OUT_OF_SCOPE_TEXT}</p>
+          {casesOf(START_NODE)}
         </>
       )}
       {latest &&

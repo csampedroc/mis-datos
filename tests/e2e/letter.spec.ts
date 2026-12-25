@@ -5,6 +5,7 @@ import cityData from '../../src/data/cities.json' with { type: 'json' };
 import {
   downloadText,
   fillLetter,
+  pickCommonCase,
   NOTIFICATION_LABEL,
   waitForHydration,
   watchCsp,
@@ -15,7 +16,7 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   const noCspViolations = watchCsp(page);
   await page.goto('/cuentame');
   await waitForHydration(page);
-  await page.getByRole('button', { name: 'Que borren mis datos' }).click();
+  await pickCommonCase(page, 'Ya no quiero que tengan mis datos');
   await page.getByRole('link', { name: WRITE_LETTER }).click();
   await expect(page).toHaveURL('/solicitud/eliminacion/empresa');
   await page.getByRole('link', { name: WRITE_IT }).click();
@@ -59,7 +60,8 @@ test('the assistant sends a complaint about an unanswered request to /reclamar',
   page,
 }) => {
   await page.goto('/cuentame');
-  await page.getByRole('link', { name: /no respondió o se negó/ }).click();
+  await waitForHydration(page);
+  await pickCommonCase(page, /no respondieron o se negaron/);
   await expect(page).toHaveURL(/\/reclamar$/);
 });
 
