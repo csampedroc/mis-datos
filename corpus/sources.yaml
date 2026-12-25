@@ -1,6 +1,7 @@
 sources:
   - id: lopdp
     title: Ley Orgánica de Protección de Datos Personales
+    label: LOPDP
     gazette: Registro Oficial Quinto Suplemento Nº 459
     published: 2021-05-26
     valid_from: 2021-05-26
@@ -30,6 +31,7 @@ sources:
 
   - id: reglamento
     title: Reglamento General de la Ley Orgánica de Protección de Datos Personales
+    label: Reglamento
     gazette: Registro Oficial Tercer Suplemento Nº 435 (Decreto Ejecutivo 904)
     published: 2023-11-13
     valid_from: 2023-11-13
