@@ -1,0 +1,425 @@
+Art. 1.- Esta normativa general tiene por objeto regular el alcance de las condiciones,
+mecanismos y garantías para el ejercicio efectivo del derecho a la portabilidad de datos
+personales, de conformidad con la LOPDP, el RGLOPDP y las demás regulaciones que
+fueren aplicables.
+Art. 2.- La normativa general será aplicable a los responsables y los encargados del
+tratamiento sujetos al ámbito de aplicación material y territorial de la LOPDP, en cuanto
+interviniesen en la atención o ejecución del derecho a la portabilidad.
+De manera oportuna —y dentro de un plazo que le permita al responsable atender la
+solicitud, según las normas que fueren aplicables—, el encargado del tratamiento deberá
+prestarle a aquel la colaboración necesaria para atender el ejercicio del derecho, de acuerdo
+con las instrucciones que el responsable le impartiere, en concordancia, además, con las
+obligaciones establecidas en la LOPDP, el RGLOPDP, el contrato o instrumento jurídico
+que regule la relación entre ambos y esta regulación.
+En el caso de las entidades del sector público, el ejercicio del derecho a la portabilidad se
+sujetará a las condiciones y excepciones previstas en la LOPDP, sin que ello implique la
+modificación de las competencias legalmente atribuidas a dichas entidades, la sustitución de
+los mecanismos de interoperabilidad interadministrativa establecidos en el ordenamiento
+jurídico ni el incumplimiento de las obligaciones legales de conservación de datos personales
+y registros públicos.
+Art. 3.- Para los efectos de esta normativa general, además de las definiciones
+establecidas en la LOPDP y el RGLOPDP, se habrán de considerar las siguientes:
+3.1. Datos proporcionados consciente y activamente: Aquellos suministrados
+directamente por el titular, por cualquier medio, tales como información
+incorporada en formularios, registros, solicitudes, perfiles o configuraciones de
+usuario.
+3.2. Datos observados: Aquellos datos personales obtenidos como consecuencia de
+la utilización, por parte del titular, de un servicio, producto, aplicación, plataforma
+o dispositivo, cuando reflejaren directamente su actividad o interacción.
+3.3. Datos inferidos o derivados: Aquellos creados por el responsable a partir del
+análisis, evaluación, combinación, clasificación, predicción o aplicación de
+modelos sobre otros datos personales y que implicaren una elaboración adicional
+atribuible al responsable.
+3.4. Formato de lectura mecánica: Aquel que permita que los datos sean
+identificados, extraídos, interpretados y procesados de manera automatizada por
+Registro Oficial - Segundo Suplemento Nº 422
+41
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 5 de 13
+sistemas informáticos, mediante una estructura que permita comprender su
+contenido y significado, así como facilitar su utilización.
+3.5. Medios automatizados: Sistemas informáticos, aplicaciones o herramientas
+tecnológicas mediante los cuales se realizan, total o parcialmente, operaciones de
+tratamiento de datos personales, con o sin intervención humana.
+3.6. Portabilidad directa: Transferencia de los datos personales objeto de
+portabilidad desde un responsable del tratamiento hacia otro responsable,
+originada por solicitud del titular y sin necesidad de que aquellos sean entregados
+previamente al propio titular.
+3.7. Transferencia exitosa: Aquella en la que el responsable de origen dispusiere de
+evidencias técnicas verificables que permitan acreditar la entrega íntegra de los
+datos personales al destinatario autorizado, de acuerdo con las características del
+mecanismo de transferencia utilizado.
+La mera iniciación de la transferencia no constituirá evidencia suficiente de su
+finalización exitosa. La verificación de la transferencia no implicará la obligación
+de supervisar los tratamientos posteriores efectuados por el responsable receptor.
+3.8. Volumen relevante: Para establecer la condición de procedencia del derecho a la
+portabilidad prevista en la LOPDP, se considerará que existe un volumen
+relevante cuando el tratamiento comprenda treinta y uno (31) o más datos
+personales por cada titular, en consideración a la siguiente escala:
+3.8.1. Hasta diez (10) datos personales por titular: Volumen bajo.
+3.8.2. Entre once (11) y treinta (30) datos personales por titular:
+Volumen moderado.
+3.8.3. Entre treinta y uno (31) y cien (100) datos personales por titular:
+Volumen relevante.
+3.8.4. Desde ciento uno (101) datos personales por titular en adelante:
+Volumen elevado.
+Esta clasificación se aplicará exclusivamente para determinar la condición de volumen
+relevante en el ejercicio del derecho a la portabilidad, sin que implique la calificación del
+tratamiento como de gran escala.
+Art. 4.- El derecho a la portabilidad comprenderá los datos personales que conciernan al
+titular y que fuesen objeto de tratamiento por parte de un responsable, siempre que
+concurrieren los presupuestos establecidos en la LOPDP.
+Entre otros, se considerarán comprendidos:
+4.1. Los datos proporcionados consciente y activamente por el titular.
+4.2. Los datos observados como consecuencia directa de la actividad del titular durante
+todo el ciclo de vida del dato, que reflejaren dicha actividad sin constituir el
+resultado de procesos de análisis, evaluación o elaboración adicional por parte del
+responsable, cuando permitan identificarlo o hacerlo identificable.
+Art. 5.- El responsable del tratamiento deberá dar respuesta a la solicitud de ejercicio del
+derecho a la portabilidad en el término máximo de quince (15) días improrrogables, contado
+desde su recepción, de conformidad con la LOPDP.
+Segundo Suplemento Nº 422 - Registro Oficial
+42
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 6 de 13
+En la respuesta, el responsable deberá informarle al titular sobre la procedencia o
+improcedencia de su solicitud; y, cuando correspondiere, establecer también el plazo en el
+que se ejecutará la portabilidad de los datos personales.
+La ejecución efectiva de la portabilidad deberá realizarse en un término no mayor de
+treinta (30) días improrrogables, contado desde la recepción de la solicitud, sin perjuicio de
+que pudiese efectuarse en un plazo menor.
+Cuando la solicitud fuere negada total o parcialmente, el responsable deberá comunicarle al
+titular los fundamentos que justifican su decisión, de conformidad con el término previsto en el
+primer inciso de este artículo. La desorganización de las bases de datos, la ausencia de
+herramientas de exportación o las limitaciones operativas atribuibles al responsable no
+constituirán, por sí solas, causas suficientes para negar el ejercicio del derecho a la portabilidad.
+Art. 6.- De conformidad con la LOPDP, no procederá el ejercicio del derecho de
+portabilidad cuando se trate de datos personales inferidos, derivados, creados, generados u
+obtenidos a partir del análisis o tratamiento efectuado por el responsable o por el encargado
+del tratamiento a base de los datos personales proporcionados por el titular.
+La conversión de formatos, normalización o estructuración de datos personales no
+constituirá, por sí sola, una causa de exclusión del derecho a la portabilidad, siempre que
+dichas operaciones no implicaren la generación de información distinta de los datos
+personales originales.
+Entre otros, se incluyen:
+6.1. Los perfiles, puntuaciones, clasificaciones, valoraciones, predicciones,
+indicadores, resultados analíticos, modelos o conclusiones elaborados por el
+responsable o encargado del tratamiento, según corresponda, a partir del
+tratamiento de datos personales, sin perjuicio de los demás derechos que tuviere
+el titular respecto de tales tratamientos.
+6.2. La información cuya entrega, sola o combinada, permitiese deducir la lógica, las
+variables o los pesos de los modelos de evaluación del responsable.
+6.3. La información protegida por derechos de propiedad intelectual, secretos
+empresariales, deberes legales de confidencialidad u otros derechos legítimos de
+terceros, cuando su entrega implicare una afectación desproporcionada de tales
+derechos, sin perjuicio de que el responsable o el encargado del tratamiento, según
+corresponda, deba adoptar, cuando fuere posible, medidas que permitan satisfacer
+parcialmente el derecho, de conformidad con lo previsto en el artículo 22 de esta
+normativa.
+Art. 7.- De acuerdo con la LOPDP, el derecho a la portabilidad procederá cuando se
+configure, al menos, uno de los siguientes supuestos:
+7.1. Que el titular hubiese otorgado su consentimiento para el tratamiento de sus datos
+personales para uno o varios fines específicos;
+7.2. Que el tratamiento se efectuare por medios automatizados;
+7.3. Que se tratare de un volumen relevante de datos personales; o,
+7.4. Que el tratamiento fuese necesario para el cumplimiento de obligaciones y el
+ejercicio de derechos del responsable, del encargado o del titular, en el ámbito del
+derecho laboral y de la seguridad social.
+Registro Oficial - Segundo Suplemento Nº 422
+43
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 7 de 13
+La concurrencia de cualquiera de estos supuestos será suficiente para determinar la
+procedencia de la portabilidad en el marco del ejercicio del derecho, sin perjuicio de las
+excepciones establecidas en la LOPDP.
+La existencia conjunta de datos portables y no portables en un mismo sistema, archivo o
+cualquier otro formato no constituirá, por sí sola, fundamento para denegar íntegramente la
+solicitud. Cuando fuere posible, el responsable o el encargado del tratamiento, según
+corresponda, deberá atenderla respecto de los datos comprendidos en el derecho de portabilidad.
+Art. 8.- De conformidad con lo previsto en la LOPDP, el ejercicio del derecho a la
+portabilidad no podrá afectar negativamente los derechos y las libertades de terceros.
+Cuando los archivos, registros, documentos o conjuntos de datos que contuvieren los
+datos personales objeto de portabilidad del titular solicitante incluyeren, también, datos
+personales de terceros, el responsable podrá negar total o parcialmente la solicitud, siempre
+que justificare motivadamente que la transferencia o comunicación podría afectar los
+derechos y libertades de un tercero.
+La presencia de datos personales relativos a terceros no constituirá, por sí sola, fundamento
+suficiente para negar el derecho. Cuando resultare posible, el responsable deberá adoptar
+medidas que permitan atender la solicitud sin afectar los derechos de los terceros, mediante
+mecanismos de separación, enmascaramiento u otras medidas técnicas que permitan proteger
+dicha información, pero preservando el significado, el contexto, las relaciones relevantes y la
+utilidad de los datos personales correspondientes al titular solicitante.
+Cuando, como resultado del ejercicio del derecho a la portabilidad, se transfieran datos
+personales de terceros a otro responsable del tratamiento, dicha transferencia no habilitará, por
+sí sola, al responsable receptor para realizar tratamientos posteriores sobre esos datos. Para
+ello, deberá contar con una base de legitimación aplicable a las operaciones de tratamiento que
+pretenda realizar, de conformidad con la LOPDP y demás disposiciones aplicables.
+Toda limitación a la entrega de los datos personales al titular deberá encontrarse
+debidamente motivada y sustentada en la normativa aplicable.
+Art. 9.- Cuando el titular solicitare la portabilidad, el responsable de origen deberá
+informarle al titular, mediante el uso de un lenguaje claro, accesible y comprensible, que una
+vez completada exitosamente la portabilidad, los datos personales objeto de aquella serán
+eliminados de sus sistemas, salvo  que el titular dispusiere su conservación o existiere otra
+base de legitimación aplicable, de conformidad con la normativa vigente.
+Se considerará que la portabilidad se cumplió de manera exitosa cuando el responsable
+de origen disponga de evidencias técnicas verificables, que permitan acreditar la entrega
+íntegra de los datos personales al destinatario autorizado, de acuerdo con las características
+del mecanismo de transferencia utilizado. La mera iniciación del proceso de transferencia
+no constituirá evidencia suficiente de su finalización exitosa. La verificación no implicará la
+obligación de supervisar los tratamientos posteriores efectuados por el responsable receptor.
+Una vez completada exitosamente la portabilidad de los datos personales hacia el
+responsable del tratamiento receptor, el responsable de origen deberá eliminar de sus
+sistemas los datos personales objeto de portabilidad, salvo que el titular hubiese dispuesto
+expresamente su conservación o cuando el responsable de origen contare, para ello, con una
+base de legitimación que le permita conservarlos, con excepción del interés legítimo; ello de
+conformidad con la LOPDP, el RGLOPDP y la normativa de la SPDP.
+Las copias temporales generadas exclusivamente para la ejecución de la portabilidad
+deberán eliminarse una vez cumplida su finalidad, salvo que existiere una obligación legal
+Segundo Suplemento Nº 422 - Registro Oficial
+44
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 8 de 13
+que justifique su conservación. Los registros cuya conservación fuere legalmente obligatoria
+se mantendrán durante los períodos establecidos en la normativa aplicable, sin perjuicio de
+la observancia de los principios de finalidad, minimización y conservación.
+Cuando la transferencia directa entre responsables no resultare técnicamente posible, el
+responsable de origen deberá informar al titular sobre los impedimentos técnicos
+identificados y procederá a entregarle los datos personales objeto de portabilidad en un
+formato compatible, actualizado, estructurado, común, interoperable y de lectura mecánica,
+de acuerdo con lo previsto en el artículo 17 de la LOPDP.
+Art. 10.- Se deberá evaluar cada solicitud de ejercicio de derechos reconocidos en la
+LOPDP de manera independiente, de conformidad con los requisitos y las excepciones
+aplicables a cada derecho.
+No se podrá negar ni limitar el ejercicio de otros derechos del titular por el solo hecho de
+que su solicitud de portabilidad hubiese sido aceptada, rechazada o limitada.
+Art. 11.- El derecho de portabilidad podrá ejercerse mediante cualquiera de las siguientes
+modalidades:
+11.1. Entrega al titular: El responsable proporcionará directamente al titular los datos
+personales que fuesen objeto de portabilidad.
+11.2. Portabilidad directa: A solicitud del titular, el responsable de origen transferirá
+directamente los datos personales al responsable receptor del tratamiento, siempre
+que dicha transferencia fuere técnicamente posible.
+La transferencia o comunicación deberá ejecutarse de forma económica y
+financieramente eficiente, expedita y sin trabas, de conformidad con la LOPDP.
+Art. 12.- Cuando el titular solicitare recibir directamente sus datos personales, el
+responsable de origen deberá ponerlos a su disposición mediante mecanismos que permitan
+su descarga, almacenamiento y reutilización posterior.
+La entrega deberá realizarse mediante mecanismos adecuados y seguros, en atención a la
+naturaleza, volumen y sensibilidad de los datos personales.
+El responsable de origen no podrá emplear formatos o mecanismos que tengan por efecto
+impedir o dificultar injustificadamente la reutilización de los datos.
+Art. 13.- Cuando el titular, en el ejercicio del derecho de portabilidad, solicitare la
+transferencia o comunicación de sus datos personales directamente al responsable de origen,
+deberá identificar suficientemente al responsable receptor y proporcionar la información
+necesaria para efectuar la transferencia.
+El responsable de origen realizará la transferencia o comunicación cuando esta fuese
+técnicamente posible y existieren mecanismos razonables que permitan garantizar su
+seguridad. Previamente, deberá verificar de manera fehaciente, mediante mecanismos
+razonables y proporcionados, que el destinatario de los datos personales corresponda
+efectivamente al responsable receptor identificado por el titular; y, de igual manera, habrá
+de comprobar la autenticidad y seguridad del canal utilizado para la transferencia.
+Cuando los riesgos asociados a la operación lo justificaren, deberá obtener la
+confirmación del titular mediante un canal autenticado. El responsable de origen dejará
+constancia de las verificaciones efectuadas. Estas medidas deberán ser proporcionales a la
+Registro Oficial - Segundo Suplemento Nº 422
+45
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 9 de 13
+naturaleza de los datos personales, las características de la operación y los riesgos asociados,
+sin que por ello se traduzcan en obstáculos desproporcionados para el ejercicio del derecho.
+La imposibilidad técnica deberá ser real, objetiva, sustentada, demostrable y susceptible
+de verificación. La sola inexistencia de sistemas idénticos, relaciones contractuales previas
+o herramientas de interoperabilidad desarrolladas específicamente entre los responsables no
+constituirá, por sí misma, una imposibilidad técnica. No obstante, el ejercicio del derecho de
+portabilidad no implicará la obligación de desarrollar interfaces o mecanismos de
+interoperabilidad específicos para un responsable receptor determinado.
+Cuando la transferencia o comunicación directa no resultare técnicamente posible, el
+responsable de origen deberá informar esta circunstancia al titular y garantizarle que pueda
+recibir directamente sus datos personales, en las condiciones previstas en esta normativa.
+Art. 14.- Cuando el titular solicitare la transferencia o comunicación directa de sus datos
+personales a un responsable receptor ubicado fuera del territorio nacional, y dicha operación
+constituyere una transferencia o comunicación internacional de datos personales, su
+ejecución deberá observar, además de las disposiciones relativas al derecho a la portabilidad,
+el régimen de transferencias internacionales previsto en la LOPDP, el RGLOPDP y la
+normativa secundaria expedida por la SPDP.
+Previo a efectuar la transferencia o comunicación internacional solicitada, el responsable
+de origen deberá informarle al titular, mediante el uso de un lenguaje claro, accesible y
+comprensible, sobre las condiciones e implicaciones de dicha operación, incluidos los
+posibles riesgos derivados de la ausencia de una resolución de nivel adecuado de protección
+y garantías adecuadas en el país, organización internacional, persona jurídica o territorio
+económico internacional de destino. Una vez proporcionada esta información, deberá
+recabar y documentar el consentimiento explícito del titular para efectuar la transferencia o
+comunicación internacional, de acuerdo con lo previsto en la LOPDP.
+La presentación de una solicitud de portabilidad no constituirá, por sí misma,
+consentimiento explícito para la transferencia o comunicación internacional de datos
+personales.
+Cuando la transferencia o comunicación directa al responsable receptor no pudiere
+realizarse de conformidad con el régimen jurídico de transferencias o comunicaciones
+internacionales, el responsable de origen informará de manera clara y motivada esta
+circunstancia al titular y, además, le garantizará el ejercicio del derecho mediante la entrega
+directa de los datos al titular, en un formato compatible, actualizado, estructurado, común,
+interoperable y de lectura mecánica, sin perjuicio de las responsabilidades que
+correspondieren respecto de cualquier transferencia o comunicación internacional posterior.
+Art. 15.- Los datos personales objeto de portabilidad deberán entregarse en un formato
+compatible, actualizado, estructurado, común, interoperable y de lectura mecánica, preservando
+sus características, de conformidad con la LOPDP, el RGLOPDP y la normativa secundaria.
+El formato deberá permitir el tratamiento de los datos, sin incorporar codificaciones
+internas propias del sistema de origen que pudiesen impedirle u obstaculizarle al destinatario
+su identificación, interpretación o tratamiento íntegro.
+Art. 16.- Cuando fuere necesario para garantizar que los datos sean comprensibles y
+reutilizables, el responsable deberá incorporar o facilitar la información técnica
+complementaria indispensable para comprender su contenido, estructura y significado,
+Segundo Suplemento Nº 422 - Registro Oficial
+46
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 10 de 13
+incluidos, según corresponda, esquemas de datos, identificadores de campos, fechas,
+categorías de datos u otra información técnica indispensable para interpretar y entender
+adecuadamente los datos objeto de portabilidad.
+La información complementaria deberá limitarse a aquella necesaria para asegurar la
+utilidad e interoperabilidad de los datos y no podrá incluir información que vulnere derechos
+de terceros, secretos empresariales, medidas de seguridad o información cuya divulgación
+se encontrare legalmente restringida.
+Art. 17.- El derecho a la portabilidad no implicará la obligación de que los responsables
+del tratamiento adopten o mantengan sistemas tecnológicamente idénticos o compatibles en
+todos sus componentes.
+Sin perjuicio de lo anterior, los responsables del tratamiento deberán procurar que los
+mecanismos utilizados para el ejercicio de la portabilidad no creen barreras técnicas artificiales
+o injustificadas que impidan la reutilización, transferencia o comunicación de los datos.
+Siempre que resultare compatible con las obligaciones de seguridad y protección de datos
+personales, deberán utilizarse estándares abiertos, protocolos de interoperabilidad y
+seguridad, así como formatos de uso generalizado y técnicamente adecuados para la
+categoría de datos correspondiente.
+El uso de estándares, protocolos o formatos distintos deberá estar debidamente sustentado
+en criterios técnicos objetivos, verificables y documentados, y no podrá fundamentarse
+exclusivamente en restricciones derivadas de soluciones tecnológicas propietarias, cerradas
+o sujetas a licenciamiento.
+La mera utilización de infraestructura tecnológica proporcionada por un proveedor
+específico no constituye, por sí misma, una restricción de tipo propietaria cuando dicha
+infraestructura permita la exportación de datos en formatos abiertos e interoperables.
+Art. 18.- Para garantizar la interpretación, procesamiento y reutilización de los datos
+personales objeto de portabilidad, el responsable deberá observar, según la naturaleza de los
+datos y las características de la operación, las siguientes condiciones:
+18.1. Interoperabilidad sintáctica: Utilizar estructuras y reglas de codificación
+documentadas que permitan identificar, extraer y procesar automáticamente los
+datos mediante sistemas distintos.
+18.2. Interoperabilidad semántica: Preservar el significado, contexto y relaciones
+relevantes de los datos, que incorporen o faciliten, cuando fuere indispensable,
+metadatos, esquemas, diccionarios de campos, unidades y catálogos de valores.
+18.3. Interoperabilidad técnica: Permitir la exportación, entrega o transferencia por
+mecanismos viables y seguros, sin exigir identidad entre las infraestructuras
+tecnológicas del responsable de origen y del receptor.
+18.4. Integridad y reutilización: Evitar alteraciones injustificadas del contenido,
+precisión, estructura y relaciones relevantes que impidan el uso posterior de los datos.
+El responsable deberá ser capaz de acreditar estas condiciones mediante documentación
+y comprobaciones técnicas proporcionales al contexto y al riesgo. Se priorizarán formatos
+abiertos, documentados y adecuados al tipo de dato, sin excluir formatos especializados que
+cumplan los requisitos legales.
+Lo dispuesto en este artículo no exigirá desarrollar interfaces específicas para cada
+receptor ni garantizar compatibilidad universal entre sistemas, y se aplicará sin perjuicio de
+las medidas de seguridad previstas en el artículo 19 de esta normativa general.
+Registro Oficial - Segundo Suplemento Nº 422
+47
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 11 de 13
+Art. 19.- Los responsables del tratamiento deberán implementar medidas técnicas,
+jurídicas, administrativas, y organizativas apropiadas para proteger los datos personales
+durante su preparación, descarga, entrega o transferencia.
+Según corresponda, aunque sin limitarse a una sola de ellas, se podrán considerar las
+siguientes medidas:
+19.1. Mecanismos adecuados de autenticación del titular;
+19.2. Cifrado durante la transferencia;
+19.3. Controles de acceso;
+19.4. Mecanismos para evitar la entrega a destinatarios no autorizados;
+19.5. Trazabilidad de las operaciones realizadas; y,
+19.6. Verificación de integridad de la información
+Cuando se tratare de categorías especiales de datos personales, datos de niñas, niños o
+adolescentes, o información cuyo tratamiento pudiere generar impactos relevantes para los
+derechos y las libertades de los titulares, se deberán aplicar medidas de seguridad reforzadas
+para la transferencia.
+Los mecanismos de transferencia directa deberán incorporar, cuando corresponda y de
+acuerdo con el riesgo identificado, controles de autenticación del destinatario, validación del
+canal de comunicación, protección frente a modificaciones no autorizadas y registros de
+trazabilidad que permitan verificar la ejecución de la operación.
+La adopción de mecanismos de seguridad no podrá utilizarse para imponer cargas
+desproporcionadas que obstaculicen injustificadamente el ejercicio del derecho.
+Art. 20.- Los responsables del tratamiento deberán aplicar los principios de protección
+de datos personales desde el diseño y por defecto al desarrollar o modificar sistemas de
+información que, por la naturaleza de sus tratamientos, deban permitir el ejercicio del
+derecho a la portabilidad, con la incorporación de mecanismos que faciliten identificación,
+extracción y exportación de los datos personales objeto de este derecho.
+Respecto de los sistemas de información existentes, los responsables deberán adoptar
+medidas técnicas y organizativas razonables y proporcionales que permitan atender las
+solicitudes de portabilidad, considerando las características de los sistemas, el estado de la
+técnica y los riesgos asociados al tratamiento, sin que ello implique la obligación de
+implementar arquitecturas tecnológicas específicas o interfaces de programación de
+aplicaciones determinadas.
+Art. 21.- Corresponde al responsable que transfiere o comunica los datos:
+21.1. Verificar la identidad y legitimación del solicitante de conformidad con la
+normativa aplicable;
+21.2. Determinar los datos comprendidos en el derecho a la portabilidad;
+21.3. Recopilar y estructurar los datos personales objeto de portabilidad, con la garantía
+de que se presentarán en los formatos de lectura mecánica exigidos en esta
+normativa general;
+21.4. Facilitar los datos en las condiciones establecidas en esta normativa general;
+Segundo Suplemento Nº 422 - Registro Oficial
+48
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 12 de 13
+21.5. Implementar medidas adecuadas de seguridad para la transferencia;
+21.6. Abstenerse de imponer obstáculos injustificados al ejercicio del derecho;
+21.7. Documentar la atención de la solicitud en cumplimiento del principio de
+responsabilidad proactiva; y,
+21.8. Cuando la transferencia o comunicación implique una transferencia o
+comunicación internacional de datos personales, verificar y documentar el
+cumplimiento de la instrucción dada por el titular y del régimen jurídico aplicable
+a dichas transferencias.
+La portabilidad realizada en cumplimiento de una solicitud válida presentada por el titular
+de datos personales, no implicará que el responsable de origen deba verificar la base de
+legitimación de los tratamientos posteriores que pretendiere efectuar el responsable receptor,
+sin perjuicio de las obligaciones de seguridad y diligencia que le correspondan al efectuar la
+transferencia o comunicación.
+Art. 22.- El responsable del tratamiento que reciba datos personales a través del ejercicio
+del derecho a la portabilidad adquirirá, respecto de dichos datos, todas las obligaciones que
+le correspondan de acuerdo con la LOPDP.
+Entre otros aspectos, el responsable receptor, antes de efectuar tratamientos posteriores,
+deberá:
+22.1. Determinar una base de legitimación válida;
+22.2. Observar los principios de finalidad, pertinencia, minimización y proporcionalidad;
+22.3. Proporcionarle al titular la información correspondiente respecto al tratamiento de
+sus datos personales;
+22.4. Establecer los períodos de conservación pertinentes; y,
+22.5. Implementar las medidas de seguridad que correspondan.
+La portabilidad no constituye por sí misma una base autónoma de legitimación para
+tratamientos distintos de aquellos jurídicamente habilitados.
+Art. 23.- El responsable del tratamiento deberá informarle al titular sobre la existencia
+del derecho a la portabilidad y los mecanismos disponibles para ejercerlo, de conformidad
+con las obligaciones de transparencia establecidas en la LOPDP.
+Cuando fuere pertinente por la naturaleza del servicio, el responsable del tratamiento
+deberá informarle al titular, mediante el uso de un lenguaje claro, accesible y comprensible,
+sobre los tipos de datos que pueden ser objeto de portabilidad, los formatos disponibles y la
+posibilidad de solicitar su transferencia o comunicación directa a otro responsable.
+Art. 24.- La protección de derechos de propiedad intelectual, secretos empresariales,
+deberes de confidencialidad u otros derechos jurídicamente protegidos, deberá ser considerada
+al determinar la forma en que se ejecutará la portabilidad, sin que pueda constituir, por sí sola,
+una causal de negativa distinta de las excepciones previstas en la LOPDP.
+Cuando existiere un conflicto entre dichos derechos y el ejercicio de portabilidad, el
+responsable del tratamiento deberá realizar una evaluación concreta, motivada y
+proporcional, además de adoptar, de ser ello posible, medidas que permitan entregar los
+datos personales del titular sin revelar información jurídicamente protegida.
+Registro Oficial - Segundo Suplemento Nº 422
+49
+Jueves 3 de diciembre de 2026
+RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página 13 de 13
+Para tal efecto, el responsable podrá aplicar mecanismos de separación, extracción
+selectiva, enmascaramiento u otras medidas técnicas proporcionadas sobre la información
+que no se encuentre comprendida en el derecho a la portabilidad; no obstante, procurará
+preservar la integridad, significado, contexto y utilidad de los datos personales
+correspondientes al titular.
+Cualquier limitación por razones de secreto o de confidencialidad que, a su vez, estuviere
+basada en normativa con rango de ley, deberá:
+24.1. Acreditar la disposición legal aplicable;
+24.2. Hallarse debidamente motivada; y,
+24.3. Circunscribirse a los datos personales respecto de los cuales resulte jurídicamente
+procedente, siempre en procura de garantizar la atención de la solicitud en la parte
+que corresponda.
