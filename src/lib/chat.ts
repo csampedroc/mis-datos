@@ -27,6 +27,8 @@ export const GROUNDS_TITLE = 'Fundamento legal';
 export const RELATED_SUMMARY = 'Relacionado';
 export const AI_MARK = 'Generado por IA';
 export const WRITE_LETTER = 'Escribir mi carta';
+export const OUT_OF_SCOPE_TEXT =
+  'Aquí solo te ayudamos con lo que una empresa hace con tus datos personales. Si es eso, elige qué quieres lograr:';
 export const NEXT_EXAMPLE = 'Ver otro ejemplo';
 export const RESTART = 'Empezar de nuevo';
 export const HOW_IT_WORKS_HREF = '/privacidad#tu-caso';
