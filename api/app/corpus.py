@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict
 
 GUIDE = "guide"
 LOPDP = "lopdp"
+SourceId = Literal["lopdp", "reglamento", "res-2025-0030", "res-2026-0051"]
 
 
 class Chunk(BaseModel):
@@ -23,7 +24,7 @@ class Chunk(BaseModel):
     GUIDE_ARTICLE: ClassVar[re.Pattern[str]] = re.compile(r"Art\. (\d+) LOPDP")
 
     chunk_id: str
-    source: Literal["lopdp", "reglamento", "guide"]
+    source: SourceId | Literal["guide"]
     article: str | None
     title: str
     rights: list[str]
@@ -84,14 +85,18 @@ class Chunk(BaseModel):
 
 
 class Source(BaseModel):
-    ARTICLE: ClassVar[re.Pattern[str]] = re.compile(r"^Artículo (\d+)\.- (.+?)\.- ")
-    ARTICLE_START: ClassVar[re.Pattern[str]] = re.compile(r"^Artículo \d+\.- ")
-    ENUMERATOR: ClassVar[re.Pattern[str]] = re.compile(r"^(\d{1,2}|[a-zñ])[.)] ")
+    ARTICLE: ClassVar[re.Pattern[str]] = re.compile(
+        r"^(?:Artículo (\d+)\.- (.+?)\.- |Art\. (\d+)\.- )"
+    )
+    """A law's «Artículo N.- Título.- » or a resolution's untitled «Art. N.- »."""
+    ARTICLE_START: ClassVar[re.Pattern[str]] = re.compile(r"^Art(?:ículo|\.) \d+\.- ")
+    ENUMERATOR: ClassVar[re.Pattern[str]] = re.compile(r"^(\d{1,2}(?:\.\d{1,2})*|[a-zñ])[.)] ")
 
     model_config = ConfigDict(extra="ignore")
 
-    id: Literal["lopdp", "reglamento"]
+    id: SourceId
     title: str
+    label: str
     valid_from: date
     url: str
     review_status: str
@@ -131,7 +136,7 @@ class Source(BaseModel):
                 articles.append([paragraph])
             elif articles:
                 articles[-1].append(paragraph)
-        numbers = [int(self._header(a)[1]) for a in articles]
+        numbers = [self._number(self._header(a)) for a in articles]
         if numbers != self.articles:
             raise ValueError(f"{self.id}: articles {numbers} differ from {self.articles}")
         return [chunk for article in articles for chunk in self._article_chunks(article)]
@@ -143,14 +148,18 @@ class Source(BaseModel):
             raise ValueError(f"not an article header: {article[0]}")
         return match
 
+    @staticmethod
+    def _number(header: re.Match[str]) -> int:
+        return int(header[1] or header[3])
+
     def _article_chunks(self, article: list[str]) -> list[Chunk]:
         header = self._header(article)
-        number = int(header[1])
+        number = self._number(header)
         base = Chunk(
             chunk_id=Chunk.article_id(self.id, number),
             source=self.id,
-            article=f"Art. {number}",
-            title=header[2],
+            article=f"Art. {number} {self.label}",
+            title=header[2] or self.title,
             rights=self.rights.get(number, []),
             valid_from=self.valid_from,
             amended_by=None,

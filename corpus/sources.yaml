@@ -1,6 +1,7 @@
 sources:
   - id: lopdp
     title: Ley Orgánica de Protección de Datos Personales
+    label: LOPDP
     gazette: Registro Oficial Quinto Suplemento Nº 459
     published: 2021-05-26
     valid_from: 2021-05-26
@@ -30,6 +31,7 @@ sources:
 
   - id: reglamento
     title: Reglamento General de la Ley Orgánica de Protección de Datos Personales
+    label: Reglamento
     gazette: Registro Oficial Tercer Suplemento Nº 435 (Decreto Ejecutivo 904)
     published: 2023-11-13
     valid_from: 2023-11-13
@@ -51,6 +53,62 @@ sources:
       16: [acceso, rectificacion, eliminacion, oposicion, portabilidad, suspension]
       23: [rectificacion, eliminacion, oposicion]
 
+  - id: res-2025-0030
+    title: Reglamento para la Seudonimización, Anonimización, Bloqueo, Suspensión y Eliminación de Datos Personales
+    label: Res. SPDP-SPD-2025-0030-R
+    gazette: Registro Oficial Nº 115 (Resolución SPDP-SPD-2025-0030-R)
+    published: 2025-09-02
+    valid_from: 2025-08-07
+    review_status: draft
+    url: https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiMTMxMGY4MWQtNjViYS00M2IyLWE5MWUtYjEyYzk0N2Y3OThiLnBkZiJ9
+    pdf_sha256: d01a1a076589f1a3ce833434f49246ea4efa790036170fc8d112da65cb942239
+    text: text/res-2025-0030.txt
+    # prettier-ignore
+    articles: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+    noise:
+      - '^\d{1,3}$'
+      - '^Registro Oficial Nº 115$'
+      - '^Martes 2 de septiembre de 2025$'
+      - '^RESOLUCIÓN Nº SPDP-SPD-2025-0030-R Página \d+ de 8$'
+    rights:
+      15: [suspension]
+      16: [suspension]
+      17: [suspension]
+      18: [suspension]
+      19: [eliminacion]
+      20: [eliminacion]
+      21: [eliminacion]
+      22: [portabilidad]
+      23: [eliminacion]
+
+  - id: res-2026-0051
+    title: Normativa General que Regula la Forma de Portabilidad de Datos Personales
+    label: Res. SPDP-SPD-2026-0051-R
+    gazette: Registro Oficial Segundo Suplemento Nº 422 (Resolución SPDP-SPD-2026-0051-R)
+    published: 2026-12-03
+    valid_from: 2026-12-03
+    review_status: draft
+    url: https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYzcxOTUwM2UtNjA2NC00MTY2LTkyMmEtZjVkYTIyMjVlY2JiLnBkZiJ9
+    pdf_sha256: ac1d93386119aa08621fa3dc2726dfc55b01f098f565646dbdc0059a6d741665
+    text: text/res-2026-0051.txt
+    # prettier-ignore
+    articles: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    noise:
+      - '^\d{1,3}$'
+      - '^Registro Oficial - Segundo Suplemento Nº 422$'
+      - '^Segundo Suplemento Nº 422 - Registro Oficial$'
+      - '^Jueves 3 de diciembre de 2026$'
+      - '^RESOLUCIÓN Nº SPDP-SPD-2026-0051-R Página \d+ de 13$'
+    rights:
+      4: [portabilidad]
+      5: [portabilidad]
+      6: [portabilidad]
+      7: [portabilidad]
+      8: [portabilidad]
+      9: [portabilidad]
+      10: [portabilidad]
+      11: [portabilidad]
+
 amendments:
   - source: lopdp
     article: 43
@@ -70,6 +128,18 @@ amendments:
       un riesgo para los derechos y las libertades de las personas físicas. Si la
       notificación a la Autoridad de Protección de Datos no tiene lugar en el término de
       cinco (5) días, deberá ir acompañada de indicación de los motivos de la dilación.
+
+  - source: res-2025-0030
+    article: 22
+    paragraph: 2
+    amended_by: RO 422-2S, 3-XII-2026, Res. SPDP-SPD-2026-0051-R, disposición reformatoria
+    valid_from: 2026-12-03
+    gazette_url: https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYzcxOTUwM2UtNjA2NC00MTY2LTkyMmEtZjVkYTIyMjVlY2JiLnBkZiJ9
+    gazette_pdf_sha256: ac1d93386119aa08621fa3dc2726dfc55b01f098f565646dbdc0059a6d741665
+    text: |-
+      Una vez que la transferencia de datos personales se hubiere completado de manera exitosa hacia el nuevo responsable del tratamiento, el responsable de origen deberá eliminar de sus sistemas los datos personales transferidos, salvo que:
+      22.1. El titular solicitare expresamente su conservación, en cuyo caso deberá otorgar un nuevo consentimiento para dicho tratamiento; o,
+      22.2. El responsable de origen contare con otra base de legitimación reconocida en la LOPDP, con excepción del interés legítimo
 
 guides:
   path: guides

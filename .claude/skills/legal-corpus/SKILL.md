@@ -16,6 +16,7 @@ Adding a norm, an article, or a published reform to `corpus/`, or re-checking an
 - Anything that cannot be checked against the official page image is a `TODO-LEGAL`, never a guess.
 - PDFs stay out of git. `sources.yaml` records the official URL and the SHA-256 of the exact PDF used.
 - Ask the user for the PDF; read only the file the user points to.
+- The official source is the Registro Oficial portal (https://www.registroficial.gob.ec/245427-2/). Its edition PDFs are served from `esacc.corteconstitucional.gob.ec`; that download URL is the `url` in `sources.yaml`. A copy on another site (spdp.gob.ec, Ediciones Legales) is never the source.
 
 ## Tools
 
@@ -37,8 +38,8 @@ swiftc -O .claude/skills/legal-corpus/tools/render.swift -o "$SCRATCH/render"
 1. **Locate.** `shasum -a 256 <pdf>`; check whether the PDF has a text layer. In the RO PDFs seen so far the printed page number equals the PDF page index; confirm it on one page.
 2. **OCR.** Run `ocr` over the article pages. Use `2` only where the page really has two columns: the two-column sort scrambles single-column pages.
 3. **Cross-check.** Get a second reading (the user's OCR, or a second pass at another scale) and run `wordiff`. Render and read every disagreement and every list numeral (`a)`, `1.`, `1)`); Vision misreads digits such as `(5)` as `(9)`.
-4. **Transcribe** into `corpus/text/<source>.txt`: keep the PDF line breaks and the page header and footer lines (the ingest removes them with the `noise` regexes); delete chapter and section headings by hand; each article starts on its own line with `Artículo N.- Title.- `.
-5. **Register** in `corpus/sources.yaml`: `id`, `title`, `gazette`, `published`, `valid_from`, `review_status: draft`, `url`, `pdf_sha256`, `text`, `articles` (exact list, in order), `noise`, and `rights` per article.
+4. **Transcribe** into `corpus/text/<source>.txt`: keep the PDF line breaks and the page header and footer lines (the ingest removes them with the `noise` regexes); delete chapter and section headings by hand; each article starts on its own line with `Artículo N.- Title.- `, or with `Art. N.- ` exactly as printed in an SPDP resolution (its chunk takes the source `title`). Leave the `DISPOSICIONES` out: the ingest would glue them to the last article.
+5. **Register** in `corpus/sources.yaml`: `id` (also added to `SourceId` in `api/app/corpus.py`), `title`, `label` (the citation suffix: `LOPDP`, `Res. SPDP-SPD-2025-0030-R`), `gazette`, `published`, `valid_from`, `review_status: draft`, `url`, `pdf_sha256`, `text`, `articles` (exact list, in order), `noise`, and `rights` per article.
 6. **Reforms** go under `amendments`: target `source`, `article`, `paragraph` (1-based), `amended_by` (e.g. `RO 290-5S, 22-V-2026, art. 14`), `valid_from`, the reform gazette URL and SHA-256, and the full new text checked against the reform's page image.
 7. **Ingest and verify** from `api/`: `uv run python -m scripts.ingest`, then `uv run pytest`. The corpus test fails on any missing, duplicated, or out-of-order article. Grep `corpus/processed/` for leftover headers (`Suplemento`, dates) and split words (`\w- \w`).
 
