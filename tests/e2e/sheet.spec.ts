@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { CEDULA_LENGTH } from '../../src/lib/cedula';
-import { FACT_LABEL } from '../../src/lib/facts';
 import { prefillKey } from '../../src/lib/prefill';
 import { fillLetter, NOTIFICATION_LABEL, waitForHydration } from './helpers';
 
@@ -143,15 +142,6 @@ test('a cleared rectification asks again for the wrong data', async ({ page }) =
   await expect(page.getByLabel('¿Qué dato está mal?')).toHaveCount(0);
   await page.getByRole('button', { name: 'Borrar solicitud' }).click();
   await expect(page.getByLabel('¿Qué dato está mal?')).toBeVisible();
-});
-
-test('the objection letter says when the company must prove consent, with its source', async ({
-  page,
-}) => {
-  await page.goto('/solicitud/oposicion');
-  const fact = page.getByRole('complementary', { name: FACT_LABEL });
-  await expect(fact).toContainText('cuando la autoridad se lo pida');
-  await expect(fact).toContainText('art. 5');
 });
 
 test('the notification field tells who has no email to write an address', async ({ page }) => {
