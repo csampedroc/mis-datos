@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CHAT_START,
+  FALLBACK_TITLES,
+  GENERIC_QUESTION,
+  joinCase,
+  pickOption,
+  reachedRight,
+  replies,
+  roomLeft,
+  type ChatMessage,
+} from '../../src/lib/chat';
+import { MAX_DESCRIPTION, type Answer } from '../../src/lib/triage';
+
+const ANSWER: Answer = {
+  kind: 'right',
+  right_id: 'oposicion',
+  explanation: 'Puedes oponerte.',
+  grounds: [],
+  related: [],
+  suggested_request: null,
+  clarifying_question: null,
+  out_of_scope_hint: null,
+};
+const UNCLEAR: Answer = { ...ANSWER, kind: 'unclear', right_id: null };
+const ASKED: ChatMessage[] = [{ kind: 'ask', question: '¿Qué pasó?' }];
+
+describe('pickOption', () => {
+  it.each([
+    [
+      { label: 'Que dejen de usarlos', next: 'stop_using' },
+      [
+        { kind: 'said', text: 'Que dejen de usarlos' },
+        { kind: 'question', node: 'stop_using' },
+      ],
+    ],
+    [
+      { label: 'Que borren mis datos', right: 'eliminacion' as const },
+      [
+        { kind: 'said', text: 'Que borren mis datos' },
+        { kind: 'right', right: 'eliminacion' },
+      ],
+    ],
+  ])('answers %o', (option, expected) => {
+    expect(pickOption(option)).toEqual(expected);
+  });
+});
+
+describe('replies', () => {
+  it.each([
+    [
+      'a busy API',
+      { kind: 'fallback', reason: 'busy' } as const,
+      [],
+      [{ kind: 'fallback', title: FALLBACK_TITLES.unavailable }],
+    ],
+    [
+      'the limit',
+      { kind: 'fallback', reason: 'limit' } as const,
+      [],
+      [{ kind: 'fallback', title: FALLBACK_TITLES.limit }],
+    ],
+    [
+      'a rejected text',
+      { kind: 'fallback', reason: 'validation' } as const,
+      [],
+      [{ kind: 'fallback', title: FALLBACK_TITLES.unclear }],
+    ],
+    ['a first unclear case', UNCLEAR, [], [{ kind: 'ask', question: GENERIC_QUESTION }]],
+    [
+      'a second unclear case',
+      UNCLEAR,
+      ASKED,
+      [{ kind: 'fallback', title: FALLBACK_TITLES.unclear }],
+    ],
+    ['a right', ANSWER, ASKED, [{ kind: 'answer', answer: ANSWER }]],
+  ])('after %s', (_, result, before, expected) => {
+    expect(replies(result, before)).toEqual(expected);
+  });
+});
+
+describe('joinCase', () => {
+  it('joins every text the person wrote', () => {
+    expect(joinCase(['Me llaman.', 'Es un banco.'])).toBe('Me llaman.\nEs un banco.');
+  });
+});
+
+describe('roomLeft', () => {
+  it.each([
+    { texts: [], room: MAX_DESCRIPTION },
+    { texts: ['Me llaman.'], room: MAX_DESCRIPTION - 11 },
+    { texts: ['x'.repeat(MAX_DESCRIPTION)], room: 0 },
+  ])('leaves $room characters after $texts.length texts', ({ texts, room }) => {
+    expect(roomLeft(texts)).toBe(room);
+  });
+});
+
+describe('reachedRight', () => {
+  it.each<{ last: ChatMessage; reached: boolean }>([
+    { last: { kind: 'right', right: 'acceso' }, reached: true },
+    { last: { kind: 'answer', answer: ANSWER }, reached: true },
+    { last: { kind: 'answer', answer: { ...ANSWER, kind: 'out_of_scope' } }, reached: false },
+    { last: { kind: 'ask', question: GENERIC_QUESTION }, reached: false },
+  ])('is $reached when the chat ends in $last.kind', ({ last, reached }) => {
+    expect(reachedRight([...CHAT_START, last])).toBe(reached);
+  });
+});

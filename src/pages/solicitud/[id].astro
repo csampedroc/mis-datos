@@ -9,7 +9,8 @@ import { CLARIFICATION_RULE_ID, loadContent } from '../../lib/content';
 import { LETTER_FACTS } from '../../lib/facts';
 
 export async function getStaticPaths() {
-  const { rights, templates, deadlines } = await loadContent();
+  const { rights, templates, deadlines, holidays } = await loadContent();
+  const holidayDates = holidays.flatMap((year) => year.data.dates.map((d) => d.date));
   const rule = deadlines.find((d) => d.id === CLARIFICATION_RULE_ID)!.data;
   const clarificationNotice = `${rule.company_note} ${rule.note} (${rule.source}).`;
   return rights.map((guide) => {
@@ -20,12 +21,14 @@ export async function getStaticPaths() {
         guide: guide.data,
         template,
         clarificationNotice,
+        rule: deadlines.find((d) => d.id === guide.data.deadline_rule)?.data ?? null,
+        holidays: holidayDates,
       },
     };
   });
 }
 
-const { guide, template, clarificationNotice } = Astro.props;
+const { guide, template, clarificationNotice, rule, holidays } = Astro.props;
 const fact = LETTER_FACTS[guide.id];
 const companies = (await getCollection('companies')).map(({ data }) => toDirectoryEntry(data));
 ---
@@ -49,8 +52,15 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
     rightId={guide.id}
     template={template.body ?? ''}
     subject={template.data.subject}
+    access={
+      template.data.access_subject && template.data.access_option
+        ? { subject: template.data.access_subject, option: template.data.access_option }
+        : undefined
+    }
     defaultRequest={template.data.default_request}
     clarificationNotice={clarificationNotice}
     companies={companies}
+    rule={rule}
+    holidays={holidays}
   />
 </Base>

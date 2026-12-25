@@ -1,5 +1,15 @@
+/** Template value that keeps the optional access paragraph in the letter. */
+export const ACCESS_ON = 'yes';
+
 /** Line in the letter text where the signature image goes. */
 export const SIGNATURE_MARK = '[[signature]]';
+export const DONE_TEXT = {
+  ask: '¿Ya la enviaste?',
+  askLead: 'Avísanos cuando la envíes y te ayudamos a recordar el plazo de la empresa.',
+  yes: 'Sí, ya la envié',
+  notYet: 'Todavía no',
+  done: 'Listo. Ya lo pediste.',
+};
 
 export function buildMailto(to: string, subject: string, body: string): string {
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

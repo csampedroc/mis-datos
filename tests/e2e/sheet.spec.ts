@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { CEDULA_LENGTH } from '../../src/lib/cedula';
+import { FACT_LABEL } from '../../src/lib/facts';
 import { prefillKey } from '../../src/lib/prefill';
 import { fillLetter, NOTIFICATION_LABEL, waitForHydration } from './helpers';
 
@@ -143,3 +144,46 @@ test('a cleared rectification asks again for the wrong data', async ({ page }) =
   await page.getByRole('button', { name: 'Borrar solicitud' }).click();
   await expect(page.getByLabel('¿Qué dato está mal?')).toBeVisible();
 });
+
+test('the objection letter says when the company must prove consent, with its source', async ({
+  page,
+}) => {
+  await page.goto('/solicitud/oposicion');
+  const fact = page.getByRole('complementary', { name: FACT_LABEL });
+  await expect(fact).toContainText('cuando la autoridad se lo pida');
+  await expect(fact).toContainText('art. 5');
+});
+
+test('the notification field tells who has no email to write an address', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await expect(page.getByLabel(NOTIFICATION_LABEL)).toHaveAccessibleDescription(
+    'Si no tienes correo, escribe tu dirección.',
+  );
+});
+
+const ACCESS_OPTION =
+  'También pedir qué datos tienen, de dónde los sacaron y a quién se los pasaron';
+const ACCESS_TEXT = 'en ejercicio del derecho de acceso reconocido en el artículo 13';
+const ACCESS_SUBJECT = encodeURIComponent('y de acceso a ellos');
+const ACCESS_CASES = [
+  { box: 'kept', clear: false, asks: true },
+  { box: 'cleared', clear: true, asks: false },
+];
+
+for (const { box, clear, asks } of ACCESS_CASES) {
+  test(`the objection letter asks for access only while its box is checked (${box})`, async ({
+    page,
+  }) => {
+    await page.goto('/solicitud/oposicion');
+    await waitForHydration(page);
+    const option = page.getByRole('checkbox', { name: ACCESS_OPTION });
+    await expect(option).toBeChecked();
+    await option.setChecked(!clear);
+    const preview = page.getByTestId('letter-preview');
+    const mailto = page.getByRole('link', { name: 'Abrir mi correo' });
+    await expect.poll(async () => (await preview.innerText()).includes(ACCESS_TEXT)).toBe(asks);
+    await expect
+      .poll(async () => (await mailto.getAttribute('href'))!.includes(ACCESS_SUBJECT))
+      .toBe(asks);
+  });
+}

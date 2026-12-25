@@ -12,7 +12,7 @@ for (const path of PAGES) {
       const controls = document.querySelectorAll('a, button, input, select, textarea, summary');
       return [...controls]
         .filter((el) => {
-          const box = el.getBoundingClientRect();
+          const box = (el.closest('label') ?? el).getBoundingClientRect();
           const inlineLink =
             el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p, li');
           const shown =

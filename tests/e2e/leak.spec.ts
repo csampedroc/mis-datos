@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { TREE_TITLES } from '../../src/components/Cuentame';
+import { FALLBACK_TITLES } from '../../src/lib/chat';
+import { DONE_TEXT } from '../../src/lib/letter';
 import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
 import {
@@ -76,7 +77,9 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar la carta' }).click(),
   ]);
+  await page.getByRole('button', { name: DONE_TEXT.notYet }).click();
   await page.getByRole('button', { name: 'Copiar el texto de la carta' }).click();
+  await page.getByRole('button', { name: DONE_TEXT.notYet }).click();
   await expect(page.getByText('Texto copiado.')).toBeVisible();
   await page
     .getByRole('link', { name: 'Abrir mi correo' })
@@ -133,7 +136,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill('Me llaman a diario. Mi cédula es 1710034065.');
   await page.getByRole('button', { name: 'Consultar' }).click();
-  await expect(page.getByRole('heading', { name: TREE_TITLES.unavailable })).toBeVisible();
+  await expect(page.getByRole('heading', { name: FALLBACK_TITLES.unavailable })).toBeVisible();
   expect(triageBodies.map((body) => JSON.parse(body).description)).toEqual([
     `Me llaman a diario. Mi cédula es ${LABELS.cedula}.`,
   ]);

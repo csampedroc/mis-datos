@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { WRITE_LETTER } from '../../src/lib/chat';
+import { DONE_TEXT } from '../../src/lib/letter';
 import cityData from '../../src/data/cities.json' with { type: 'json' };
 import {
   downloadText,
@@ -6,13 +8,18 @@ import {
   NOTIFICATION_LABEL,
   waitForHydration,
   watchCsp,
+  WRITE_IT,
 } from './helpers';
 
 test('assistant leads to a right, its generator and a PDF', async ({ page }) => {
   const noCspViolations = watchCsp(page);
-  await page.goto('/asistente');
-  await page.getByRole('link', { name: 'Que borren mis datos' }).click();
-  await expect(page).toHaveURL(/\/solicitud\/eliminacion$/);
+  await page.goto('/cuentame');
+  await waitForHydration(page);
+  await page.getByRole('button', { name: 'Que borren mis datos' }).click();
+  await page.getByRole('link', { name: WRITE_LETTER }).click();
+  await expect(page).toHaveURL('/solicitud/eliminacion/empresa');
+  await page.getByRole('link', { name: WRITE_IT }).click();
+  await waitForHydration(page);
 
   await page.getByRole('button', { name: 'Descargar la carta' }).click();
   await expect(page.getByText('Revisa los campos marcados.')).toBeVisible();
@@ -28,22 +35,33 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   );
   expect(download.suggestedFilename()).toBe('solicitud-eliminacion.pdf');
   expect(body.startsWith('%PDF-')).toBe(true);
+  await expect(page.getByRole('heading', { name: ASK_SENT })).toBeFocused();
+  await page.getByRole('button', { name: SENT_YES }).click();
+  await expect(page.getByRole('heading', { name: DONE })).toBeFocused();
+  await expect(
+    page.getByText(/Acme S\.A\. tiene hasta el \d+ de \w+ para responderte/),
+  ).toBeVisible();
+  const [event] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Crear el evento en mi calendario' }).click(),
+  ]);
+  expect(event.suggestedFilename()).toBe('plazo.ics');
+  await expect(
+    page.getByText(/una sola vez, dentro de un término de 5 días.*Tienes un término de 10 días/),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Calcula tu plazo para responder' })).toHaveAttribute(
+    'href',
+    '/plazos#aclaracion',
+  );
   noCspViolations();
 });
 
 test('the assistant sends a complaint about an unanswered request to /reclamar', async ({
   page,
 }) => {
-  await page.goto('/asistente');
+  await page.goto('/cuentame');
   await page.getByRole('link', { name: /no respondió o se negó/ }).click();
   await expect(page).toHaveURL(/\/reclamar$/);
-});
-
-test('the assistant can go back a step', async ({ page }) => {
-  await page.goto('/asistente');
-  await page.getByRole('button', { name: /Que dejen de usarlos/ }).click();
-  await page.getByRole('button', { name: 'Volver atrás' }).click();
-  await expect(page.getByRole('heading', { name: '¿Qué quieres lograr?' })).toBeVisible();
 });
 
 test('mailto link carries recipient, subject and body', async ({ page }) => {
@@ -131,6 +149,7 @@ const CEDULA_FIXTURE = 'tests/e2e/fixtures/cedula.jpg';
 const PROTECTED_FIXTURE = 'tests/e2e/fixtures/cedula-protected.pdf';
 const LETTER_FILE = 'solicitud-acceso.pdf';
 const CEDULA_FILE = 'cedula-marca-de-agua.pdf';
+const { ask: ASK_SENT, yes: SENT_YES, notYet: SENT_NOT_YET, done: DONE } = DONE_TEXT;
 const SAMPLE = { name: 'Ana Pérez', cedula: '1710034065', company: 'Acme', text: 'Quito' };
 
 test('with file sharing one button shares the letter and the cedula', async ({ page }) => {
@@ -177,6 +196,19 @@ test('"Borrar solicitud" also takes the cedula away', async ({ page }) => {
   await expect(page.getByText('con la carta adjunta.')).toBeVisible();
 });
 
+test('the done screen keeps the reminder to attach the files', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page
+    .getByRole('link', { name: 'Abrir mi correo' })
+    .evaluate((a) => a.dispatchEvent(new MouseEvent('click', { cancelable: true, bubbles: true })));
+  await expect(
+    page
+      .getByRole('region', { name: ASK_SENT })
+      .getByText('Adjunta la carta y la copia de tu cédula antes de enviar.'),
+  ).toBeVisible();
+});
+
 test('"Cambiar empresa" keeps what the person wrote', async ({ page }) => {
   await page.goto('/solicitud/acceso?empresa=produbanco');
   await fillSigner(page);
@@ -192,9 +224,67 @@ test('the send button is on screen as soon as the letter opens', async ({ page }
   await expect(page.getByRole('button', { name: 'Descargar la carta' })).toBeInViewport();
 });
 
+test('"Pedírselo a otra empresa" keeps who signs and asks for the next company', async ({
+  page,
+}) => {
+  await page.goto('/solicitud/acceso?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await page.getByRole('button', { name: SENT_YES }).click();
+  await page.getByRole('button', { name: 'Pedírselo a otra empresa' }).click();
+  await expect(page).toHaveURL('/solicitud/acceso');
+  await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue(SAMPLE.name);
+  await expect(page.getByLabel('Número de cédula')).toHaveValue(SAMPLE.cedula);
+  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
+});
+
+test('a right without a legal deadline says so instead of offering a date', async ({ page }) => {
+  await page.goto('/solicitud/portabilidad?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await page.getByRole('button', { name: SENT_YES }).click();
+  await expect(
+    page.getByText('La ley no fija un plazo de respuesta para este derecho.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Crear el evento en mi calendario' })).toHaveCount(
+    0,
+  );
+});
+
+test('«Todavía no» takes the person back to the letter', async ({ page }) => {
+  await page.goto('/solicitud/acceso?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await page.getByRole('button', { name: SENT_NOT_YET }).click();
+  await expect(page.getByRole('region', { name: ASK_SENT })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: DONE })).toHaveCount(0);
+  await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue(SAMPLE.name);
+});
+
 async function fillSigner(page: Page) {
   await waitForHydration(page);
   await page.getByLabel('Nombres y apellidos completos').fill(SAMPLE.name);
   await page.getByLabel('Número de cédula').fill(SAMPLE.cedula);
   await page.getByLabel(NOTIFICATION_LABEL).fill('ana@example.com');
 }
+
+test('"Borrar solicitud" also forgets the chosen company', async ({ page }) => {
+  await page.goto('/solicitud/acceso?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Borrar solicitud' }).click();
+  await expect(page.getByLabel('Nombre de la empresa')).toHaveValue('');
+  expect(new URL(page.url()).search).toBe('');
+});
+
+test('a copy the browser refuses is announced as an error', async ({ page }) => {
+  await page.goto('/solicitud/acceso');
+  await fillLetter(page, SAMPLE);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
+  });
+  await page.getByRole('button', { name: 'Copiar el texto de la carta' }).click();
+  await expect(page.getByRole('status')).toHaveText(
+    'No se pudo copiar. Selecciona el texto y cópialo a mano.',
+  );
+  await expect(page.getByRole('region', { name: ASK_SENT })).toHaveCount(0);
+});

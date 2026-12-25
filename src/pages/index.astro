@@ -9,41 +9,40 @@ import Base from '../layouts/Base.astro';
 import { loadCalculatorContent } from '../lib/content';
 import { todayIso } from '../lib/dates';
 import { redact, redactedParts } from '../lib/redact';
+import { companyStepPath } from '../lib/rights';
 
 const EXAMPLE_RIGHT = 'oposicion';
 const EXAMPLE_CASE = 'Me llaman al 099 123 4567 y también me escriben a ana@correo.ec';
 const CHAT_ICON = 'M4 5h16v11H9l-5 4z';
-
-const companyStep = (right: string) => `/solicitud/${right}/empresa`;
 
 const triggers = [
   {
     icon: clinicIcon,
     question: '¿Crees que alguien tiene datos tuyos?',
     action: 'Pide saber qué datos tienen',
-    href: companyStep('acceso'),
+    href: companyStepPath('acceso'),
   },
   {
     icon: debtIcon,
     question: '¿Una empresa tiene un dato tuyo mal?',
     action: 'Pide que lo corrijan',
-    href: companyStep('rectificacion'),
+    href: companyStepPath('rectificacion'),
   },
   {
     icon: photoIcon,
     question: '¿Ya no quieres que una empresa tenga tus datos?',
     action: 'Pide que los borren',
-    href: companyStep('eliminacion'),
+    href: companyStepPath('eliminacion'),
   },
 ];
 
 const portability = {
   text: 'llevarte tus datos a otra empresa',
-  href: companyStep('portabilidad'),
+  href: companyStepPath('portabilidad'),
 };
 const suspension = {
   text: 'pedir que no usen un dato mientras lo revisan',
-  href: companyStep('suspension'),
+  href: companyStepPath('suspension'),
 };
 
 const { rights, holidays } = await loadCalculatorContent();
@@ -63,7 +62,7 @@ const rule = rights.find(({ id }) => id === EXAMPLE_RIGHT)!.rule!;
       <div class="start">
         <p class="pitch">¿Te llaman o te escriben para ofrecerte algo que no pediste?</p>
         <div class="primary">
-          <a class="button" href={companyStep('oposicion')}>
+          <a class="button" href={companyStepPath('oposicion')}>
             ¡Pide que paren!
           </a>
           <p>Toma un minuto. Es gratis y sin registrarte.</p>

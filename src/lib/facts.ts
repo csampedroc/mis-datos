@@ -1,5 +1,8 @@
 import type { RightId } from './rights';
 
+/** The accessible name of every fact note. */
+export const FACT_LABEL = 'Dato';
+
 export interface Fact {
   question: string;
   answer: string;
@@ -20,7 +23,8 @@ export const COMPANY_FACTS: Partial<Record<RightId, Fact>> = {
 export const LETTER_FACTS: Partial<Record<RightId, Fact>> = {
   oposicion: {
     question: '¿La empresa dice que le diste permiso?',
-    answer: 'Tiene que poder demostrarlo. Que no hayas dicho nada no cuenta como permiso.',
+    answer:
+      'Si dice que sí, tiene que poder demostrarlo cuando la autoridad se lo pida. Que no hayas dicho nada no cuenta como permiso.',
     source: 'Reglamento de la Ley Orgánica de Protección de Datos Personales, art. 5',
   },
 };

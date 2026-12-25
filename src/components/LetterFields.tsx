@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import cityData from '../data/cities.json' with { type: 'json' };
 import { CEDULA_LENGTH } from '../lib/cedula';
+import { ACCESS_ON } from '../lib/letter';
 import type { Errors, FormState } from './LetterForm';
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   companyNames: string[];
   /** Rectification asks for the wrong data and its correct value instead of a free request. */
   correcting: boolean;
+  /** Label of the optional access request; without one the letter asks only its right. */
+  accessOption?: string | undefined;
   signaturePad: ComponentChildren;
 }
 
@@ -36,7 +39,8 @@ const TEXT = {
   passport: 'Número de pasaporte',
   usePassport: '¿Usas pasaporte?',
   useCedula: '¿Usas cédula?',
-  notification: 'Tu correo o dirección, para que te respondan',
+  notification: 'Tu correo, para que te respondan',
+  notificationHint: 'Si no tienes correo, escribe tu dirección.',
   addCity: 'Agregar tu ciudad (opcional)',
   city: 'Ciudad (opcional)',
   sign: 'Firmar la carta (opcional)',
@@ -61,6 +65,7 @@ export default function LetterFields({
   onChangeCompany,
   companyNames,
   correcting,
+  accessOption,
   signaturePad,
 }: Props) {
   const [describing, setDescribing] = useState(false);
@@ -169,6 +174,18 @@ export default function LetterFields({
             </button>
           </p>
         )}
+        {accessOption && (
+          <label class="choice">
+            <input
+              type="checkbox"
+              checked={form.access === ACCESS_ON}
+              onChange={(event) =>
+                onChange({ access: event.currentTarget.checked ? ACCESS_ON : '' })
+              }
+            />{' '}
+            {accessOption}
+          </label>
+        )}
         {!correcting &&
           (describing
             ? field('data_description', TEXT.description, {
@@ -192,7 +209,10 @@ export default function LetterFields({
         >
           {isCedula ? TEXT.usePassport : TEXT.useCedula}
         </button>
-        {field('notification_address', TEXT.notification, { autocomplete: 'email' })}
+        {field('notification_address', TEXT.notification, {
+          hint: TEXT.notificationHint,
+          autocomplete: 'email',
+        })}
         {addingCity ? (
           <>
             {field('city', TEXT.city, { list: CITY_LIST, autocomplete: 'off', autoFocus: true })}

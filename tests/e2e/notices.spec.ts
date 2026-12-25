@@ -2,10 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const LEGAL = 'no es asesoría legal';
 const REVIEW_STATUS = /revis/i;
-const PAGES = ['/solicitud/oposicion', '/cuentame', '/reclamar'];
+const PAGES = ['/solicitud/oposicion', '/solicitud/oposicion/empresa', '/cuentame', '/reclamar'];
 const PAGES_WITHOUT = [
   '/',
-  '/asistente',
   '/derechos',
   '/derechos/acceso',
   '/empresas',

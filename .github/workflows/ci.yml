@@ -82,7 +82,7 @@ jobs:
     strategy:
       matrix:
         pages:
-          - [/, /asistente]
+          - [/, /derechos]
           - [/derechos/eliminacion, /solicitud/acceso]
           - [/plazos, /reclamar]
           - [/respuesta, /cuentame]

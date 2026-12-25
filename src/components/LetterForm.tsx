@@ -3,15 +3,17 @@ import downloadIcon from '../assets/icons/download.svg?raw';
 import copyIcon from '../assets/icons/copy.svg?raw';
 import mailIcon from '../assets/icons/mail.svg?raw';
 import shareIcon from '../assets/icons/share-2.svg?raw';
-import { track } from '../lib/analytics';
+import { COMBINED_LETTER, track } from '../lib/analytics';
 import { COMPANY_PARAM, type DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
-import { findByName } from '../lib/directory';
-import { buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/letter';
+import { findByName, recipientFor } from '../lib/directory';
+import { ACCESS_ON, buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
+import type { DeadlineRule } from '../lib/deadlines';
+import LetterDone from './LetterDone';
 import LetterFields from './LetterFields';
 import LetterPreview from './LetterPreview';
 import SignaturePad from './SignaturePad';
@@ -25,10 +27,15 @@ interface Props {
   rightId: RightId;
   template: string;
   subject: string;
+  /** Optional access paragraph the template offers, with its subject and checkbox label. */
+  access?: { subject: string; option: string } | undefined;
   defaultRequest: string;
   /** Reglamento art. 14 notice shown after generating the letter. */
   clarificationNotice: string;
   companies: DirectoryEntry[];
+  /** The right's response deadline; null when the law sets none. */
+  rule: DeadlineRule | null;
+  holidays: string[];
 }
 
 const CORRECTING_RIGHT: RightId = 'rectificacion';
@@ -61,9 +68,11 @@ const SEND_TEXT = {
   shared: 'Listo para enviar desde tu app de correo.',
   notShared: 'No se compartió la carta.',
   mailOpened: 'Se abrió tu correo. Adjunta la carta y la copia de tu cédula antes de enviar.',
+  notCopied: 'No se pudo copiar. Selecciona el texto y cópialo a mano.',
+  notDownloaded: 'No se pudo preparar la carta. Inténtalo de nuevo.',
 } as const;
 
-const emptyForm = (defaultRequest: string) => ({
+const emptyForm = (defaultRequest: string, access = '') => ({
   full_name: '',
   id_type: 'cedula' as IdType,
   id_number: '',
@@ -74,6 +83,7 @@ const emptyForm = (defaultRequest: string) => ({
   wrong_data: '',
   correct_data: '',
   request: defaultRequest,
+  access,
   city: '',
   date: todayIso(),
 });
@@ -114,20 +124,22 @@ function validate(form: FormState, correcting: boolean): Errors {
   return errors;
 }
 
-/** A directory company whose main channel is an email fills the recipient. */
-const withCompany = (state: FormState, company: DirectoryEntry | undefined): FormState =>
-  company?.channel.type === 'email' ? { ...state, company_email: company.channel.value } : state;
-
 export default function LetterForm({
   rightId,
   template,
   subject,
+  access,
   defaultRequest,
+  clarificationNotice,
   companies,
+  rule,
+  holidays,
 }: Props) {
-  const [form, setForm] = useState(() => emptyForm(defaultRequest));
+  const startForm = () => emptyForm(defaultRequest, access ? ACCESS_ON : '');
+  const [form, setForm] = useState(startForm);
   const [signature, setSignature] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [done, setDone] = useState(false);
   const [status, setStatus] = useState('');
   const [statusIsError, setStatusIsError] = useState(false);
   const [errorRound, setErrorRound] = useState(0);
@@ -144,26 +156,22 @@ export default function LetterForm({
     const company = companies.find((entry) => entry.slug === slug);
     setSuggested(suggested !== null);
     setFixedCompany(company?.name);
-    setForm((current) =>
-      withCompany(
-        {
-          ...current,
-          request: suggested ?? current.request,
-          company_name: company?.name ?? current.company_name,
-        },
-        company,
-      ),
-    );
+    setForm((current) => {
+      const next = { ...current, request: suggested ?? current.request };
+      return company ? rename(next, company.name) : next;
+    });
   }, []);
 
+  const rename = (state: FormState, companyName: string): FormState => ({
+    ...state,
+    company_name: companyName,
+    company_email: recipientFor(companies, state.company_name, companyName, state.company_email),
+  });
+
   const company = findByName(companies, form.company_name);
-  const update = (changes: Partial<FormState>) => {
+  const update = ({ company_name, ...changes }: Partial<FormState>) => {
     const next = { ...form, ...changes };
-    setForm(
-      changes.company_name === undefined
-        ? next
-        : withCompany(next, findByName(companies, next.company_name)),
-    );
+    setForm(company_name === undefined ? next : rename(next, company_name));
   };
 
   const values = {
@@ -177,6 +185,7 @@ export default function LetterForm({
   const letterFor = (signatureLine: string) =>
     fillTemplate(template, { ...values, signature: signatureLine });
   const letter = useMemo(() => letterFor(''), [form, template, correcting]);
+  const letterSubject = access && form.access ? access.subject : subject;
 
   const set = (key: keyof FormState) => (event: Event) =>
     setForm({ ...form, [key]: (event.currentTarget as HTMLInputElement).value });
@@ -203,9 +212,18 @@ export default function LetterForm({
 
   const ready = () => check(validate(form, correcting));
 
+  const orAnnounce = async (action: () => Promise<void>, failure: string) => {
+    try {
+      await action();
+    } catch {
+      announce(failure, true);
+    }
+  };
+
   const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
-    track('letter_generated', { right: rightId, output });
+    track('letter_generated', { right: form.access ? COMBINED_LETTER : rightId, output });
     announce(message);
+    setDone(true);
   };
 
   const attachments = async () => {
@@ -224,21 +242,26 @@ export default function LetterForm({
 
   const downloadLetter = async () => {
     if (!ready()) return;
-    const file = await pdfFile();
-    downloadBlob(file, file.name);
-    finish('pdf', SEND_TEXT.downloaded);
+    await orAnnounce(async () => {
+      const file = await pdfFile();
+      downloadBlob(file, file.name);
+      finish('pdf', SEND_TEXT.downloaded);
+    }, SEND_TEXT.notDownloaded);
   };
 
   const copyText = async () => {
     if (!ready()) return;
-    await navigator.clipboard.writeText(letter);
-    finish('text', SEND_TEXT.textCopied);
+    await orAnnounce(async () => {
+      await navigator.clipboard.writeText(letter);
+      finish('text', SEND_TEXT.textCopied);
+    }, SEND_TEXT.notCopied);
   };
 
-  const copyEmail = async () => {
-    await navigator.clipboard.writeText(form.company_email.trim());
-    announce(SEND_TEXT.emailCopied);
-  };
+  const copyEmail = () =>
+    orAnnounce(async () => {
+      await navigator.clipboard.writeText(form.company_email.trim());
+      announce(SEND_TEXT.emailCopied);
+    }, SEND_TEXT.notCopied);
 
   const [canShareFiles, setCanShareFiles] = useState(false);
   useEffect(() => {
@@ -257,16 +280,14 @@ export default function LetterForm({
     const files = prepared.current;
     prepared.current = null;
     if (!ready()) return;
-    try {
+    await orAnnounce(async () => {
       await navigator.share({
         files: await (files ?? attachments()),
-        title: subject,
+        title: letterSubject,
         text: letter,
       });
       finish('share', SEND_TEXT.shared);
-    } catch {
-      announce(SEND_TEXT.notShared, true);
-    }
+    }, SEND_TEXT.notShared);
   };
 
   const openMail = (event: Event) => {
@@ -280,12 +301,21 @@ export default function LetterForm({
     history.replaceState(null, '', location.pathname);
   };
 
+  const anotherCompany = () => {
+    forgetCompany();
+    setDone(false);
+    announce('');
+    scrollTo(0, 0);
+  };
+
   const clearAll = () => {
-    setForm(emptyForm(defaultRequest));
+    forgetCompany();
+    setForm(startForm());
     setSignature(null);
     setSuggested(false);
     setBuildCedula(null);
     setErrors({});
+    setDone(false);
     announce('Formulario borrado.');
     setResetKey(resetKey + 1);
   };
@@ -298,7 +328,19 @@ export default function LetterForm({
       onSubmit={(event) => event.preventDefault()}
       noValidate
     >
-      <div class="letter-steps">
+      {done && (
+        <LetterDone
+          company={form.company_name}
+          sentOn={form.date}
+          rule={rule}
+          holidays={holidays}
+          clarificationNotice={clarificationNotice}
+          notice={status}
+          onAnotherCompany={anotherCompany}
+          onBack={() => setDone(false)}
+        />
+      )}
+      <div class="letter-steps" hidden={done}>
         <LetterFields
           key={resetKey}
           form={form}
@@ -308,6 +350,7 @@ export default function LetterForm({
           onChangeCompany={forgetCompany}
           companyNames={companies.map((entry) => entry.name)}
           correcting={correcting}
+          accessOption={access?.option}
           signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
         />
         <section class="card" aria-labelledby="cedula-title" id="cedula">
@@ -384,7 +427,7 @@ export default function LetterForm({
             <li>
               <a
                 class="button button-secondary"
-                href={buildMailto(form.company_email.trim(), subject, letter)}
+                href={buildMailto(form.company_email.trim(), letterSubject, letter)}
                 onClick={openMail}
               >
                 <Icon svg={mailIcon} />
@@ -421,6 +464,7 @@ export default function LetterForm({
         </div>
       </div>
       <aside
+        hidden={done}
         class={previewOpen ? 'letter-preview open' : 'letter-preview'}
         aria-labelledby="preview-title"
       >

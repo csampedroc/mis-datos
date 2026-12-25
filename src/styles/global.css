@@ -48,6 +48,7 @@
   --font-hand: Caveat, cursive;
   --font-letter: Georgia, 'Times New Roman', serif;
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
   --radius: 14px;
   --radius-paper: 4px;
   --motion-fade: 250ms;
@@ -55,6 +56,7 @@
   --motion-sweep: 1.2s;
   --motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --min-target: 44px;
+  --focus-width: 3px;
   --space: 1rem;
   --max-width: 44rem;
   --max-width-wide: 68rem;
@@ -148,8 +150,8 @@ mark {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-action);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--color-action);
+  outline-offset: var(--focus-width);
 }
 
 .skip-link {
@@ -743,6 +745,124 @@ input::file-selector-button {
   margin-top: 0.5rem;
 }
 
+.company-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.company-picker label {
+  font-weight: 600;
+}
+
+.company-picker input[type='search'] {
+  padding-left: 2.75rem;
+  background: var(--color-bg) var(--search-icon) no-repeat left 1rem center;
+}
+
+.pick-list {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.pick-list:empty {
+  display: none;
+}
+
+.pick-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.pick-list :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  width: 100%;
+  min-height: var(--min-target);
+  padding: 0.5rem var(--space);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
+  box-shadow: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.pick-list :is(a, button)::after {
+  content: '›' / '';
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.pick-list :is(a, button):focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.pick-list :is(a, button):hover {
+  background: var(--color-warm-tint);
+}
+
+.chat-log ol {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.msg {
+  max-width: 40rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-paper) var(--radius) var(--radius) var(--radius);
+  background: var(--color-bg);
+}
+
+.msg > :first-child {
+  margin-top: 0;
+}
+
+.msg > :last-child {
+  margin-bottom: 0;
+}
+
+.msg-title {
+  font-weight: 700;
+}
+
+.msg-person {
+  justify-self: end;
+  max-width: 85%;
+  border-radius: var(--radius) var(--radius-paper) var(--radius) var(--radius);
+  background: var(--color-warm-tint);
+}
+
+.ai-mark {
+  display: inline-flex;
+  color: var(--color-action);
+}
+
+.chat-legend .icon {
+  vertical-align: middle;
+  color: var(--color-action);
+}
+
+.write-it {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-target);
+  font-weight: 700;
+}
+
 .letter-to,
 .request-text {
   margin: 0 0 0.75rem;
@@ -785,6 +905,14 @@ input::file-selector-button {
 
 .preview-body h2 {
   font-size: 1.125rem;
+}
+
+.letter-done .another {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 2rem 0;
 }
 
 .send-bar {

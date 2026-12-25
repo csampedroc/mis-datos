@@ -22,48 +22,35 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
   title={`¿Qué empresa es? · ${guide.title}`}
   description={`Elige la empresa a la que le escribes para ejercer tu ${guide.title.toLowerCase()}.`}
   noindex
+  legalNotice
 >
   <PageIntro slot="intro" title="¿Qué empresa es?">
-    <a slot="before" class="back" href="/">
+    <a slot="before" class="back" href="/" data-back>
       ← Atrás
     </a>
     <p>{guide.summary}</p>
   </PageIntro>
+  {fact && <FactNote fact={fact} />}
   <CompanyPicker
     client:idle
     companies={companies}
     letterPath={`/solicitud/${guide.id}`}
     companyParam={COMPANY_PARAM}
   />
-  {fact && <FactNote fact={fact} />}
 </Base>
+
+<script>
+  document.querySelector('[data-back]')?.addEventListener('click', (event) => {
+    if (!('navigation' in window) || !navigation.canGoBack) return;
+    event.preventDefault();
+    history.back();
+  });
+</script>
 
 <style>
   .back {
     display: inline-flex;
     align-items: center;
     min-height: var(--min-target);
-  }
-
-  :global(.company-picker) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-  }
-
-  :global(.company-picker label) {
-    font-weight: 600;
-  }
-
-  :global(.company-picker .option-list) {
-    margin: 0.75rem 0;
-  }
-
-  :global(.write-it) {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--min-target);
-    font-weight: 700;
   }
 </style>
