@@ -39,7 +39,11 @@ const CASE_TEXT = 'case-text';
 const CASE_HINT = 'case-hint';
 const CASE_COUNT = 'case-count';
 const LOG_LABEL = 'Conversación con el asistente';
+const SHOW_WINDOW: ScrollIntoViewOptions = { block: 'start' };
+const SHOW_LATEST: ScrollIntoViewOptions = { block: 'nearest' };
 const TEXT = {
+  who: 'Asistente de ¿Y mis datos?',
+  whoHint: 'Orientación, no asesoría legal',
   caseLabel: 'Tu caso, con tus palabras',
   caseHint: 'No hace falta tu nombre ni el de otras personas.',
   characters: 'caracteres',
@@ -61,9 +65,14 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const [thanked, setThanked] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
   const chat = useRef(0);
+  const windowRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (focusId) document.getElementById(focusId)?.focus();
+    if (!focusId) return;
+    const target = document.getElementById(focusId);
+    target?.focus({ preventScroll: true });
+    windowRef.current?.scrollIntoView(SHOW_WINDOW);
+    target?.scrollIntoView(SHOW_LATEST);
   }, [messages]);
 
   const add = (next: Message[]) => {
@@ -118,88 +127,94 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const busy = messages.at(-1)?.kind === 'searching';
   const done = reachedRight(messages);
   const answering = messages.at(-1)?.kind === 'ask';
+  const redacted = redact(text);
 
   return (
-    <section class="chat">
-      <div class="chat-log" role="log" aria-label={LOG_LABEL}>
-        <ol>
-          {messages.map((message, index) => (
-            <ChatMessage
-              key={index}
-              message={message}
-              latest={index === messages.length - 1}
-              nodes={nodes}
-              rightTitles={rightTitles}
-              deadlineLabels={deadlineLabels}
-              thanked={thanked}
-              onPick={pick}
-              onToGenerator={toGenerator}
-              onFeedback={feedback}
-            />
-          ))}
-        </ol>
-      </div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          send();
-        }}
-      >
-        {!done && (
-          <>
-            <div class="field">
-              <label for={CASE_TEXT}>{TEXT.caseLabel}</label>
-              <p class="hint" id={CASE_HINT}>
-                {TEXT.caseHint}
-              </p>
-              <div class="composer">
-                <textarea
-                  id={CASE_TEXT}
-                  aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
-                  maxLength={room}
-                  disabled={!room}
-                  placeholder={answering ? undefined : `${TEXT.example} ${EXAMPLES[example]}`}
-                  value={text}
-                  onInput={(event) => setText(event.currentTarget.value)}
-                />
-                <button type="submit" disabled={!text.trim() || busy}>
-                  {TEXT.send}
-                </button>
-              </div>
-              <p class="hint" id={CASE_COUNT}>
-                {room ? `${text.length} / ${room} ${TEXT.characters}` : TEXT.full}
-              </p>
-            </div>
-            {text.trim() && (
-              <>
-                <p class="hint">{TEXT.preview}</p>
-                <p class="card review">
-                  <RedactedText text={redact(text)} />
-                </p>
-              </>
-            )}
-          </>
-        )}
-        <div class="chat-tools">
-          {!done && !answering && !text && (
-            <button
-              type="button"
-              class="inline-link"
-              onClick={() => setExample((example + 1) % EXAMPLES.length)}
-            >
-              {NEXT_EXAMPLE}
-            </button>
-          )}
+    <>
+      <section class="chat" ref={windowRef}>
+        <header class="chat-head">
+          <p class="chat-who">
+            <strong>{TEXT.who}</strong>
+            <span>{TEXT.whoHint}</span>
+          </p>
           {messages.length > CHAT_START.length && (
             <button type="button" class="inline-link" onClick={restart}>
               {RESTART}
             </button>
           )}
+        </header>
+        <div class="chat-log" role="log" aria-label={LOG_LABEL}>
+          <ol>
+            {messages.map((message, index) => (
+              <ChatMessage
+                key={index}
+                message={message}
+                latest={index === messages.length - 1}
+                nodes={nodes}
+                rightTitles={rightTitles}
+                deadlineLabels={deadlineLabels}
+                thanked={thanked}
+                onPick={pick}
+                onToGenerator={toGenerator}
+                onFeedback={feedback}
+              />
+            ))}
+          </ol>
         </div>
-      </form>
+        {!done && (
+          <form
+            class="chat-composer"
+            onSubmit={(event) => {
+              event.preventDefault();
+              send();
+            }}
+          >
+            <label for={CASE_TEXT}>{TEXT.caseLabel}</label>
+            <p class="hint" id={CASE_HINT}>
+              {TEXT.caseHint}
+            </p>
+            {redacted !== text && (
+              <>
+                <p class="hint">{TEXT.preview}</p>
+                <p class="card review">
+                  <RedactedText text={redacted} />
+                </p>
+              </>
+            )}
+            <div class="composer">
+              <textarea
+                id={CASE_TEXT}
+                aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
+                maxLength={room}
+                disabled={!room}
+                placeholder={answering ? undefined : `${TEXT.example} ${EXAMPLES[example]}`}
+                value={text}
+                onInput={(event) => setText(event.currentTarget.value)}
+              />
+              <button type="submit" disabled={!text.trim() || busy}>
+                {TEXT.send}
+              </button>
+            </div>
+            <div class="chat-tools">
+              <p class="hint" id={CASE_COUNT}>
+                {room ? `${text.length} / ${room} ${TEXT.characters}` : TEXT.full}
+              </p>
+              {!answering && !text && (
+                <button
+                  type="button"
+                  class="inline-link"
+                  onClick={() => setExample((example + 1) % EXAMPLES.length)}
+                >
+                  {NEXT_EXAMPLE}
+                </button>
+              )}
+            </div>
+          </form>
+        )}
+      </section>
       <p class="hint chat-legend">
         <Icon svg={sparklesIcon} /> {TEXT.legend} <a href={HOW_IT_WORKS_HREF}>{TEXT.howItWorks}</a>
       </p>
-    </section>
+    </>
   );
 }
