@@ -1,3 +1,4 @@
+import { EXTERNAL_LINK } from '../lib/external-link';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import downloadIcon from '../assets/icons/download.svg?raw';
 import copyIcon from '../assets/icons/copy.svg?raw';
@@ -377,7 +378,7 @@ export default function LetterForm({
           {company?.channel.type === 'web_form' && (
             <p>
               {SEND_TEXT.webForm}{' '}
-              <a href={company.channel.value} rel="noopener">
+              <a href={company.channel.value} {...EXTERNAL_LINK}>
                 {SEND_TEXT.openForm} {company.name}
               </a>
             </p>
