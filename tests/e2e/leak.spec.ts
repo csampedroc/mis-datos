@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { FALLBACK_TITLES } from '../../src/lib/chat';
+import { DONE_TEXT } from '../../src/lib/letter';
 import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
 import {
@@ -76,9 +77,9 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar la carta' }).click(),
   ]);
-  await page.getByRole('button', { name: 'Volver a la carta' }).click();
+  await page.getByRole('button', { name: DONE_TEXT.notYet }).click();
   await page.getByRole('button', { name: 'Copiar el texto de la carta' }).click();
-  await page.getByRole('button', { name: 'Volver a la carta' }).click();
+  await page.getByRole('button', { name: DONE_TEXT.notYet }).click();
   await expect(page.getByText('Texto copiado.')).toBeVisible();
   await page
     .getByRole('link', { name: 'Abrir mi correo' })

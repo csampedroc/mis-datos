@@ -5,6 +5,7 @@ import { track } from '../lib/analytics';
 import { formatDayMonth } from '../lib/dates';
 import { computeDeadline, type DeadlineRule } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
+import { DONE_TEXT } from '../lib/letter';
 import { downloadBlob, MIME } from './files';
 import Icon from './Icon';
 
@@ -21,7 +22,6 @@ interface Props {
 }
 
 const TEXT = {
-  title: 'Listo. Ya lo pediste.',
   lead: 'Le recordaste a una empresa que tus datos son tuyos. Para la mayoría, aquí termina.',
   keep: 'Guarda el correo enviado: es tu prueba si necesitas reclamar.',
   shareTitle: '¿A alguien más le pasa?',
@@ -61,10 +61,16 @@ export default function LetterDone({
 }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [status, setStatus] = useState('');
+  const [sent, setSent] = useState(false);
   const deadline = rule && computeDeadline(rule, sentOn, holidays).prudent;
   const name = company.trim() || TEXT.someCompany;
 
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => heading.current?.focus(), [sent]);
+
+  const confirmSent = () => {
+    track('letter_sent');
+    setSent(true);
+  };
 
   const shareSite = async () => {
     const url = new URL('/', location.origin).href;
@@ -91,60 +97,76 @@ export default function LetterDone({
   return (
     <section class="letter-done" aria-labelledby={DONE_TITLE}>
       <h2 id={DONE_TITLE} ref={heading} tabIndex={-1}>
-        {TEXT.title}
+        {sent ? DONE_TEXT.done : DONE_TEXT.ask}
       </h2>
-      {notice && <p class="success">{notice}</p>}
-      <p>{TEXT.lead}</p>
-      <p class="hint">{TEXT.keep}</p>
-
-      <div class="card">
-        <h3>{TEXT.shareTitle}</h3>
-        <p>{TEXT.shareLead}</p>
-        <button type="button" onClick={shareSite}>
-          <Icon svg={shareIcon} />
-          {TEXT.share}
-        </button>
-        <p role="status" aria-live="polite" class="success">
-          {status}
-        </p>
-      </div>
-
-      <h3>{TEXT.remindTitle}</h3>
-      {deadline ? (
+      {!sent ? (
         <>
-          <p>
-            {name} {TEXT.hasUntil} <strong>{formatDayMonth(deadline)}</strong> {TEXT.toAnswer}{' '}
-            {TEXT.remindLead}
-          </p>
-          <button type="button" class="secondary" onClick={addToCalendar}>
-            <Icon svg={calendarIcon} />
-            {TEXT.calendar}
-          </button>
+          {notice && <p class="success">{notice}</p>}
+          <p>{DONE_TEXT.askLead}</p>
+          <div class="actions">
+            <button type="button" onClick={confirmSent}>
+              {DONE_TEXT.yes}
+            </button>
+            <button type="button" class="secondary" onClick={onBack}>
+              {DONE_TEXT.notYet}
+            </button>
+          </div>
         </>
       ) : (
-        <p>{TEXT.noDeadline}</p>
+        <>
+          <p>{TEXT.lead}</p>
+          <p class="hint">{TEXT.keep}</p>
+
+          <div class="card">
+            <h3>{TEXT.shareTitle}</h3>
+            <p>{TEXT.shareLead}</p>
+            <button type="button" onClick={shareSite}>
+              <Icon svg={shareIcon} />
+              {TEXT.share}
+            </button>
+            <p role="status" aria-live="polite" class="success">
+              {status}
+            </p>
+          </div>
+
+          <h3>{TEXT.remindTitle}</h3>
+          {deadline ? (
+            <>
+              <p>
+                {name} {TEXT.hasUntil} <strong>{formatDayMonth(deadline)}</strong> {TEXT.toAnswer}{' '}
+                {TEXT.remindLead}
+              </p>
+              <button type="button" class="secondary" onClick={addToCalendar}>
+                <Icon svg={calendarIcon} />
+                {TEXT.calendar}
+              </button>
+            </>
+          ) : (
+            <p>{TEXT.noDeadline}</p>
+          )}
+
+          <p class="another">
+            <button type="button" class="secondary" onClick={onAnotherCompany}>
+              {TEXT.another}
+            </button>
+            <span class="hint">{TEXT.anotherHint}</span>
+          </p>
+
+          <h3>{TEXT.notAnsweredTitle}</h3>
+          <p>
+            <a href="/respuesta">{TEXT.checkAnswer}</a> o <a href="/reclamar">{TEXT.complain}</a>.
+          </p>
+
+          <h3>{TEXT.clarifyTitle}</h3>
+          <p>
+            {clarificationNotice} <a href="/plazos#aclaracion">{TEXT.clarifyLink}</a>.
+          </p>
+
+          <button type="button" class="inline-link" onClick={onBack}>
+            {TEXT.back}
+          </button>
+        </>
       )}
-
-      <p class="another">
-        <button type="button" class="secondary" onClick={onAnotherCompany}>
-          {TEXT.another}
-        </button>
-        <span class="hint">{TEXT.anotherHint}</span>
-      </p>
-
-      <h3>{TEXT.notAnsweredTitle}</h3>
-      <p>
-        <a href="/respuesta">{TEXT.checkAnswer}</a> o <a href="/reclamar">{TEXT.complain}</a>.
-      </p>
-
-      <h3>{TEXT.clarifyTitle}</h3>
-      <p>
-        {clarificationNotice} <a href="/plazos#aclaracion">{TEXT.clarifyLink}</a>.
-      </p>
-
-      <button type="button" class="inline-link" onClick={onBack}>
-        {TEXT.back}
-      </button>
     </section>
   );
 }
