@@ -16,6 +16,7 @@ Adding a norm, an article, or a published reform to `corpus/`, or re-checking an
 - Anything that cannot be checked against the official page image is a `TODO-LEGAL`, never a guess.
 - PDFs stay out of git. `sources.yaml` records the official URL and the SHA-256 of the exact PDF used.
 - Ask the user for the PDF; read only the file the user points to.
+- The official source is the Registro Oficial portal (https://www.registroficial.gob.ec/245427-2/). Its edition PDFs are served from `esacc.corteconstitucional.gob.ec`; that download URL is the `url` in `sources.yaml`. A copy on another site (spdp.gob.ec, Ediciones Legales) is never the source.
 
 ## Tools
 
