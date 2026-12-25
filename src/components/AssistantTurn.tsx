@@ -8,15 +8,13 @@ interface Props {
   ai?: boolean;
   /** The newest turn, which takes the focus. */
   latest?: boolean;
-  /** Quick replies shown under the bubble, on the person's side. */
-  replies?: ComponentChildren;
   children: ComponentChildren;
 }
 
 const AI_LINE = 'Respuesta con IA';
 
-/** One assistant turn: its bubble, marked when the AI wrote it, and its quick replies. */
-export default function AssistantTurn({ ai = false, latest = false, replies, children }: Props) {
+/** One assistant turn: its bubble, marked when the AI wrote it. */
+export default function AssistantTurn({ ai = false, latest = false, children }: Props) {
   const focus = latest ? { id: LATEST_MESSAGE, tabIndex: -1 } : {};
   return (
     <li class="turn" {...focus}>
@@ -31,7 +29,6 @@ export default function AssistantTurn({ ai = false, latest = false, replies, chi
         )}
         {children}
       </div>
-      {replies}
     </li>
   );
 }
