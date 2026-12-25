@@ -116,6 +116,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const room = roomLeft(texts);
   const busy = messages.at(-1)?.kind === 'searching';
   const done = reachedRight(messages);
+  const answering = messages.at(-1)?.kind === 'ask';
 
   return (
     <section class="chat">
@@ -155,7 +156,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
                 maxLength={room}
                 disabled={!room}
-                placeholder={`${TEXT.example} ${EXAMPLES[example]}`}
+                placeholder={answering ? undefined : `${TEXT.example} ${EXAMPLES[example]}`}
                 value={text}
                 onInput={(event) => setText(event.currentTarget.value)}
               />
@@ -179,7 +180,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
               {TEXT.send}
             </button>
           )}
-          {!done && !text && (
+          {!done && !answering && !text && (
             <button
               type="button"
               class="secondary"
