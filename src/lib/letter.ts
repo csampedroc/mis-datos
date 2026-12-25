@@ -3,6 +3,15 @@ export const ACCESS_ON = 'yes';
 
 /** Line in the letter text where the signature image goes. */
 export const SIGNATURE_MARK = '[[signature]]';
+
+/** Label and hint of the company email field, by whether the email comes from our directory. */
+export const RECIPIENT_TEXT = {
+  listedLabel: 'Correo de protección de datos de la empresa',
+  listedHint: 'Lo tomamos de nuestro directorio.',
+  unlistedLabel: 'Correo de la empresa',
+  unlistedHint: 'Si no lo tienes, descarga la carta y entrégala por otro medio.',
+} as const;
+
 export const DONE_TEXT = {
   ask: '¿Ya la enviaste?',
   askLead: 'Avísanos cuando la envíes y te ayudamos a recordar el plazo de la empresa.',

@@ -16,7 +16,7 @@ export function searchCompanies(entries: DirectoryEntry[], query: string): Direc
     .sort((a, b) => a.name.localeCompare(b.name, LOCALE));
 }
 
-/** The recipient after a rename: a directory email replaces the one a previous company filled. */
+/** The recipient after a rename: the directory's email, none for a web form, never a stale one. */
 export function recipientFor(
   entries: DirectoryEntry[],
   previousName: string,
@@ -25,6 +25,7 @@ export function recipientFor(
 ): string {
   const next = findByName(entries, nextName);
   if (next?.channel.type === 'email') return next.channel.value;
+  if (next?.channel.type === 'web_form') return '';
   const previous = findByName(entries, previousName);
   const filledByPrevious = previous?.channel.type === 'email' && previous.channel.value === email;
   return filledByPrevious ? '' : email;

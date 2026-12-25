@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WRITE_LETTER } from '../../src/lib/chat';
-import { DONE_TEXT } from '../../src/lib/letter';
+import { DONE_TEXT, RECIPIENT_TEXT } from '../../src/lib/letter';
 import cityData from '../../src/data/cities.json' with { type: 'json' };
 import {
   downloadText,
@@ -72,7 +72,7 @@ test('mailto link carries recipient, subject and body', async ({ page }) => {
     company: 'Acme',
     text: 'Quito',
   });
-  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('dpo@acme.ec');
   const href = await page.getByRole('link', { name: 'Abrir mi correo' }).getAttribute('href');
   expect(href).toMatch(/^mailto:dpo%40acme\.ec\?subject=Solicitud%20de%20acceso/);
   expect(decodeURIComponent(href!.split('body=')[1]!)).toContain('Yo, Ana Pérez');
@@ -188,11 +188,11 @@ test('"Borrar solicitud" also takes the cedula away', async ({ page }) => {
   await fillLetter(page, SAMPLE);
   await page.getByLabel('Foto o PDF de tu cédula').setInputFiles(CEDULA_FIXTURE);
   await expect(page.getByText('con la carta y tu cédula adjuntas')).toHaveCount(0);
-  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('dpo@acme.ec');
   await expect(page.getByText('con la carta y tu cédula adjuntas.')).toBeVisible();
   await page.getByRole('button', { name: 'Borrar solicitud' }).click();
   await page.getByLabel('Nombre de la empresa').fill('Acme');
-  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('dpo@acme.ec');
   await expect(page.getByText('con la carta adjunta.')).toBeVisible();
 });
 

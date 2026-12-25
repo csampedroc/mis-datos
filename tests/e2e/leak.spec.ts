@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { FALLBACK_TITLES } from '../../src/lib/chat';
-import { DONE_TEXT } from '../../src/lib/letter';
+import { DONE_TEXT, RECIPIENT_TEXT } from '../../src/lib/letter';
 import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
 import {
@@ -62,7 +62,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     company: 'ZZTESTEMPRESA',
     text: 'ZZTESTTEXTO',
   });
-  await page.getByLabel(/Correo de protección de datos/).fill('zztesttexto@example.com');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('zztesttexto@example.com');
   await page.getByRole('button', { name: 'Firmar la carta' }).click();
   const canvas = page.getByRole('img', { name: /dibujar tu firma/ });
   await canvas.scrollIntoViewIfNeeded();

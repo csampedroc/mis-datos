@@ -47,7 +47,7 @@ describe('recipientFor', () => {
   it.each([
     ['a directory company with email fills it', '', 'Tía', '', tia.channel.value],
     ['leaving the company that filled it empties it', 'Tía', 'Tíax', tia.channel.value, ''],
-    ['a company without email keeps a typed one', '', 'Acme', typed, typed],
+    ['a web form company empties a typed one', '', 'Acme', typed, ''],
     ['leaving a company keeps an email typed by hand', 'Tía', 'Otra', typed, typed],
   ])('%s', (_, previous, next, email, expected) => {
     expect(recipientFor(entries, previous, next, email)).toBe(expected);
