@@ -29,7 +29,7 @@ reviewed_at: null
 
 La empresa debe responder en un «plazo de quince (15) días» (art. 14 LOPDP).
 
-Además, el art. 62 de la LOPDP le da un «término» de diez (10) días para «contestar afirmativa o negativamente, notificar y ejecutar lo que corresponda». Lo más probable es que los 15 días se cuenten en días calendario y los 10 días en días hábiles, pero **es una interpretación pendiente de confirmar** con la SPDP o un abogado. Usa la [calculadora de plazos](/plazos) para ver las dos fechas.
+Además, el art. 62 de la LOPDP le da un «término» de diez (10) días para «contestar afirmativa o negativamente, notificar y ejecutar lo que corresponda». Lo más probable es que los 15 días se cuenten en días calendario y los 10 días en días hábiles, pero **es una interpretación pendiente de confirmar** con la SPDP o un abogado. Cuando termines tu carta, te mostramos hasta qué fecha esperar.
 
 ## Excepciones
 

@@ -10,7 +10,6 @@ const EVENTS = {
   assistant_result: { right: RIGHT_IDS },
   letter_generated: { right: [...RIGHT_IDS, COMBINED_LETTER], output: LETTER_OUTPUTS },
   letter_sent: {},
-  deadline_calculated: {},
   response_checked: {},
   ics_downloaded: {},
   watermark_applied: {},
