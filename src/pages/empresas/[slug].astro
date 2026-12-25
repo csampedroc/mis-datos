@@ -1,4 +1,5 @@
 ---
+import { EXTERNAL_LINK } from '../../lib/external-link';
 import { getCollection } from 'astro:content';
 import copyIcon from '../../assets/icons/copy.svg?raw';
 import PageIntro from '../../components/PageIntro.astro';
@@ -60,7 +61,7 @@ const jsonLd = companyJsonLd(company, pageUrl, new URL('/empresas', Astro.site))
         {channel.type === 'email' ? (
           <a href={`mailto:${channel.value}`}>{channel.value}</a>
         ) : channel.type === 'web_form' ? (
-          <a href={channel.value} rel="noopener">
+          <a href={channel.value} {...EXTERNAL_LINK}>
             Abrir el formulario
           </a>
         ) : (
@@ -112,7 +113,7 @@ const jsonLd = companyJsonLd(company, pageUrl, new URL('/empresas', Astro.site))
   </ol>
   <p class="hint">
     Verificado el {formatLongDate(company.verified_at)} · Fuente:{' '}
-    <a href={company.privacy_notice_url} rel="noopener">
+    <a href={company.privacy_notice_url} {...EXTERNAL_LINK}>
       aviso de privacidad de {company.name}
     </a>
   </p>
