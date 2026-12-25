@@ -1,24 +1,19 @@
 # Guided assistant. Each option leads to another question (next), a request form (right) or a page (href).
 # Every path must end within MAX_QUESTIONS questions (checked by src/lib/decision-tree.ts at build time).
 - id: start
-  text: ¿Qué quieres lograr?
+  text: ¿Qué te está pasando?
   options:
-    - label: Saber qué datos tienen de mí
-      right: acceso
-    - label: Que corrijan un dato
-      right: rectificacion
-    - label: Que borren mis datos
-      right: eliminacion
-    - label: Que dejen de usarlos (llamadas, publicidad)
-      next: stop_using
-    - label: Llevarme mis datos a otra empresa
-      right: portabilidad
-    - label: Ya le pedí algo a una empresa y no respondió o se negó
-      href: /reclamar
-- id: stop_using
-  text: ¿Qué prefieres?
-  options:
-    - label: Que dejen de usarlos para siempre o para publicidad
+    - label: Me llaman o escriben para venderme algo
       right: oposicion
-    - label: Que pausen el uso de mis datos
+    - label: Quiero saber qué tienen de mí y de dónde lo sacaron
+      right: acceso
+    - label: Tienen un dato mío equivocado
+      right: rectificacion
+    - label: Ya no quiero que tengan mis datos
+      right: eliminacion
+    - label: Quiero que dejen de usar mis datos por ahora, sin borrarlos
       right: suspension
+    - label: Me cambio de empresa y quiero llevarme mis datos
+      right: portabilidad
+    - label: Ya les pedí algo y no respondieron o se negaron
+      href: /reclamar

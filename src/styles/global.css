@@ -63,6 +63,7 @@
   --max-width-wide: 68rem;
   --bubble-width: min(40rem, 88%);
   --color-chat: color-mix(in srgb, var(--color-sun) 6%, var(--color-bg));
+  --color-backdrop: color-mix(in srgb, var(--color-text) 45%, transparent);
   --chat-window-height: min(46rem, calc(100dvh - 9rem));
   --composer-room: 13rem;
   font-family: var(--font-body);
@@ -940,7 +941,7 @@ input::file-selector-button {
   margin-top: 0;
 }
 
-.msg > :last-child {
+.msg > :last-child:not(dialog) {
   margin-bottom: 0;
 }
 
@@ -955,38 +956,92 @@ input::file-selector-button {
   background: var(--color-warm-tint);
 }
 
-.quick-replies {
-  list-style: none;
-  justify-self: end;
+.cases-open {
+  margin-top: 0.25rem;
+}
+
+.cases {
+  margin: auto;
+  width: min(34rem, calc(100% - 2 * var(--space)));
+  max-height: calc(100dvh - 2 * var(--space));
+  padding: 0;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-window);
+  box-shadow: 0 6px 0 var(--color-text);
+  color: var(--color-text);
+}
+
+.cases::backdrop {
+  background: var(--color-backdrop);
+}
+
+.cases-body {
+  padding: var(--space) 1.25rem 1.25rem;
+}
+
+.cases-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.5rem;
-  max-width: var(--bubble-width);
-  margin: 0.25rem 0 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cases h2 {
+  margin: 0;
+  font: 700 1.25rem / 1.3 var(--font-body);
+}
+
+.cases-close {
+  flex: none;
+  width: var(--min-target);
+  min-height: var(--min-target);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.cases ul {
+  list-style: none;
+  margin: 0;
   padding: 0;
 }
 
-.quick-replies :is(a, button) {
-  display: inline-flex;
+.cases li :is(a, button) {
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
   min-height: var(--min-target);
-  padding: 0.5rem var(--space);
-  border: 2px solid var(--color-text);
-  border-radius: var(--radius);
-  background: var(--color-bg);
+  padding: 0.75rem 0.25rem;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: none;
   box-shadow: none;
   color: var(--color-text);
-  font-weight: 600;
-  text-align: right;
+  font-weight: 400;
+  text-align: left;
   text-decoration: none;
 }
 
-.quick-replies :is(a, button):hover {
+.cases li :is(a, button):hover {
   background: var(--color-warm-tint);
-  border-color: var(--color-text);
   color: var(--color-text);
+}
+
+.cases li .icon {
+  flex: none;
+}
+
+@media (max-width: 47.99rem) {
+  .cases {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-width: 2px 0 0;
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+    box-shadow: none;
+  }
 }
 
 .composer {
