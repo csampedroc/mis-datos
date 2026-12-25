@@ -164,10 +164,11 @@ export default function ChatMessage({
         </>
       )}
       {latest &&
+        right &&
         (thanked ? (
           <p role="status">{TEXT.thanks}</p>
         ) : (
-          <div class="actions">
+          <div class="actions feedback">
             <span>{TEXT.helped}</span>
             <button type="button" class="secondary" onClick={() => onFeedback('yes')}>
               {TEXT.yes}

@@ -13,22 +13,24 @@ interface Props {
   children: ComponentChildren;
 }
 
-const SPEAKER = { tree: 'Asistente', ai: 'Asistente con IA' };
+const AI_LINE = 'Respuesta con IA';
 
-/** One assistant turn in the chat: who speaks, the bubble and the replies it offers. */
+/** One assistant turn: its bubble, marked when the AI wrote it, and its quick replies. */
 export default function AssistantTurn({ ai = false, latest = false, replies, children }: Props) {
   const focus = latest ? { id: LATEST_MESSAGE, tabIndex: -1 } : {};
   return (
     <li class="turn" {...focus}>
-      <p class="speaker">
+      <div class="msg">
         {ai && (
-          <span class="ai-mark" role="img" aria-label={AI_MARK}>
-            <Icon svg={sparklesIcon} />
-          </span>
+          <p class="ai-line">
+            <span class="ai-mark" role="img" aria-label={AI_MARK}>
+              <Icon svg={sparklesIcon} />
+            </span>
+            {AI_LINE}
+          </p>
         )}
-        {ai ? SPEAKER.ai : SPEAKER.tree}
-      </p>
-      <div class="msg">{children}</div>
+        {children}
+      </div>
       {replies}
     </li>
   );
