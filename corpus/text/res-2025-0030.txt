@@ -1,0 +1,102 @@
+Art. 15.- El derecho a la suspensión es aplicable a todos los tratamientos de datos personales,
+siempre que se cumplieren con los requisitos y procedimientos establecidos en la normativa
+vigente.
+Art. 16.- El titular de datos personales tiene la facultad de solicitarle al responsable del
+tratamiento que detenga temporalmente una determinada actividad de tratamiento, siempre y
+cuando se cumplan los supuestos establecidos en la LOPDP.
+En dichos casos, el responsable del tratamiento deberá suspender el tratamiento en un término
+no mayor de tres (3) días; y, en caso de que el tratamiento hubiese sido objeto de encargo, el
+responsable se lo deberá notificar al encargado del tratamiento, quien, obligatoriamente, deberá
+suspenderlo en un término no mayor de tres (3) días contados a partir de la notificación.
+Art. 17.- El responsable del tratamiento, a pesar de la suspensión solicitada por el titular,
+podrá tratar los datos personales en los siguientes supuestos:
+17.1. Para la formulación, el ejercicio, la defensa de reclamaciones y/o solicitudes
+presentadas por el titular de datos personales, con la finalidad de poder seguir los
+procedimientos establecidos;
+17.2. Para proteger los derechos de otra persona natural o jurídica, para lo cual se tendrá
+que realizar un análisis de ponderación de derechos, en cuyo caso se deberá optar por
+la decisión menos gravosa;
+Martes 2 de septiembre de 2025
+52
+Registro Oficial Nº 115
+RESOLUCIÓN Nº SPDP-SPD-2025-0030-R Página 7 de 8
+17.3. Por razones de interés público establecidas en una norma con rango de ley, para lo
+cual se deberá cumplir con las condiciones de proporcionalidad y necesidad, en cuyo
+caso se respetarán, en todo momento, los principios de limitación, minimización y
+seguridad de los datos; y,
+17.4. Por obligaciones legales previamente establecidas, las cuales deberán en todo
+momento respetar los principios de limitación, minimización y seguridad de los datos.
+Art. 18.- En caso de que el titular de los datos personales ejerciere el derecho de suspensión
+o solicitare la revocatoria de su consentimiento, una vez recibida la notificación correspondiente
+el responsable deberá, de forma obligatoria, suspender o cesar aquellas actividades de
+tratamiento que se estén llevando a cabo sobre los datos personales del titular en un término no
+mayor a tres (3) días.
+Art. 19.- El derecho de eliminación es aplicable a todas las categorías de datos personales,
+siempre que se cumplan los requisitos y procedimientos establecidos en la normativa vigente.
+Se podrá eliminar o solicitar la eliminación de la totalidad de los datos de un tratamiento o
+solo de determinados datos personales, salvo que el responsable del tratamiento cuente con una
+base de legitimación que le permitiere conservarlos de acuerdo con la normativa de protección
+de datos personales.
+La eliminación de datos personales se extiende a los de las personas fallecidas, en cuyo caso
+el derecho será ejercido por los titulares de los derechos sucesorios, siempre y cuando lo pudieren
+acreditar legalmente.
+Los titulares de datos crediticios tienen el derecho de exigir la eliminación de dicha
+información ante las fuentes correspondientes, de conformidad con la LOPDP.
+Art. 20.- En caso de que el titular ejerciere el derecho de eliminación ante el responsable o
+ante el encargado del tratamiento, deberá el primero de los nombrados entregarle al titular un
+documento que acredite la eliminación de los datos personales objeto de tratamiento, inclusive
+de las medidas de seguridad implementadas, tanto de repositorios físicos y/o digitales.
+El mismo documento que acredite la eliminación de los datos personales objeto de
+tratamiento deberá ser entregado por el encargado al responsable del tratamiento, una vez
+finalizada la relación jurídica celebrada.
+Art. 21.- En lo que atañe a la solicitud de eliminación de datos personales presentada los
+titulares, así como en relación con las excepciones de eliminación, se estará a lo dispuesto en la
+normativa de protección de datos personales.
+Art. 22.- El derecho a la portabilidad faculta al titular a recibir, del responsable del
+tratamiento, sus datos personales, en un formato compatible, actualizado, estructurado, común,
+interoperable y de lectura mecánica, o a solicitar que se transmitan directamente a otro
+responsable del tratamiento de datos personales. Esta transferencia deberá realizarse cuando
+fuere técnicamente posible, sin que el responsable original pueda obstaculizarla de ninguna
+manera y bajo ningún concepto.
+Una vez que la transferencia de datos se hubiere completado de manera exitosa hacia el nuevo
+responsable del tratamiento, el responsable original quedará obligado a eliminar los datos
+transferidos de sus propios sistemas, salvo que, para su conservación, contare con una base
+legitimadora establecida en la LOPDP, con excepción del interés legítimo.
+Art. 23.- Cuando el titular ejerciere su derecho de eliminación ante el responsable del
+tratamiento, este último eliminará la información de sus propios registros y, además, deberá
+notificarles a todos los encargados de tratamiento y a los terceros a los que previamente encargó,
+Martes 2 de septiembre de 2025
+53
+Registro Oficial Nº 115
+RESOLUCIÓN Nº SPDP-SPD-2025-0030-R Página 8 de 8
+transfirió o comunicó los datos personales, con la finalidad de que cada uno de aquellos eliminen
+los datos personales del titular de sus respectivos sistemas.
+Se entenderá que el derecho de eliminación deberá cumplirse de acuerdo con el plazo
+establecido en la LOPDP. Sin perjuicio de lo anterior, el encargado del tratamiento o el tercero
+deberán ejecutar el cumplimiento de la solicitud de eliminación en el término de tres (3) días.
+Los encargados o terceros podrán exceptuarse de eliminar los datos personales:
+23.1. Si contaren con una base legitimadora para la conservación; o,
+23.2. Si fueren a realizar un nuevo o distinto tratamiento de datos personales, en cuyo se
+pasarán a tener la calidad de responsables.
+Art. 24.- Al concluir la relación jurídica que vincula al encargado con el responsable del
+tratamiento de datos personales, el primero estará obligado a proceder con la devolución o, en
+su defecto, a eliminar los datos personales que hubiesen sido objeto de tratamiento durante la
+vigencia de dicha relación, para lo cual deberá actuar en estricto cumplimiento de las
+instrucciones formalmente emitidas por el responsable.
+El encargado del tratamiento deberá devolver los datos personales o, en su caso, eliminarlos
+dentro del término de cinco (5) días; y, además, deberá entregarle al responsable el documento
+que acredite la ejecución de dicha obligación.
+En todo contrato de encargo de datos personales se deberán establecer las cláusulas
+específicas necesarias que integren las condiciones que permitan ejecutar las acciones o los
+mecanismos que faciliten y garanticen la devolución y/o la eliminación de los datos personales
+al finalizar la relación jurídica.
+El encargado del tratamiento podrá conservar los datos personales, siempre y cuando contare
+con alguna de las bases de legitimación establecidas en la LOPDP, con excepción del interés
+legítimo.
+Art. 25.- En caso de incumplimiento de las disposiciones de la LOPDP o del RGLOPDP; de
+las directrices, los lineamientos o las regulaciones emitidas por la Superintendencia de
+Protección de Datos Personales y demás normativa aplicable en materia de protección de datos
+personales; o de transgresión de los principios que fundamentan este derecho, la SPDP estará
+facultada para dictar las medidas correctivas de eliminación de los datos personales, con el
+objetivo primordial de prevenir la continuación de la infracción y evitar su reiteración, sin
+perjuicio de la imposición de las sanciones administrativas que fueren pertinentes.

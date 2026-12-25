@@ -1,10 +1,11 @@
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from typing import get_args
 
 import pytest
 
-from app.corpus import GUIDE, Amendment, Chunk, Corpus, Source
+from app.corpus import GUIDE, Amendment, Chunk, Corpus, Source, SourceId
 from app.rag.schema import RIGHT_IDS
 
 NOISE = [r"^\d{1,3}$", r"^Registro Oficial$"]
@@ -38,6 +39,8 @@ def source(**overrides: object) -> Source:
             "de la infra\nArtículo 62.- Título\nlargo.- x",
             "de la infra\nArtículo 62.- Título largo.- x",
         ),
+        ("en el término\nArt. 5.- El responsable", "en el término\nArt. 5.- El responsable"),
+        ("Supuestos:\n17.1. Uno;\n3.8.1. Dos.", "Supuestos:\n17.1. Uno;\n3.8.1. Dos."),
     ],
 )
 def test_clean_drops_noise_and_rebuilds_paragraphs(raw: str, expected: str) -> None:
@@ -59,6 +62,19 @@ def test_source_chunks_parse_number_title_and_metadata() -> None:
     assert chunks[1].text == "Artículo 2.- Derecho de acceso.- El titular tiene derecho."
     assert chunks[1].valid_from == date(2021, 5, 26)
     assert chunks[1].url == "https://example.org/ley.pdf"
+
+
+def test_resolution_article_without_title_takes_the_source_title() -> None:
+    resolution = source(id="res-2025-0030", title="Reglamento de suspensión", label="Res. 30")
+
+    chunk = resolution.chunks("Art. 1.- Uno.\nArt. 2.- El responsable deberá suspender.")[1]
+
+    assert (chunk.chunk_id, chunk.article, chunk.title) == (
+        "res-2025-0030-art-002",
+        "Art. 2 Res. 30",
+        "Reglamento de suspensión",
+    )
+    assert chunk.text == "Art. 2.- El responsable deberá suspender."
 
 
 @pytest.mark.parametrize(
@@ -162,9 +178,10 @@ def test_corpus_has_every_expected_article_once() -> None:
     ids = Counter(c.chunk_id for c in chunks)
     assert [i for i, n in ids.items() if n > 1] == []
     amended = [c for c in chunks if c.amended_by]
-    assert [c.chunk_id for c in amended] == ["lopdp-art-043"]
+    assert [c.chunk_id for c in amended] == ["lopdp-art-043", "res-2025-0030-art-022"]
     assert "al CSIRT correspondiente" in amended[0].text
-    assert {c.source for c in chunks} == {"lopdp", "reglamento", "guide"}
+    assert "22.1. El titular solicitare expresamente su conservación" in amended[1].text
+    assert {c.source for c in chunks} == {*get_args(SourceId), GUIDE}
     assert {c.law_chunk_id for c in chunks if c.law_chunk_id} <= set(ids)
 
 
