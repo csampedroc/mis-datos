@@ -14,6 +14,7 @@ def source(**overrides: object) -> Source:
     fields: dict[str, object] = {
         "id": "lopdp",
         "title": "Ley",
+        "label": "LOPDP",
         "valid_from": date(2021, 5, 26),
         "url": "https://example.org/ley.pdf",
         "review_status": "draft",
@@ -52,8 +53,8 @@ def test_source_chunks_parse_number_title_and_metadata() -> None:
     chunks = source().chunks(text)
 
     assert [(c.chunk_id, c.article, c.title, c.rights) for c in chunks] == [
-        ("lopdp-art-001", "Art. 1", "Objeto", []),
-        ("lopdp-art-002", "Art. 2", "Derecho de acceso", ["acceso"]),
+        ("lopdp-art-001", "Art. 1 LOPDP", "Objeto", []),
+        ("lopdp-art-002", "Art. 2 LOPDP", "Derecho de acceso", ["acceso"]),
     ]
     assert chunks[1].text == "Artículo 2.- Derecho de acceso.- El titular tiene derecho."
     assert chunks[1].valid_from == date(2021, 5, 26)
@@ -80,7 +81,7 @@ def test_long_article_is_split_by_paragraph_keeping_its_header() -> None:
 
     chunks = source().chunks(text)
 
-    parts = [c for c in chunks if c.article == "Art. 1"]
+    parts = [c for c in chunks if c.article == "Art. 1 LOPDP"]
     assert [c.chunk_id for c in parts] == [
         "lopdp-art-001-p1",
         "lopdp-art-001-p2",

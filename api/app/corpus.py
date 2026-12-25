@@ -92,6 +92,7 @@ class Source(BaseModel):
 
     id: Literal["lopdp", "reglamento"]
     title: str
+    label: str
     valid_from: date
     url: str
     review_status: str
@@ -149,7 +150,7 @@ class Source(BaseModel):
         base = Chunk(
             chunk_id=Chunk.article_id(self.id, number),
             source=self.id,
-            article=f"Art. {number}",
+            article=f"Art. {number} {self.label}",
             title=header[2],
             rights=self.rights.get(number, []),
             valid_from=self.valid_from,
