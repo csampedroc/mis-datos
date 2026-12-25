@@ -4,6 +4,7 @@ import { track } from '../lib/analytics';
 import {
   AI_MARK,
   GROUNDS_TITLE,
+  OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
   WRITE_LETTER,
   type ChatMessage as Message,
@@ -175,7 +176,7 @@ export default function ChatMessage({
       ) : (
         <>
           <h2>{TEXT.outOfScope}</h2>
-          <p>{answer.out_of_scope_hint ?? answer.explanation}</p>
+          <p>{OUT_OF_SCOPE_TEXT}</p>
           {optionsOf(START_NODE)}
         </>
       )}

@@ -6,6 +6,7 @@ import {
   GROUNDS_TITLE,
   HOW_IT_WORKS_HREF,
   NEXT_EXAMPLE,
+  OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
   RESTART,
   WRITE_LETTER,
@@ -264,4 +265,23 @@ test('an answer that arrives after starting again is dropped', async ({ page }) 
   release();
   await answered;
   await expectFreshChat(page);
+});
+
+test('an out-of-scope answer shows our text, never the model hint', async ({ page }) => {
+  const hint = 'Busca un curso de programación en Java.';
+  const outOfScope = {
+    ...ANSWER,
+    kind: 'out_of_scope',
+    right_id: null,
+    grounds: [],
+    related: [],
+    out_of_scope_hint: hint,
+  };
+  await page.route(TRIAGE_URL, (route) => answerTriage(route, outOfScope));
+  await openChat(page);
+  await sendCase(page, 'Haz un hola mundo en Java.');
+  const log = page.getByRole('log');
+  await expect(log.getByText(OUT_OF_SCOPE_TEXT)).toBeVisible();
+  await expect(log.getByText(hint)).toHaveCount(0);
+  await expect(log.getByText(ANSWER.explanation)).toHaveCount(0);
 });
