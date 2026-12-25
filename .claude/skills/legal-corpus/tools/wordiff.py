@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-ARTICLE = re.compile(r"^Art[íi]culo\s*(\d+)")
+ARTICLE = re.compile(r"^Art(?:[íi]culo|\.)\s*(\d+)")
 NOISE = re.compile(r"^(=== PAGE|\d{1,3}$|.*Registro Oficial|.*Suplemento N)")
 HYPHENATED = re.compile(r"(\w)- (\w)")
 USAGE = "usage: wordiff.py <ocr_a.txt> <ocr_b.txt> <article,article,...>"
