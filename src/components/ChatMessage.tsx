@@ -35,7 +35,6 @@ const TEXT = {
   answerBelow: 'Respóndele abajo, con tus palabras.',
   pickOne: 'Elige una opción y te llevamos a tu solicitud.',
   deadline: 'Plazo de respuesta de la empresa:',
-  calculate: 'Calcula la fecha',
   official: 'Leer el texto oficial',
   helped: '¿Te sirvió?',
   yes: 'Sí',
@@ -163,8 +162,7 @@ export default function ChatMessage({
           )}
           {deadlineLabels[right] && (
             <p>
-              {TEXT.deadline} {deadlineLabels[right]}.{' '}
-              <a href={`/plazos?derecho=${right}`}>{TEXT.calculate}</a>.
+              {TEXT.deadline} {deadlineLabels[right]}.
             </p>
           )}
           <div class="actions">

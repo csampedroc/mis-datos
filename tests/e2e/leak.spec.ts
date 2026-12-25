@@ -85,16 +85,13 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     .getByRole('link', { name: 'Abrir mi correo' })
     .evaluate((a) => a.dispatchEvent(new MouseEvent('click', { cancelable: true })));
 
-  await page.goto('/plazos?derecho=oposicion&fecha=2026-12-24');
+  await page.goto('/respuesta');
   await waitForHydration(page);
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click();
-  await page.getByLabel(/Nombre de la empresa/).fill('ZZTESTEMPRESA');
-  await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: /Añadir a mi calendario/ }).click(),
-  ]);
-  await page.getByLabel('Fecha en que la empresa te pidió aclarar').fill('2026-12-24');
-  await page.getByRole('button', { name: 'Calcular mi plazo' }).click();
+  await page.getByLabel('Fecha en que enviaste la solicitud').fill('2026-12-18');
+  await page.getByLabel('La empresa ya respondió').check();
+  await page.getByLabel('Fecha de la respuesta').fill('2026-12-21');
+  await page.getByLabel('En su respuesta me pidió aclarar o completar la solicitud').check();
+  await page.getByRole('button', { name: 'Revisar las fechas' }).click();
   await page.getByLabel('Empresa que te pidió aclarar (opcional)').fill('ZZTESTEMPRESA');
   await Promise.all([
     page.waitForEvent('download'),

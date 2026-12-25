@@ -2,9 +2,9 @@
 import ResponseChecker from '../components/ResponseChecker';
 import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
-import { CLARIFICATION_RULE_ID, loadCalculatorContent } from '../lib/content';
+import { CLARIFICATION_RULE_ID, loadDeadlineContent } from '../lib/content';
 
-const { rights, clarification, holidays, loadedHolidayYears } = await loadCalculatorContent();
+const { rights, clarification, holidays, loadedHolidayYears } = await loadDeadlineContent();
 const { business_days, company_business_days, source } = clarification;
 if (!company_business_days) throw new Error(`${CLARIFICATION_RULE_ID} needs company_business_days`);
 ---

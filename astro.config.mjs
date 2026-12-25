@@ -9,7 +9,7 @@ export default defineConfig({
   site: 'https://misdatos.ec',
   output: 'static',
   trailingSlash: 'never',
-  redirects: { '/asistente': '/cuentame' },
+  redirects: { '/asistente': '/cuentame', '/plazos': '/respuesta' },
   build: { format: 'file', inlineStylesheets: 'never' },
   integrations: [
     preact(),
