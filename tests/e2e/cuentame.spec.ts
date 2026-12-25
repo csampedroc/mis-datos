@@ -55,6 +55,10 @@ const ANSWER = {
 const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
 
 const REDACTED_CASE = `Un banco me llama a diario con publicidad. Mi cédula es ${LABELS.cedula}.`;
+const HELPED = '¿Te sirvió?';
+const PREVIEW_NOTE = 'Esto es lo que se enviará.';
+const PLAIN_CASE = 'Un banco me llama a diario con publicidad.';
+const ATTEMPTS = ['Primer intento.', 'Segundo intento.', 'Tercer intento.'];
 const START_QUESTION = '¿Qué quieres lograr?';
 const ANSWER_HEADING = /Te corresponde/;
 
@@ -93,6 +97,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   await expect(
     log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
   ).toBeVisible();
+  await expect(log.getByText(HELPED)).toBeVisible();
   await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveCount(0);
   await page.getByText('Art. 16').click();
@@ -174,6 +179,15 @@ for (const [situation, respond, title] of FALLBACKS) {
     await expect(log.getByRole('button', { name: 'Que borren mis datos' })).toBeVisible();
   });
 }
+
+test('the preview appears only when something was replaced', async ({ page }) => {
+  await openChat(page);
+  const note = page.getByText(PREVIEW_NOTE);
+  await page.getByLabel(CASE_LABEL).fill(PLAIN_CASE);
+  await expect(note).toBeHidden();
+  await page.getByLabel(CASE_LABEL).fill(CASE);
+  await expect(note).toBeVisible();
+});
 
 test('the next example is offered only while the text is empty', async ({ page }) => {
   await openChat(page);
@@ -284,4 +298,18 @@ test('an out-of-scope answer shows our text, never the model hint', async ({ pag
   await expect(log.getByText(OUT_OF_SCOPE_TEXT)).toBeVisible();
   await expect(log.getByText(hint)).toHaveCount(0);
   await expect(log.getByText(ANSWER.explanation)).toHaveCount(0);
+  await expect(log.getByText(HELPED)).toHaveCount(0);
+});
+
+test('the case box stays on screen while the conversation grows', async ({ page }) => {
+  await page.route(TRIAGE_URL, (route) =>
+    answerTriage(route, { kind: 'fallback', reason: 'busy' }),
+  );
+  await openChat(page);
+  for (const text of ATTEMPTS) {
+    await sendCase(page, text);
+    await expect(page.getByRole('log').getByText(text)).toBeVisible();
+  }
+  await expect(page.getByLabel(CASE_LABEL)).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Consultar' })).toBeInViewport();
 });
