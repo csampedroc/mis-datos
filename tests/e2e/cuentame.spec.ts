@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import {
   AI_MARK,
   answerTo,
@@ -11,6 +11,7 @@ import {
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
   RESTART,
+  SEARCHING,
   WRITE_LETTER,
 } from '../../src/lib/chat';
 import { LABELS } from '../../src/lib/redact';
@@ -62,6 +63,7 @@ const HELPED = '¿Te sirvió?';
 const PREVIEW_NOTE = 'Esto es lo que se enviará.';
 const PLAIN_CASE = 'Un banco me llama a diario con publicidad.';
 const ATTEMPTS = ['Primer intento.', 'Segundo intento.', 'Tercer intento.'];
+const [FIRST_LINE, SECOND_LINE] = ['Me llaman a diario.', 'Es publicidad.'] as const;
 const START_QUESTION = '¿Qué te está pasando?';
 const OUTSIDE = { x: 4, y: 4 };
 const ANSWER_HEADING = /Te corresponde/;
@@ -76,6 +78,13 @@ async function expectFreshChat(page: Page) {
     page.getByRole('log').getByRole('listitem').filter({ hasText: START_QUESTION }),
   ).toHaveCount(1);
   await expect(page.getByRole('heading', { name: ANSWER_HEADING })).toHaveCount(0);
+}
+
+async function isUncovered(target: Locator) {
+  return target.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
 }
 
 async function sendCase(page: Page, text = CASE) {
@@ -321,11 +330,7 @@ test('the first question and its common cases show on load, not under the case b
   await openChat(page);
   const cases = page.getByRole('button', { name: COMMON_CASES });
   await expect(cases).toBeInViewport();
-  const uncovered = await cases.evaluate((button) => {
-    const { x, y, width, height } = button.getBoundingClientRect();
-    return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === button;
-  });
-  expect(uncovered).toBe(true);
+  expect(await isUncovered(cases)).toBe(true);
 });
 
 test('the case box stays on screen while the conversation grows', async ({ page }) => {
@@ -339,4 +344,37 @@ test('the case box stays on screen while the conversation grows', async ({ page 
   }
   await expect(page.getByLabel(CASE_LABEL)).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Consultar' })).toBeInViewport();
+});
+
+test('the searching notice comes into view while the AI answers', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let calls = 0;
+  await page.route(TRIAGE_URL, async (route) => {
+    calls += 1;
+    if (calls > ATTEMPTS.length) await held;
+    return answerTriage(route, { kind: 'fallback', reason: 'busy' });
+  });
+  await openChat(page);
+  for (const text of ATTEMPTS) {
+    await sendCase(page, text);
+    await expect(page.getByRole('log').getByText(text)).toBeVisible();
+  }
+  await sendCase(page, PLAIN_CASE);
+  const searching = page.getByRole('status').filter({ hasText: SEARCHING });
+  await expect(searching).toBeInViewport();
+  expect(await isUncovered(searching)).toBe(true);
+  release();
+});
+
+test('Enter sends the case and Shift+Enter starts a new line', async ({ page }) => {
+  await page.route(TRIAGE_URL, (route) => answerTriage(route, ANSWER));
+  await openChat(page);
+  const box = page.getByLabel(CASE_LABEL);
+  await box.fill(FIRST_LINE);
+  await box.press('Shift+Enter');
+  await box.pressSequentially(SECOND_LINE);
+  await expect(box).toHaveValue(`${FIRST_LINE}\n${SECOND_LINE}`);
+  await box.press('Enter');
+  await expect(page.getByRole('heading', { name: ANSWER_HEADING })).toBeVisible();
 });
