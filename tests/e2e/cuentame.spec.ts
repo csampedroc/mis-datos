@@ -3,7 +3,9 @@ import {
   AI_MARK,
   answerTo,
   COMMON_CASES,
+  FALLBACK_TEXTS,
   FALLBACK_TITLES,
+  type FallbackNext,
   GENERIC_QUESTION,
   GROUNDS_TITLE,
   HOW_IT_WORKS_HREF,
@@ -12,6 +14,7 @@ import {
   RELATED_SUMMARY,
   RESTART,
   SEARCHING,
+  TRY_AGAIN,
   WRITE_LETTER,
 } from '../../src/lib/chat';
 import { LABELS } from '../../src/lib/redact';
@@ -159,26 +162,35 @@ test('the guided options reach a right without asking the AI', async ({ page }) 
   expect(sent).toEqual([]);
 });
 
-const FALLBACKS: [string, (route: Route) => Promise<void>, string][] = [
-  ['the API is down', (route) => route.abort(), FALLBACK_TITLES.unavailable],
+const FALLBACKS: [string, (route: Route) => Promise<void>, string, FallbackNext][] = [
+  ['the API is down', (route) => route.abort(), FALLBACK_TITLES.retry, 'retry'],
   [
     'the API is busy',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'busy' }),
+    FALLBACK_TITLES.retry,
+    'retry',
+  ],
+  [
+    'the daily allowance is spent',
+    (route) => answerTriage(route, { kind: 'fallback', reason: 'budget' }),
     FALLBACK_TITLES.unavailable,
+    'later',
   ],
   [
     'the person reached the consultation limit',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'limit' }),
     FALLBACK_TITLES.limit,
+    'later',
   ],
   [
     'the API rejects the text',
     (route) => answerTriage(route, { kind: 'fallback', reason: 'validation' }),
     FALLBACK_TITLES.unclear,
+    'rephrase',
   ],
 ];
 
-for (const [situation, respond, title] of FALLBACKS) {
+for (const [situation, respond, title, next] of FALLBACKS) {
   test(`when ${situation} the chat says why and offers the common cases`, async ({ page }) => {
     await page.route(TRIAGE_URL, respond);
     await openChat(page);
@@ -186,10 +198,33 @@ for (const [situation, respond, title] of FALLBACKS) {
 
     const log = page.getByRole('log');
     await expect(log.getByRole('heading', { name: title })).toBeVisible();
+    await expect(log.getByText(FALLBACK_TEXTS[next])).toBeVisible();
     await expect(log.getByText(REDACTED_CASE)).toBeVisible();
     await expect(log.getByRole('button', { name: COMMON_CASES })).toBeVisible();
+    await expect(log.getByRole('button', { name: TRY_AGAIN })).toHaveCount(
+      next === 'retry' ? 1 : 0,
+    );
   });
 }
+
+test('trying again after a passing failure resends the same case', async ({ page }) => {
+  const sent: { description: string }[] = [];
+  await page.route(TRIAGE_URL, (route) => {
+    if (route.request().method() !== 'POST') return answerTriage(route, ANSWER);
+    sent.push(route.request().postDataJSON());
+    return sent.length === 1 ? route.abort() : answerTriage(route, ANSWER);
+  });
+  await openChat(page);
+  await sendCase(page);
+  const log = page.getByRole('log');
+  await expect(log.getByRole('button', { name: COMMON_CASES })).toBeVisible();
+  await log.getByRole('button', { name: TRY_AGAIN }).click();
+
+  await expect(page.getByRole('heading', { name: ANSWER_HEADING })).toBeVisible();
+  await expect(log.getByRole('heading', { name: FALLBACK_TITLES.retry })).toHaveCount(0);
+  await expect(log.getByText(REDACTED_CASE)).toHaveCount(1);
+  expect(sent.map(({ description }) => description)).toEqual([REDACTED_CASE, REDACTED_CASE]);
+});
 
 test('the common cases close without a choice when clicking outside them', async ({ page }) => {
   await openChat(page);
@@ -244,7 +279,9 @@ test('an unclear case gets one AI question, sends both texts with it, then the o
   await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeHidden();
 
   await sendCase(page, 'Es el Banco Uno.');
-  await expect(log.getByRole('heading', { name: FALLBACK_TITLES.unclear })).toBeVisible();
+  await expect(log.getByRole('heading', { name: FALLBACK_TITLES.undecided })).toBeVisible();
+  await expect(log.getByText(FALLBACK_TEXTS.more)).toBeVisible();
+  await expect(page.getByLabel(CASE_LABEL)).toBeEditable();
   expect(sent.at(-1)!.description).toBe(
     `${REDACTED_CASE}\n${answerTo(GENERIC_QUESTION, 'Es el Banco Uno.')}`,
   );

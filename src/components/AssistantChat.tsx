@@ -113,6 +113,10 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
     setThanked(false);
     track('ai_submitted');
     add([{ kind: 'said', text: redact(said) }, { kind: 'searching' }]);
+    await consult(sent);
+  };
+
+  const consult = async (sent: string[]) => {
     const asked = chat.current;
     const result = await requestTriage(joinCase(sent), { apiUrl });
     if (asked !== chat.current) return;
@@ -121,6 +125,13 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
       const settled = current.filter((message) => message.kind !== 'searching');
       return [...settled, ...replies(result, settled)];
     });
+  };
+
+  const retry = async () => {
+    track('ai_retry');
+    setFocusId(LATEST_MESSAGE);
+    setMessages((current) => [...current.slice(0, -1), { kind: 'searching' }]);
+    await consult(texts);
   };
 
   const pick = (option: TreeOption) => add(pickOption(option));
@@ -187,6 +198,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 onPick={pick}
                 onToGenerator={toGenerator}
                 onFeedback={feedback}
+                onRetry={retry}
               />
             ))}
           </ol>

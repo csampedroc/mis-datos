@@ -9,17 +9,32 @@ export type ChatMessage =
   | { kind: 'searching' }
   | { kind: 'answer'; answer: Answer }
   | { kind: 'ask'; question: string }
-  | { kind: 'fallback'; title: string };
+  | { kind: 'fallback'; title: string; next: FallbackNext };
 
 export const FALLBACK_TITLES = {
   unclear: 'No pude entender bien tu caso',
+  undecided: 'Todavía no sé qué derecho te sirve',
   unavailable: 'El asistente no está disponible ahora',
+  retry: 'No pude responder esta vez',
   limit: 'Llegaste al límite de consultas por ahora',
 };
-const TITLE_BY_REASON: Partial<Record<FallbackReason, string>> = {
-  validation: FALLBACK_TITLES.unclear,
-  limit: FALLBACK_TITLES.limit,
+export const FALLBACK_TEXTS = {
+  retry: 'Suele ser algo momentáneo. Inténtalo de nuevo o elige el caso que más se parece al tuyo.',
+  rephrase: 'Cuéntalo de otra forma o elige el caso que más se parece al tuyo.',
+  more: 'Cuéntame qué hace la empresa con tus datos y qué quieres que pase, o elige el caso que más se parece al tuyo.',
+  later:
+    'Puedes volver a consultar más tarde. Mientras tanto, elige el caso que más se parece al tuyo.',
 };
+export type FallbackNext = keyof typeof FALLBACK_TEXTS;
+const FALLBACK_BY_REASON: Record<FallbackReason, { title: string; next: FallbackNext }> = {
+  error: { title: FALLBACK_TITLES.retry, next: 'retry' },
+  timeout: { title: FALLBACK_TITLES.retry, next: 'retry' },
+  busy: { title: FALLBACK_TITLES.retry, next: 'retry' },
+  budget: { title: FALLBACK_TITLES.unavailable, next: 'later' },
+  limit: { title: FALLBACK_TITLES.limit, next: 'later' },
+  validation: { title: FALLBACK_TITLES.unclear, next: 'rephrase' },
+};
+export const TRY_AGAIN = 'Intentar de nuevo';
 export const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
 const CASE_SEPARATOR = '\n';
@@ -50,14 +65,11 @@ export function pickOption(option: TreeOption): ChatMessage[] {
 
 /** What the chat answers to a triage result: one AI question at most, then the tree. */
 export function replies(result: TriageResult, before: ChatMessage[]): ChatMessage[] {
-  if (result.kind === 'fallback') {
-    return [
-      { kind: 'fallback', title: TITLE_BY_REASON[result.reason] ?? FALLBACK_TITLES.unavailable },
-    ];
-  }
+  if (result.kind === 'fallback')
+    return [{ kind: 'fallback', ...FALLBACK_BY_REASON[result.reason] }];
   if (result.kind !== 'unclear') return [{ kind: 'answer', answer: result }];
   return before.some((message) => message.kind === 'ask')
-    ? [{ kind: 'fallback', title: FALLBACK_TITLES.unclear }]
+    ? [{ kind: 'fallback', title: FALLBACK_TITLES.undecided, next: 'more' }]
     : [{ kind: 'ask', question: result.clarifying_question ?? GENERIC_QUESTION }];
 }
 

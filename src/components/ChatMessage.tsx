@@ -1,9 +1,12 @@
+import retryIcon from '../assets/icons/rotate-ccw.svg?raw';
 import { track } from '../lib/analytics';
 import {
+  FALLBACK_TEXTS,
   GROUNDS_TITLE,
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
   SEARCHING,
+  TRY_AGAIN,
   WRITE_LETTER,
   type ChatMessage as Message,
 } from '../lib/chat';
@@ -13,6 +16,7 @@ import { companyStepPath, type RightId } from '../lib/rights';
 import type { Citation } from '../lib/triage';
 import AssistantTurn from './AssistantTurn';
 import CommonCases from './CommonCases';
+import Icon from './Icon';
 import RedactedText from './RedactedText';
 
 interface Props {
@@ -26,13 +30,13 @@ interface Props {
   onPick: (option: TreeOption) => void;
   onToGenerator: (right: RightId, suggested: string | null) => void;
   onFeedback: (answer: 'yes' | 'no') => void;
+  onRetry: () => void;
 }
 
 const TEXT = {
   yourRight: 'Te corresponde:',
   outOfScope: 'Esto no parece un caso de protección de datos',
   answerBelow: 'Respóndele abajo, con tus palabras.',
-  retryOrPick: 'Cuéntalo de otra forma o elige el caso que más se parece al tuyo.',
   tellOrPick: 'Cuéntamelo abajo con tus palabras, o mira los casos más comunes.',
   deadline: 'Plazo de respuesta de la empresa:',
   official: 'Leer el texto oficial',
@@ -65,6 +69,7 @@ export default function ChatMessage({
   onPick,
   onToGenerator,
   onFeedback,
+  onRetry,
 }: Props) {
   const nodeOf = (id: string) => nodes.find((node) => node.id === id)!;
   const casesOf = (id: string) =>
@@ -129,8 +134,16 @@ export default function ChatMessage({
     return (
       <AssistantTurn latest={latest}>
         <h2>{message.title}</h2>
-        <p>{TEXT.retryOrPick}</p>
-        {casesOf(START_NODE)}
+        <p>{FALLBACK_TEXTS[message.next]}</p>
+        <div class="fallback-actions">
+          {message.next === 'retry' && latest && (
+            <button type="button" onClick={onRetry}>
+              <Icon svg={retryIcon} />
+              {TRY_AGAIN}
+            </button>
+          )}
+          {casesOf(START_NODE)}
+        </div>
       </AssistantTurn>
     );
   }
