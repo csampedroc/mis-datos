@@ -133,7 +133,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill('Me llaman a diario. Mi cédula es 1710034065.');
   await page.getByRole('button', { name: 'Consultar' }).click();
-  await expect(page.getByRole('heading', { name: FALLBACK_TITLES.unavailable })).toBeVisible();
+  await expect(page.getByRole('heading', { name: FALLBACK_TITLES.retry })).toBeVisible();
   expect(triageBodies.map((body) => JSON.parse(body).description)).toEqual([
     `Me llaman a diario. Mi cédula es ${LABELS.cedula}.`,
   ]);
