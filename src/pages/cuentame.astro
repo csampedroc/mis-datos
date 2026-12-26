@@ -1,5 +1,6 @@
 ---
 import Cuentame from '../components/Cuentame';
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { DEFAULT_API_URL } from '../lib/api-url';
 import { loadContent } from '../lib/content';
@@ -19,14 +20,16 @@ const apiUrl = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
 <Base
   title="Cuéntanos qué pasó"
   description="Describe con tus palabras qué pasó con tus datos y te orientamos sobre el derecho que puedes pedir, con los artículos de la ley."
+  legalNotice
 >
-  <h1>Cuéntanos qué pasó</h1>
-  <p>
-    Escríbelo como se lo contarías a un pana o a alguien de tu familia. Un asistente con
-    inteligencia artificial lee tu caso y te dice qué derecho puedes pedir. Antes de enviarlo verás
-    el texto exacto que sale de tu celular o computadora, sin cédulas, correos ni teléfonos, y no lo
-    guardamos.
-  </p>
+  <PageIntro slot="intro" title="Cuéntanos qué pasó" peep="telling">
+    <p>
+      Escríbelo como se lo contarías a un amigo o a alguien de tu familia. Un asistente con
+      inteligencia artificial lee tu caso y te dice qué derecho puedes pedir. Antes de enviarlo
+      verás el texto exacto que sale de tu celular o computadora, sin cédulas, correos ni teléfonos,
+      y no lo guardamos.
+    </p>
+  </PageIntro>
   <Cuentame
     client:load
     apiUrl={apiUrl}

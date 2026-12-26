@@ -12,6 +12,7 @@ import { buildIcs } from '../lib/ics';
 import { downloadBlob, MIME } from './files';
 import HolidayNotice from './HolidayNotice';
 import Icon from './Icon';
+import Month from './Month';
 
 interface Props {
   rights: {
@@ -118,26 +119,30 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
             <p>
               Plazo: {right.rule.label} ({right.rule.source}).
             </p>
-            <dl class="result-dates">
-              {result.calendar && (
-                <>
-                  <dt>Si son {right.rule.calendar_days} días calendario</dt>
-                  <dd>{formatLongDate(result.calendar)}</dd>
-                </>
-              )}
-              <dt>
-                {result.calendar
-                  ? `Si son ${right.rule.business_days} días hábiles`
-                  : `Días hábiles (${right.rule.business_days})`}
-              </dt>
-              <dd>{formatLongDate(result.business)}</dd>
-              <dt>Fecha prudente para reclamar</dt>
-              <dd class="prudent">{formatLongDate(result.prudent)}</dd>
-            </dl>
+            <div class="deadline">
+              <dl class="result-dates">
+                {result.calendar && (
+                  <>
+                    <dt>Si son {right.rule.calendar_days} días calendario</dt>
+                    <dd>{formatLongDate(result.calendar)}</dd>
+                  </>
+                )}
+                <dt>
+                  {result.calendar
+                    ? `Si son ${right.rule.business_days} días hábiles`
+                    : `Días hábiles (${right.rule.business_days})`}
+                </dt>
+                <dd>{formatLongDate(result.business)}</dd>
+                <dt>Antes de reclamar, espera hasta el</dt>
+                <dd class="prudent">{formatLongDate(result.prudent)}</dd>
+              </dl>
+              <Month iso={result.prudent} />
+            </div>
             {result.calendar && (
               <p>
                 {right.rule.note} La empresa podría estar en falta desde el{' '}
-                {formatLongDate(result.earliest)}.
+                {formatLongDate(result.earliest)}, pero te sugerimos esperar hasta la fecha más
+                tardía para que no te digan que reclamaste antes de tiempo.
               </p>
             )}
             <HolidayNotice years={pendingYears} />
@@ -159,7 +164,7 @@ export default function DeadlineCalculator({ rights, holidays, loadedHolidayYear
               <Icon svg={calendarIcon} />
               Añadir a mi calendario (.ics)
             </button>
-            <p class="hint">El aviso llega un día antes de la fecha prudente.</p>
+            <p class="hint">El aviso te llega un día antes de esa fecha.</p>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import copyIcon from '../../assets/icons/copy.svg?raw';
+import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import {
   CHANNEL_LABELS,
@@ -9,6 +10,7 @@ import {
   LINKED_CHANNELS,
   SECTOR_LABELS,
 } from '../../lib/companies';
+import { CONTACT_EMAIL } from '../../lib/contact';
 import { loadContent } from '../../lib/content';
 import { formatLongDate } from '../../lib/dates';
 
@@ -17,7 +19,6 @@ export async function getStaticPaths() {
   return companies.map(({ data }) => ({ params: { slug: data.slug }, props: { company: data } }));
 }
 
-const CORRECTIONS_EMAIL = 'hola@misdatos.ec';
 const STATUS_NOTICES = {
   needs_review:
     'Este canal aún no ha sido revisado por una persona. Confírmalo en el aviso de privacidad de la empresa antes de enviar tu solicitud.',
@@ -41,10 +42,11 @@ const jsonLd = companyJsonLd(company, pageUrl, new URL('/empresas', Astro.site))
   description={`Canal oficial para pedir, corregir o borrar tus datos personales en ${company.name}, y cómo generar tu solicitud gratis según la LOPDP de Ecuador.`}
   jsonLd={jsonLd}
 >
-  <p class="hint">
-    <a href="/empresas">Empresas</a> · {SECTOR_LABELS[company.sector]}
-  </p>
-  <h1>Cómo pedir tus datos a {company.name}</h1>
+  <PageIntro slot="intro" title={`Cómo pedir tus datos a ${company.name}`}>
+    <p class="hint" slot="before">
+      <a href="/empresas">Empresas</a> · {SECTOR_LABELS[company.sector]}
+    </p>
+  </PageIntro>
   {status !== 'verified' && (
     <div class="notice notice-draft" role="note">
       <p>{STATUS_NOTICES[status]}</p>
@@ -116,7 +118,7 @@ const jsonLd = companyJsonLd(company, pageUrl, new URL('/empresas', Astro.site))
   </p>
   <p class="hint">
     ¿Trabajas en esta empresa y hay un error? Escríbenos a{' '}
-    <a href={`mailto:${CORRECTIONS_EMAIL}`}>{CORRECTIONS_EMAIL}</a>
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
   </p>
 </Base>
 

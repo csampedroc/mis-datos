@@ -20,6 +20,37 @@ export function todayIso(now = new Date()): string {
   return toIsoDate(local);
 }
 
+const WEEK_LENGTH = 7;
+const MONDAY_SHIFT = 6;
+
+/** The month of a date up to the week after it, as Monday-first cells; null pads the first week. */
+export function monthThroughNextWeek(iso: string): (number | null)[] {
+  const date = parseIsoDate(iso);
+  const [year, month] = [date.getUTCFullYear(), date.getUTCMonth()];
+  const padding = (new Date(Date.UTC(year, month, 1)).getUTCDay() + MONDAY_SHIFT) % WEEK_LENGTH;
+  const monthLength = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const weeks = Math.ceil((padding + date.getUTCDate()) / WEEK_LENGTH) + 1;
+  const lastDay = Math.min(weeks * WEEK_LENGTH - padding, monthLength);
+  return [
+    ...Array<null>(padding).fill(null),
+    ...Array.from({ length: lastDay }, (_, index) => index + 1),
+  ];
+}
+
+export function formatDayMonth(iso: string): string {
+  return new Intl.DateTimeFormat('es-EC', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(parseIsoDate(iso));
+}
+
+export function formatMonth(iso: string): string {
+  const date = parseIsoDate(iso);
+  const month = new Intl.DateTimeFormat('es-EC', { month: 'long', timeZone: 'UTC' }).format(date);
+  return `${month} ${date.getUTCFullYear()}`;
+}
+
 export function formatLongDate(iso: string): string {
   return new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'UTC' }).format(
     parseIsoDate(iso),

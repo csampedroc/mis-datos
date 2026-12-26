@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
 import type { RightId } from '../../lib/rights';
@@ -34,32 +35,30 @@ const { rights } = await loadContent();
   description="Guías sencillas de los derechos de acceso, rectificación, eliminación, oposición, portabilidad y suspensión según la LOPDP de Ecuador."
   wide
 >
-  <h1>Tus derechos sobre tus datos personales</h1>
-  <p>
-    Elige qué quieres que haga la empresa con tus datos. ¿No sabes cuál te toca?{' '}
-    <a href="/cuentame">Cuéntalo con tus palabras</a> o{' '}
-    <a href="/asistente">responde unas preguntas</a>.
-  </p>
-  <ul class="right-grid">
+  <PageIntro slot="intro" title="Tus derechos sobre tus datos personales">
+    <p>
+      Elige qué quieres que haga la empresa con tus datos. ¿No sabes cuál te toca?{' '}
+      <a href="/cuentame">Cuéntalo con tus palabras</a> o{' '}
+      <a href="/asistente">responde unas preguntas</a>.
+    </p>
+  </PageIntro>
+  <ul class="rights">
     {rights.map(({ data }) => (
-      <li class="right-card">
-        <div class="right-paper">
-          <p class="right-label">Tu solicitud dirá</p>
-          <p class="right-request">{requests[data.id]}</p>
-        </div>
-        <div class="right-caption">
-          <h2>
-            <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
-            {VERBS[data.id]}
-          </h2>
-          <a class="right-create" href={`/solicitud/${data.id}`}>
-            Crear la solicitud <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <p class="right-law">
-          <a href={`/derechos/${data.id}`}>{data.title}</a> ·{' '}
-          <span class="right-article">{data.article}</span>
+      <li class="right-row">
+        <span class="right-icon" aria-hidden="true" set:html={iconFor(data.id)} />
+        <h2>{VERBS[data.id]}</h2>
+        <p class="right-request">
+          <span>{requests[data.id]}</span>
         </p>
+        <div>
+          <a class="right-create" href={`/solicitud/${data.id}`}>
+            Crear la solicitud
+          </a>
+          <p class="right-law">
+            <a href={`/derechos/${data.id}`}>{data.title}</a>,{' '}
+            <span class="right-article">{data.article}</span>
+          </p>
+        </div>
       </li>
     ))}
   </ul>

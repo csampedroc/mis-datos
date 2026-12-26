@@ -66,6 +66,11 @@ test('the helper waits for every answer before writing', async ({ page }) => {
   await expect(page.getByTestId('filing-reasons')).toHaveCount(0);
 });
 
+test('the helper suggests the companies of the directory', async ({ page }) => {
+  const list = await page.getByLabel('Nombre de la empresa').getAttribute('list');
+  await expect(page.locator(`datalist[id="${list}"] option[value="Claro"]`)).toHaveCount(1);
+});
+
 const ACRONYMS = [
   ['SPDP', 'Superintendencia de Protección de Datos Personales'],
   ['LOPDP', 'Ley Orgánica de Protección de Datos Personales'],

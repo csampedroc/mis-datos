@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Sources from '../../components/Sources.astro';
+import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
 
@@ -40,10 +41,11 @@ const jsonLd = {
 ---
 
 <Base title={data.seo_title} description={data.description} jsonLd={jsonLd}>
-  <h1>{data.title}</h1>
-  <p>
-    <strong>{data.summary}</strong> <span class="hint">({data.article})</span>
-  </p>
+  <PageIntro slot="intro" title={data.title}>
+    <p>
+      <strong>{data.summary}</strong> <span class="hint">({data.article})</span>
+    </p>
+  </PageIntro>
   <h2>Cuándo usarlo</h2>
   <ul>
     {data.when_to_use.map((item) => (

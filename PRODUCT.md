@@ -36,7 +36,7 @@ Read on a phone, often in a hurry or annoyed, sometimes with a relative beside t
 - The name is the question: "¿Y mis datos?" is what a confused person says, and the page answers it.
 - Voice in layers: combative only in the hook (headline, situations), close and plain everywhere else (tú, short sentences, no jargon), formal only in the legal evidence (articles, letters).
 - Real situations in people's own words, including colloquial Ecuadorian Spanish, show the problem before any explanation.
-- Ecuadorian warmth ("pana", "mijo", "tranqui") lives in the hook, the situations and short reassurances, a touch per screen, never in forms, errors, letters or legal text. "Mijo/mija" is used between friends and family, so it appears inside quotes; the site's own voice uses "pana", which works for any reader.
+- Ecuadorian warmth ("mijo", "tranqui") lives in the hook, the situations and short reassurances, a touch per screen, never in forms, errors, letters or legal text. "Mijo/mija" is used between friends and family, so it appears inside quotes, once per page at most. The site's own voice does not use "pana": it reads as forced.
 
 ## Evidence on Hand
 

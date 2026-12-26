@@ -1,5 +1,6 @@
 ---
 import ResponseChecker from '../components/ResponseChecker';
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { CLARIFICATION_RULE_ID, loadCalculatorContent } from '../lib/content';
 
@@ -12,11 +13,12 @@ if (!company_business_days) throw new Error(`${CLARIFICATION_RULE_ID} needs comp
   title="¿La empresa respondió a tiempo? Revisa su respuesta"
   description="Revisa con las fechas de tu solicitud si la empresa respondió en plazo o pidió aclaración en el término del Reglamento de la LOPDP. Todo se calcula en tu navegador."
 >
-  <h1>¿La empresa respondió a tiempo?</h1>
-  <p>
-    Indica las fechas de tu solicitud y de la respuesta. Las fechas se revisan en tu navegador y no
-    se envían a ningún servidor.
-  </p>
+  <PageIntro slot="intro" title="¿La empresa respondió a tiempo?" peep="waiting">
+    <p>
+      Indica las fechas de tu solicitud y de la respuesta. Las fechas se revisan en tu navegador y
+      no se envían a ningún servidor.
+    </p>
+  </PageIntro>
   <ResponseChecker
     client:load
     rights={rights}

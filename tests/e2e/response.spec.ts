@@ -54,9 +54,7 @@ test('a late and repeated clarification shows both findings', async ({ page }) =
 test('no answer after the prudent date points to the complaint', async ({ page }) => {
   await fillDates(page, '2026-12-01');
   await page.getByRole('button', { name: REVIEW }).click();
-  await expect(
-    page.getByText(/Ya pasó la fecha prudente \(16 de diciembre de 2026\)/),
-  ).toBeVisible();
+  await expect(page.getByText(/El plazo terminó el 16 de diciembre de 2026/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cómo reclamar' })).toHaveAttribute(
     'href',
     '/reclamar',
