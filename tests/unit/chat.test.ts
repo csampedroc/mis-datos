@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHAT_START,
+  ANSWER_LABEL,
+  answerTo,
   FALLBACK_TITLES,
   GENERIC_QUESTION,
   joinCase,
   pickOption,
+  QUESTION_LABEL,
   reachedRight,
   replies,
   roomLeft,
@@ -82,6 +85,14 @@ describe('replies', () => {
 describe('joinCase', () => {
   it('joins every text the person wrote', () => {
     expect(joinCase(['Me llaman.', 'Es un banco.'])).toBe('Me llaman.\nEs un banco.');
+  });
+});
+
+describe('answerTo', () => {
+  it('keeps the AI question with the answer so the thread survives', () => {
+    expect(answerTo(GENERIC_QUESTION, 'Es un banco.')).toBe(
+      `${QUESTION_LABEL} ${GENERIC_QUESTION}\n${ANSWER_LABEL} Es un banco.`,
+    );
   });
 });
 

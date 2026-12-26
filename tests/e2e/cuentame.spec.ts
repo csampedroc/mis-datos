@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import {
   AI_MARK,
+  answerTo,
   COMMON_CASES,
   FALLBACK_TITLES,
   GENERIC_QUESTION,
@@ -207,7 +208,7 @@ test('the next example is offered only while the text is empty', async ({ page }
   await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeHidden();
 });
 
-test('an unclear case gets one AI question, sends both texts, then the options', async ({
+test('an unclear case gets one AI question, sends both texts with it, then the options', async ({
   page,
 }) => {
   const unclear = {
@@ -235,7 +236,9 @@ test('an unclear case gets one AI question, sends both texts, then the options',
 
   await sendCase(page, 'Es el Banco Uno.');
   await expect(log.getByRole('heading', { name: FALLBACK_TITLES.unclear })).toBeVisible();
-  expect(sent.at(-1)!.description).toBe(`${REDACTED_CASE}\nEs el Banco Uno.`);
+  expect(sent.at(-1)!.description).toBe(
+    `${REDACTED_CASE}\n${answerTo(GENERIC_QUESTION, 'Es el Banco Uno.')}`,
+  );
 });
 
 test('the old guided questions page opens the chat', async ({ page }) => {
