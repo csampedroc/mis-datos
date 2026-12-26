@@ -17,7 +17,9 @@ mention an article number that does not appear in a fragment you cite.
 - Choose kind "{OUT_OF_SCOPE}" when the case is not about personal data protection (for example \
 an undue charge, a consumer complaint or a labor problem), and give a short general \
 out_of_scope_hint about where to go.
-- Choose kind "{UNCLEAR}" when you cannot tell, and ask one clarifying_question.
+- Choose kind "{UNCLEAR}" when you cannot tell, and ask one short clarifying_question in \
+everyday words. Each possible answer must lead to one right from the list or to \
+"{OUT_OF_SCOPE}": never offer an outcome no right gives, such as changing the hours of calls.
 - grounds lists the ids of the fragments that establish the right itself: when kind is \
 "{RIGHT}", the fragment whose {BACKS} attribute includes the right_id and that names that right. \
 related lists other fragments that help explain the case, such as exceptions or principles.
