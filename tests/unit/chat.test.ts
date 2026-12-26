@@ -28,14 +28,14 @@ const ASKED: ChatMessage[] = [{ kind: 'ask', question: '¿Qué pasó?' }];
 describe('pickOption', () => {
   it.each([
     [
-      { label: 'Que dejen de usarlos', next: 'stop_using' },
+      { label: 'Que dejen de usarlos', icon: 'calls' as const, next: 'stop_using' },
       [
         { kind: 'said', text: 'Que dejen de usarlos' },
         { kind: 'question', node: 'stop_using' },
       ],
     ],
     [
-      { label: 'Que borren mis datos', right: 'eliminacion' as const },
+      { label: 'Que borren mis datos', icon: 'delete' as const, right: 'eliminacion' as const },
       [
         { kind: 'said', text: 'Que borren mis datos' },
         { kind: 'right', right: 'eliminacion' },

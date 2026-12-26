@@ -4,10 +4,12 @@ export const MIN_OPTIONS = 2;
 export const START_NODE = 'start';
 export const MAX_QUESTIONS = 2;
 
+export const CASE_ICONS = ['calls', 'look', 'fix', 'delete', 'pause', 'move', 'complain'] as const;
+export type CaseIcon = (typeof CASE_ICONS)[number];
+
+type Case = { label: string; icon: CaseIcon };
 export type TreeOption =
-  | { label: string; next: string }
-  | { label: string; right: RightId }
-  | { label: string; href: string };
+  (Case & { next: string }) | (Case & { right: RightId }) | (Case & { href: string });
 
 export interface TreeNode {
   id: string;
