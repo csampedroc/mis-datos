@@ -3,6 +3,7 @@ import {
   GROUNDS_TITLE,
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
+  SEARCHING,
   WRITE_LETTER,
   type ChatMessage as Message,
 } from '../lib/chat';
@@ -29,7 +30,6 @@ interface Props {
 
 const TEXT = {
   yourRight: 'Te corresponde:',
-  searching: 'Buscando en la ley…',
   outOfScope: 'Esto no parece un caso de protección de datos',
   answerBelow: 'Respóndele abajo, con tus palabras.',
   retryOrPick: 'Cuéntalo de otra forma o elige el caso que más se parece al tuyo.',
@@ -87,9 +87,12 @@ export default function ChatMessage({
   }
   if (message.kind === 'searching') {
     return (
-      <AssistantTurn>
-        <p role="status" class="searching">
-          {TEXT.searching}
+      <AssistantTurn ai latest={latest}>
+        <p role="status" class="typing">
+          <span class="visually-hidden">{SEARCHING}</span>
+          <span class="typing-dot" aria-hidden="true" />
+          <span class="typing-dot" aria-hidden="true" />
+          <span class="typing-dot" aria-hidden="true" />
         </p>
       </AssistantTurn>
     );
