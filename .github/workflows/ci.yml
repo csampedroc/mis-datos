@@ -76,7 +76,7 @@ jobs:
 
   lighthouse:
     needs: scope
-    if: needs.scope.outputs.site == 'true'
+    if: github.event_name == 'pull_request' && needs.scope.outputs.site == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
