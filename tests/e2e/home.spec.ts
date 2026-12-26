@@ -20,7 +20,7 @@ const STYLED_PAGES = [
   '/derechos/eliminacion',
   '/solicitud/oposicion',
   '/solicitud/oposicion/empresa',
-  '/plazos',
+  '/respuesta',
   '/reclamar',
   '/cedula',
   '/empresas',

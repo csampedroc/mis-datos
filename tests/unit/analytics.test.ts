@@ -10,7 +10,6 @@ describe('sanitizeEvent', () => {
       { right: 'oposicion_acceso', output: 'share' },
       { right: 'oposicion_acceso', output: 'share' },
     ],
-    ['deadline_calculated', {}, {}],
     ['letter_sent', {}, {}],
     [
       'ai_result',

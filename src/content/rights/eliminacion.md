@@ -28,7 +28,7 @@ reviewed_at: null
 
 La empresa debe responder en un «plazo de quince (15) días» y el trámite es **gratuito** (art. 15 LOPDP).
 
-Además, el art. 62 de la LOPDP le da un «término» de diez (10) días para «contestar afirmativa o negativamente, notificar y ejecutar lo que corresponda». Lo más probable es que los 15 días se cuenten en días calendario y los 10 días en días hábiles, pero **es una interpretación pendiente de confirmar** con la SPDP o un abogado. Usa la [calculadora de plazos](/plazos) para ver las dos fechas.
+Además, el art. 62 de la LOPDP le da un «término» de diez (10) días para «contestar afirmativa o negativamente, notificar y ejecutar lo que corresponda». Lo más probable es que los 15 días se cuenten en días calendario y los 10 días en días hábiles, pero **es una interpretación pendiente de confirmar** con la SPDP o un abogado. Cuando termines tu carta, te mostramos hasta qué fecha esperar.
 
 ## Cuándo procede
 
@@ -44,7 +44,7 @@ Según el art. 15 de la LOPDP, puedes pedir la eliminación cuando (resumen):
 
 ## Excepciones
 
-Según el art. 18 de la LOPDP, no proceden la rectificación, actualización, eliminación, oposición, anulación ni portabilidad en estos casos (resumen; consulta el [texto oficial](https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales)):
+Según el art. 18 de la LOPDP, no proceden la rectificación, actualización, eliminación, oposición, anulación ni portabilidad en estos casos (resumen; consulta el <a href="https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales" target="_blank" rel="noopener noreferrer">texto oficial</a>):
 
 1. Si el solicitante no es el titular o su representante legal no está debidamente acreditado.
 2. Cuando los datos son necesarios para cumplir una obligación legal o contractual.

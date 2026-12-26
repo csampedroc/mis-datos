@@ -1,12 +1,10 @@
 ---
-import FactNote from '../../components/FactNote.astro';
 import LetterForm from '../../components/LetterForm';
 import PageIntro from '../../components/PageIntro.astro';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { toDirectoryEntry } from '../../lib/companies';
 import { CLARIFICATION_RULE_ID, loadContent } from '../../lib/content';
-import { LETTER_FACTS } from '../../lib/facts';
 
 export async function getStaticPaths() {
   const { rights, templates, deadlines, holidays } = await loadContent();
@@ -29,7 +27,6 @@ export async function getStaticPaths() {
 }
 
 const { guide, template, clarificationNotice, rule, holidays } = Astro.props;
-const fact = LETTER_FACTS[guide.id];
 const companies = (await getCollection('companies')).map(({ data }) => toDirectoryEntry(data));
 ---
 
@@ -46,7 +43,6 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
     </p>
     <p class="hint">Lo que escribas se queda en tu dispositivo y se borra al cerrar la pestaña.</p>
   </PageIntro>
-  {fact && <FactNote fact={fact} />}
   <LetterForm
     client:load
     rightId={guide.id}

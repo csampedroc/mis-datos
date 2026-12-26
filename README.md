@@ -48,14 +48,14 @@ pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-| Command                                                             | What it does                                                                                            |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm build`                                                        | Builds to `dist/` and writes the CSP into `dist/_headers`                                               |
-| `pnpm check`                                                        | Type-checks Astro and TypeScript files                                                                  |
-| `pnpm lint`                                                         | ESLint                                                                                                  |
-| `pnpm test` / `pnpm test:coverage`                                  | Unit tests (coverage of `src/lib/` must stay ≥ 85 %)                                                    |
-| `pnpm test:e2e`                                                     | Playwright on mobile and desktop, against `dist/` served with the real headers (run `pnpm build` first) |
-| `pnpm exec lhci autorun --collect.url=http://localhost:4330/plazos` | Lighthouse CI on mobile for the given pages (run `pnpm build` first; repeat `--collect.url` per page)   |
+| Command                                                                | What it does                                                                                            |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                                           | Builds to `dist/` and writes the CSP into `dist/_headers`                                               |
+| `pnpm check`                                                           | Type-checks Astro and TypeScript files                                                                  |
+| `pnpm lint`                                                            | ESLint                                                                                                  |
+| `pnpm test` / `pnpm test:coverage`                                     | Unit tests (coverage of `src/lib/` must stay ≥ 85 %)                                                    |
+| `pnpm test:e2e`                                                        | Playwright on mobile and desktop, against `dist/` served with the real headers (run `pnpm build` first) |
+| `pnpm exec lhci autorun --collect.url=http://localhost:4330/respuesta` | Lighthouse CI on mobile for the given pages (run `pnpm build` first; repeat `--collect.url` per page)   |
 
 ## Where things live
 

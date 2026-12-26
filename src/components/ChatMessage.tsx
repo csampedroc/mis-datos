@@ -1,17 +1,25 @@
-import sparklesIcon from '../assets/icons/sparkles.svg?raw';
+import retryIcon from '../assets/icons/rotate-ccw.svg?raw';
+import noIcon from '../assets/icons/thumbs-down.svg?raw';
+import yesIcon from '../assets/icons/thumbs-up.svg?raw';
 import { track } from '../lib/analytics';
 import {
-  AI_MARK,
+  FALLBACK_TEXTS,
+  FEEDBACK,
   GROUNDS_TITLE,
+  OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
+  SEARCHING,
+  TRY_AGAIN,
   WRITE_LETTER,
   type ChatMessage as Message,
 } from '../lib/chat';
 import { START_NODE, type TreeNode, type TreeOption } from '../lib/decision-tree';
+import { EXTERNAL_LINK } from '../lib/external-link';
 import { companyStepPath, type RightId } from '../lib/rights';
 import type { Citation } from '../lib/triage';
+import AssistantTurn from './AssistantTurn';
+import CommonCases from './CommonCases';
 import Icon from './Icon';
-import OptionList from './OptionList';
 import RedactedText from './RedactedText';
 
 interface Props {
@@ -25,21 +33,17 @@ interface Props {
   onPick: (option: TreeOption) => void;
   onToGenerator: (right: RightId, suggested: string | null) => void;
   onFeedback: (answer: 'yes' | 'no') => void;
+  onRetry: () => void;
 }
 
-export const LATEST_MESSAGE = 'latest-message';
 const TEXT = {
   yourRight: 'Te corresponde:',
-  searching: 'Buscando en la ley…',
   outOfScope: 'Esto no parece un caso de protección de datos',
   answerBelow: 'Respóndele abajo, con tus palabras.',
-  pickOne: 'Elige una opción y te llevamos a tu solicitud.',
+  tellOrPick: 'Cuéntamelo abajo con tus palabras, o mira los casos más comunes.',
   deadline: 'Plazo de respuesta de la empresa:',
-  calculate: 'Calcula la fecha',
   official: 'Leer el texto oficial',
   helped: '¿Te sirvió?',
-  yes: 'Sí',
-  no: 'No',
   thanks: 'Gracias por contarnos.',
 };
 
@@ -48,16 +52,10 @@ function cite(citation: Citation) {
     <details key={citation.chunk_id}>
       <summary>{citation.article ?? citation.title}</summary>
       <p>{citation.excerpt}</p>
-      <a href={citation.url}>{TEXT.official}</a>
+      <a href={citation.url} {...EXTERNAL_LINK}>
+        {TEXT.official}
+      </a>
     </details>
-  );
-}
-
-function AiMark() {
-  return (
-    <span class="ai-mark" role="img" aria-label={AI_MARK}>
-      <Icon svg={sparklesIcon} />
-    </span>
   );
 }
 
@@ -72,11 +70,11 @@ export default function ChatMessage({
   onPick,
   onToGenerator,
   onFeedback,
+  onRetry,
 }: Props) {
   const nodeOf = (id: string) => nodes.find((node) => node.id === id)!;
-  const optionsOf = (id: string) =>
-    latest && <OptionList options={nodeOf(id).options} onPick={onPick} />;
-  const focus = latest ? { id: LATEST_MESSAGE, tabIndex: -1 } : {};
+  const casesOf = (id: string) =>
+    latest && <CommonCases options={nodeOf(id).options} onPick={onPick} />;
 
   const writeLetter = (right: RightId, onClick: () => void) => (
     <a class="button" href={companyStepPath(right)} onClick={onClick}>
@@ -86,8 +84,8 @@ export default function ChatMessage({
 
   if (message.kind === 'said') {
     return (
-      <li class="msg msg-person">
-        <p>
+      <li class="turn turn-person">
+        <p class="msg msg-person">
           <RedactedText text={message.text} />
         </p>
       </li>
@@ -95,56 +93,66 @@ export default function ChatMessage({
   }
   if (message.kind === 'searching') {
     return (
-      <li class="msg">
-        <p role="status" class="searching">
-          {TEXT.searching}
+      <AssistantTurn ai latest={latest}>
+        <p role="status" class="typing">
+          <span class="visually-hidden">{SEARCHING}</span>
+          <span class="typing-dot" aria-hidden="true" />
+          <span class="typing-dot" aria-hidden="true" />
+          <span class="typing-dot" aria-hidden="true" />
         </p>
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'question') {
     const node = nodeOf(message.node);
     return (
-      <li class="msg" {...focus}>
+      <AssistantTurn latest={latest}>
         <p class="msg-title">{node.text}</p>
-        {optionsOf(node.id)}
-      </li>
+        <p>{TEXT.tellOrPick}</p>
+        {casesOf(node.id)}
+      </AssistantTurn>
     );
   }
   if (message.kind === 'right') {
     return (
-      <li class="msg" {...focus}>
+      <AssistantTurn latest={latest}>
         <h2>
           {TEXT.yourRight} {rightTitles[message.right]}
         </h2>
         {writeLetter(message.right, () => track('assistant_result', { right: message.right }))}
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'ask') {
     return (
-      <li class="msg msg-ai" {...focus}>
-        <AiMark />
+      <AssistantTurn ai latest={latest}>
         <p class="msg-title">{message.question}</p>
         <p class="hint">{TEXT.answerBelow}</p>
-      </li>
+      </AssistantTurn>
     );
   }
   if (message.kind === 'fallback') {
     return (
-      <li class="msg" {...focus}>
+      <AssistantTurn latest={latest}>
         <h2>{message.title}</h2>
-        <p>{TEXT.pickOne}</p>
-        {optionsOf(START_NODE)}
-      </li>
+        <p>{FALLBACK_TEXTS[message.next]}</p>
+        <div class="fallback-actions">
+          {message.next === 'retry' && latest && (
+            <button type="button" onClick={onRetry}>
+              <Icon svg={retryIcon} />
+              {TRY_AGAIN}
+            </button>
+          )}
+          {casesOf(START_NODE)}
+        </div>
+      </AssistantTurn>
     );
   }
 
   const { answer } = message;
   const right = answer.kind === 'right' ? answer.right_id : null;
   return (
-    <li class="msg msg-ai" {...focus}>
-      <AiMark />
+    <AssistantTurn ai latest={latest}>
       {right ? (
         <>
           <h2>
@@ -163,8 +171,7 @@ export default function ChatMessage({
           )}
           {deadlineLabels[right] && (
             <p>
-              {TEXT.deadline} {deadlineLabels[right]}.{' '}
-              <a href={`/plazos?derecho=${right}`}>{TEXT.calculate}</a>.
+              {TEXT.deadline} {deadlineLabels[right]}.
             </p>
           )}
           <div class="actions">
@@ -174,24 +181,35 @@ export default function ChatMessage({
       ) : (
         <>
           <h2>{TEXT.outOfScope}</h2>
-          <p>{answer.out_of_scope_hint ?? answer.explanation}</p>
-          {optionsOf(START_NODE)}
+          <p>{OUT_OF_SCOPE_TEXT}</p>
+          {casesOf(START_NODE)}
         </>
       )}
       {latest &&
+        right &&
         (thanked ? (
           <p role="status">{TEXT.thanks}</p>
         ) : (
-          <div class="actions">
+          <div class="actions feedback">
             <span>{TEXT.helped}</span>
-            <button type="button" class="secondary" onClick={() => onFeedback('yes')}>
-              {TEXT.yes}
+            <button
+              type="button"
+              class="secondary feedback-button"
+              aria-label={FEEDBACK.yes}
+              onClick={() => onFeedback('yes')}
+            >
+              <Icon svg={yesIcon} />
             </button>
-            <button type="button" class="secondary" onClick={() => onFeedback('no')}>
-              {TEXT.no}
+            <button
+              type="button"
+              class="secondary feedback-button"
+              aria-label={FEEDBACK.no}
+              onClick={() => onFeedback('no')}
+            >
+              <Icon svg={noIcon} />
             </button>
           </div>
         ))}
-    </li>
+    </AssistantTurn>
   );
 }

@@ -1,3 +1,4 @@
+import { EXTERNAL_LINK } from '../lib/external-link';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import downloadIcon from '../assets/icons/download.svg?raw';
 import copyIcon from '../assets/icons/copy.svg?raw';
@@ -8,7 +9,14 @@ import { COMPANY_PARAM, type DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
 import { findByName, recipientFor } from '../lib/directory';
-import { ACCESS_ON, buildMailto, correctionRequest, hasGap, SIGNATURE_MARK } from '../lib/letter';
+import {
+  ACCESS_ON,
+  buildMailto,
+  correctionRequest,
+  hasGap,
+  RECIPIENT_TEXT,
+  SIGNATURE_MARK,
+} from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
 import { fillTemplate } from '../lib/template';
@@ -46,10 +54,6 @@ const SEND_TEXT = {
   webForm:
     'Esta empresa recibe solicitudes por formulario: copia el texto de tu carta y adjunta el PDF allí.',
   openForm: 'Abrir el formulario de',
-  companyEmail: 'Correo de protección de datos de la empresa (opcional)',
-  findIt: 'Búscalo en el',
-  directory: 'directorio de empresas',
-  orPolicy: 'o en la política de privacidad de la empresa.',
   share: 'Enviar desde mi correo',
   downloadLetter: 'Descargar la carta',
   openMail: 'Abrir mi correo',
@@ -169,6 +173,9 @@ export default function LetterForm({
   });
 
   const company = findByName(companies, form.company_name);
+  const takesForm = company?.channel.type === 'web_form';
+  const listedEmail = company?.channel.type === 'email';
+  const fromDirectory = listedEmail && form.company_email === company.channel.value;
   const update = ({ company_name, ...changes }: Partial<FormState>) => {
     const next = { ...form, ...changes };
     setForm(company_name === undefined ? next : rename(next, company_name));
@@ -371,7 +378,7 @@ export default function LetterForm({
           {company?.channel.type === 'web_form' && (
             <p>
               {SEND_TEXT.webForm}{' '}
-              <a href={company.channel.value} rel="noopener">
+              <a href={company.channel.value} {...EXTERNAL_LINK}>
                 {SEND_TEXT.openForm} {company.name}
               </a>
             </p>
@@ -383,28 +390,32 @@ export default function LetterForm({
               ))}
             </ul>
           )}
-          <div class="field">
-            <label for="f-company_email">{SEND_TEXT.companyEmail}</label>
-            <p class="hint" id="h-company_email">
-              {SEND_TEXT.findIt} <a href="/empresas">{SEND_TEXT.directory}</a> {SEND_TEXT.orPolicy}
-            </p>
-            <input
-              id="f-company_email"
-              type="email"
-              inputMode="email"
-              value={form.company_email}
-              onInput={set('company_email')}
-              aria-invalid={errors.company_email ? 'true' : undefined}
-              aria-describedby={
-                errors.company_email ? 'h-company_email e-company_email' : 'h-company_email'
-              }
-            />
-            {errors.company_email && (
-              <p class="error" id="e-company_email">
-                {errors.company_email}
+          {!takesForm && (
+            <div class="field">
+              <label for="f-company_email">
+                {listedEmail ? RECIPIENT_TEXT.listedLabel : RECIPIENT_TEXT.unlistedLabel}
+              </label>
+              <p class="hint" id="h-company_email">
+                {fromDirectory ? RECIPIENT_TEXT.listedHint : RECIPIENT_TEXT.unlistedHint}
               </p>
-            )}
-          </div>
+              <input
+                id="f-company_email"
+                type="email"
+                inputMode="email"
+                value={form.company_email}
+                onInput={set('company_email')}
+                aria-invalid={errors.company_email ? 'true' : undefined}
+                aria-describedby={
+                  errors.company_email ? 'h-company_email e-company_email' : 'h-company_email'
+                }
+              />
+              {errors.company_email && (
+                <p class="error" id="e-company_email">
+                  {errors.company_email}
+                </p>
+              )}
+            </div>
+          )}
           {form.company_email.trim() && (
             <p>
               {SEND_TEXT.goesTo} <strong>{form.company_email.trim()}</strong>{' '}

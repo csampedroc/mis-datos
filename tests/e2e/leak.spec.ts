@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { FALLBACK_TITLES } from '../../src/lib/chat';
-import { DONE_TEXT } from '../../src/lib/letter';
+import { DONE_TEXT, RECIPIENT_TEXT } from '../../src/lib/letter';
 import { PDFDocument } from 'pdf-lib';
 import { LABELS } from '../../src/lib/redact';
 import {
@@ -62,7 +62,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     company: 'ZZTESTEMPRESA',
     text: 'ZZTESTTEXTO',
   });
-  await page.getByLabel(/Correo de protección de datos/).fill('zztesttexto@example.com');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('zztesttexto@example.com');
   await page.getByRole('button', { name: 'Firmar la carta' }).click();
   const canvas = page.getByRole('img', { name: /dibujar tu firma/ });
   await canvas.scrollIntoViewIfNeeded();
@@ -85,16 +85,13 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     .getByRole('link', { name: 'Abrir mi correo' })
     .evaluate((a) => a.dispatchEvent(new MouseEvent('click', { cancelable: true })));
 
-  await page.goto('/plazos?derecho=oposicion&fecha=2026-12-24');
+  await page.goto('/respuesta');
   await waitForHydration(page);
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click();
-  await page.getByLabel(/Nombre de la empresa/).fill('ZZTESTEMPRESA');
-  await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: /Añadir a mi calendario/ }).click(),
-  ]);
-  await page.getByLabel('Fecha en que la empresa te pidió aclarar').fill('2026-12-24');
-  await page.getByRole('button', { name: 'Calcular mi plazo' }).click();
+  await page.getByLabel('Fecha en que enviaste la solicitud').fill('2026-12-18');
+  await page.getByLabel('La empresa ya respondió').check();
+  await page.getByLabel('Fecha de la respuesta').fill('2026-12-21');
+  await page.getByLabel('En su respuesta me pidió aclarar o completar la solicitud').check();
+  await page.getByRole('button', { name: 'Revisar las fechas' }).click();
   await page.getByLabel('Empresa que te pidió aclarar (opcional)').fill('ZZTESTEMPRESA');
   await Promise.all([
     page.waitForEvent('download'),
@@ -136,7 +133,7 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   await waitForHydration(page);
   await page.getByLabel(CASE_LABEL).fill('Me llaman a diario. Mi cédula es 1710034065.');
   await page.getByRole('button', { name: 'Consultar' }).click();
-  await expect(page.getByRole('heading', { name: FALLBACK_TITLES.unavailable })).toBeVisible();
+  await expect(page.getByRole('heading', { name: FALLBACK_TITLES.retry })).toBeVisible();
   expect(triageBodies.map((body) => JSON.parse(body).description)).toEqual([
     `Me llaman a diario. Mi cédula es ${LABELS.cedula}.`,
   ]);

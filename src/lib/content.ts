@@ -24,8 +24,8 @@ export async function loadContent() {
   return { rights, templates, deadlines, holidays, tree };
 }
 
-/** Props the date calculators share: each right with its rule, the clarification rule and the holidays. */
-export async function loadCalculatorContent() {
+/** Deadline props: each right with its rule, the clarification rule and the holidays. */
+export async function loadDeadlineContent() {
   const { rights, deadlines, holidays } = await loadContent();
   return {
     rights: rights.map(({ data }) => ({

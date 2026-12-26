@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { SPDP_FACTS_LIMIT } from '../config/spdp';
 import { formatLongDate } from '../lib/dates';
 import type { RightId } from '../lib/rights';
+import DateInput from './DateInput';
 
 const ISSUES = {
   late: 'La empresa no respondió dentro del plazo.',
@@ -75,9 +76,8 @@ export default function FilingHelper({ rightNames, companyNames }: Props) {
       </div>
       <div class="field">
         <label for="fh-sent">Fecha en que enviaste la solicitud a la empresa</label>
-        <input
+        <DateInput
           id="fh-sent"
-          type="date"
           value={sentOn}
           onInput={(event) => setSentOn(event.currentTarget.value)}
         />

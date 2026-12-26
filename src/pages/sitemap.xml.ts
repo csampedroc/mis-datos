@@ -6,7 +6,6 @@ const STATIC_PATHS = [
   '/',
   '/cuentame',
   '/derechos',
-  '/plazos',
   '/respuesta',
   '/reclamar',
   '/cedula',

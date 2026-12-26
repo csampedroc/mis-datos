@@ -9,25 +9,48 @@ export type ChatMessage =
   | { kind: 'searching' }
   | { kind: 'answer'; answer: Answer }
   | { kind: 'ask'; question: string }
-  | { kind: 'fallback'; title: string };
+  | { kind: 'fallback'; title: string; next: FallbackNext };
 
 export const FALLBACK_TITLES = {
   unclear: 'No pude entender bien tu caso',
+  undecided: 'Todavía no sé qué derecho te sirve',
   unavailable: 'El asistente no está disponible ahora',
+  retry: 'No pude responder esta vez',
   limit: 'Llegaste al límite de consultas por ahora',
 };
-const TITLE_BY_REASON: Partial<Record<FallbackReason, string>> = {
-  validation: FALLBACK_TITLES.unclear,
-  limit: FALLBACK_TITLES.limit,
+export const FALLBACK_TEXTS = {
+  retry: 'Suele ser algo momentáneo. Inténtalo de nuevo o elige el caso que más se parece al tuyo.',
+  rephrase: 'Cuéntalo de otra forma o elige el caso que más se parece al tuyo.',
+  more: 'Cuéntame qué hace la empresa con tus datos y qué quieres que pase, o elige el caso que más se parece al tuyo.',
+  later:
+    'Puedes volver a consultar más tarde. Mientras tanto, elige el caso que más se parece al tuyo.',
 };
+export type FallbackNext = keyof typeof FALLBACK_TEXTS;
+const FALLBACK_BY_REASON: Record<FallbackReason, { title: string; next: FallbackNext }> = {
+  error: { title: FALLBACK_TITLES.retry, next: 'retry' },
+  timeout: { title: FALLBACK_TITLES.retry, next: 'retry' },
+  busy: { title: FALLBACK_TITLES.retry, next: 'retry' },
+  budget: { title: FALLBACK_TITLES.unavailable, next: 'later' },
+  limit: { title: FALLBACK_TITLES.limit, next: 'later' },
+  validation: { title: FALLBACK_TITLES.unclear, next: 'rephrase' },
+};
+export const TRY_AGAIN = 'Intentar de nuevo';
+export const FEEDBACK = { yes: 'Sí, me sirvió', no: 'No me sirvió' } as const;
 export const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
 const CASE_SEPARATOR = '\n';
+export const QUESTION_LABEL = 'Pregunta del asistente:';
+export const ANSWER_LABEL = 'Mi respuesta:';
 export const GROUNDS_TITLE = 'Fundamento legal';
 export const RELATED_SUMMARY = 'Relacionado';
 export const AI_MARK = 'Generado por IA';
 export const WRITE_LETTER = 'Escribir mi carta';
+export const LATEST_MESSAGE = 'latest-message';
+export const OUT_OF_SCOPE_TEXT =
+  'Aquí solo te ayudamos con lo que una empresa hace con tus datos personales. Si es eso, cuéntalo de otra forma o mira los casos comunes.';
 export const NEXT_EXAMPLE = 'Ver otro ejemplo';
+export const COMMON_CASES = 'Ver casos comunes';
+export const SEARCHING = 'Buscando en la ley…';
 export const RESTART = 'Empezar de nuevo';
 export const HOW_IT_WORKS_HREF = '/privacidad#tu-caso';
 
@@ -43,20 +66,22 @@ export function pickOption(option: TreeOption): ChatMessage[] {
 
 /** What the chat answers to a triage result: one AI question at most, then the tree. */
 export function replies(result: TriageResult, before: ChatMessage[]): ChatMessage[] {
-  if (result.kind === 'fallback') {
-    return [
-      { kind: 'fallback', title: TITLE_BY_REASON[result.reason] ?? FALLBACK_TITLES.unavailable },
-    ];
-  }
+  if (result.kind === 'fallback')
+    return [{ kind: 'fallback', ...FALLBACK_BY_REASON[result.reason] }];
   if (result.kind !== 'unclear') return [{ kind: 'answer', answer: result }];
   return before.some((message) => message.kind === 'ask')
-    ? [{ kind: 'fallback', title: FALLBACK_TITLES.unclear }]
+    ? [{ kind: 'fallback', title: FALLBACK_TITLES.undecided, next: 'more' }]
     : [{ kind: 'ask', question: result.clarifying_question ?? GENERIC_QUESTION }];
 }
 
 /** Everything the person wrote, sent as one case. */
 export function joinCase(texts: string[]): string {
   return texts.join(CASE_SEPARATOR);
+}
+
+/** An answer to the AI question, sent with that question so the model keeps the thread. */
+export function answerTo(question: string, said: string): string {
+  return [`${QUESTION_LABEL} ${question}`, `${ANSWER_LABEL} ${said}`].join(CASE_SEPARATOR);
 }
 
 /** Characters the next message may use so the joined case stays within the API limit. */

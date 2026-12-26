@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WRITE_LETTER } from '../../src/lib/chat';
-import { DONE_TEXT } from '../../src/lib/letter';
+import { DONE_TEXT, RECIPIENT_TEXT } from '../../src/lib/letter';
 import cityData from '../../src/data/cities.json' with { type: 'json' };
 import {
   downloadText,
   fillLetter,
+  pickCommonCase,
   NOTIFICATION_LABEL,
   waitForHydration,
   watchCsp,
@@ -15,7 +16,7 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   const noCspViolations = watchCsp(page);
   await page.goto('/cuentame');
   await waitForHydration(page);
-  await page.getByRole('button', { name: 'Que borren mis datos' }).click();
+  await pickCommonCase(page, 'Ya no quiero que tengan mis datos');
   await page.getByRole('link', { name: WRITE_LETTER }).click();
   await expect(page).toHaveURL('/solicitud/eliminacion/empresa');
   await page.getByRole('link', { name: WRITE_IT }).click();
@@ -49,10 +50,9 @@ test('assistant leads to a right, its generator and a PDF', async ({ page }) => 
   await expect(
     page.getByText(/una sola vez, dentro de un término de 5 días.*Tienes un término de 10 días/),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Calcula tu plazo para responder' })).toHaveAttribute(
-    'href',
-    '/plazos#aclaracion',
-  );
+  await expect(
+    page.getByRole('link', { name: 'Revisa hasta cuándo tienes para responder' }),
+  ).toHaveAttribute('href', '/respuesta');
   noCspViolations();
 });
 
@@ -60,7 +60,8 @@ test('the assistant sends a complaint about an unanswered request to /reclamar',
   page,
 }) => {
   await page.goto('/cuentame');
-  await page.getByRole('link', { name: /no respondió o se negó/ }).click();
+  await waitForHydration(page);
+  await pickCommonCase(page, /no respondieron o se negaron/);
   await expect(page).toHaveURL(/\/reclamar$/);
 });
 
@@ -72,7 +73,7 @@ test('mailto link carries recipient, subject and body', async ({ page }) => {
     company: 'Acme',
     text: 'Quito',
   });
-  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('dpo@acme.ec');
   const href = await page.getByRole('link', { name: 'Abrir mi correo' }).getAttribute('href');
   expect(href).toMatch(/^mailto:dpo%40acme\.ec\?subject=Solicitud%20de%20acceso/);
   expect(decodeURIComponent(href!.split('body=')[1]!)).toContain('Yo, Ana Pérez');
@@ -188,11 +189,11 @@ test('"Borrar solicitud" also takes the cedula away', async ({ page }) => {
   await fillLetter(page, SAMPLE);
   await page.getByLabel('Foto o PDF de tu cédula').setInputFiles(CEDULA_FIXTURE);
   await expect(page.getByText('con la carta y tu cédula adjuntas')).toHaveCount(0);
-  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('dpo@acme.ec');
   await expect(page.getByText('con la carta y tu cédula adjuntas.')).toBeVisible();
   await page.getByRole('button', { name: 'Borrar solicitud' }).click();
   await page.getByLabel('Nombre de la empresa').fill('Acme');
-  await page.getByLabel(/Correo de protección de datos/).fill('dpo@acme.ec');
+  await page.getByLabel(RECIPIENT_TEXT.unlistedLabel).fill('dpo@acme.ec');
   await expect(page.getByText('con la carta adjunta.')).toBeVisible();
 });
 

@@ -1,4 +1,5 @@
 ---
+import { EXTERNAL_LINK } from '../lib/external-link';
 import { getCollection, getEntry, render } from 'astro:content';
 import FilingHelper from '../components/FilingHelper';
 import Sources from '../components/Sources.astro';
@@ -55,9 +56,9 @@ const jsonLd = {
       <h3>Reúne lo que necesitas</h3>
       <ul>
         <li>
-          La carta que enviaste a la empresa, con la prueba de su envío o recepción (por ejemplo, el
-          correo enviado) y su respuesta, si te respondió. El formulario pide que la incluyas y, si
-          la empresa no respondió, es tu prueba (Res. SPDP-SPDP-2024-0013-R, art. 17).
+          La carta que enviaste a la empresa y su respuesta, si te respondió. Incluye la prueba de
+          su envío o recepción, por ejemplo el correo enviado. El formulario pide que la incluyas y,
+          si la empresa no respondió, es tu prueba (Res. SPDP-SPDP-2024-0013-R, art. 17).
         </li>
         <li>
           Copia legible de tu cédula o pasaporte. Puedes <a href="/cedula">ponerle marca de agua</a>
@@ -82,7 +83,7 @@ const jsonLd = {
       </p>
       <p>
         Abre el{' '}
-        <a href={SPDP_FILING_URL} rel="noopener noreferrer">
+        <a href={SPDP_FILING_URL} {...EXTERNAL_LINK}>
           formulario en línea de la SPDP
         </a>{' '}
         y llena tus datos, los de la empresa (la busca por su RUC) y el derecho. Para los campos
@@ -120,7 +121,7 @@ const jsonLd = {
           revisa la{' '}
           <a
             href="https://www.gob.ec/dgrcic/tramites/adquisicion-certificado-firma-electronica-archivo"
-            rel="noopener noreferrer"
+            {...EXTERNAL_LINK}
           >
             ficha del Registro Civil
           </a>{' '}
@@ -140,8 +141,8 @@ const jsonLd = {
     <li>
       <h3>Guarda la constancia</h3>
       <p>
-        Tu reclamo cuenta como presentado solo cuando recibes la constancia de recepción, con la
-        fecha y la hora, en el correo que pusiste en el formulario (Res. SPDP-SPD-2026-0038-R, art.
+        Tu reclamo cuenta como presentado solo cuando recibes la constancia de recepción. Llega al
+        correo que pusiste en el formulario, con la fecha y la hora (Res. SPDP-SPD-2026-0038-R, art.
         2). Guárdala.
       </p>
       <p>
