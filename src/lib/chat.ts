@@ -23,6 +23,8 @@ const TITLE_BY_REASON: Partial<Record<FallbackReason, string>> = {
 export const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
 const CASE_SEPARATOR = '\n';
+export const QUESTION_LABEL = 'Pregunta del asistente:';
+export const ANSWER_LABEL = 'Mi respuesta:';
 export const GROUNDS_TITLE = 'Fundamento legal';
 export const RELATED_SUMMARY = 'Relacionado';
 export const AI_MARK = 'Generado por IA';
@@ -61,6 +63,11 @@ export function replies(result: TriageResult, before: ChatMessage[]): ChatMessag
 /** Everything the person wrote, sent as one case. */
 export function joinCase(texts: string[]): string {
   return texts.join(CASE_SEPARATOR);
+}
+
+/** An answer to the AI question, sent with that question so the model keeps the thread. */
+export function answerTo(question: string, said: string): string {
+  return [`${QUESTION_LABEL} ${question}`, `${ANSWER_LABEL} ${said}`].join(CASE_SEPARATOR);
 }
 
 /** Characters the next message may use so the joined case stays within the API limit. */

@@ -7,6 +7,7 @@ import { NO_RIGHT, track } from '../lib/analytics';
 import {
   CHAT_START,
   HOW_IT_WORKS_HREF,
+  answerTo,
   joinCase,
   LATEST_MESSAGE,
   NEXT_EXAMPLE,
@@ -90,7 +91,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
 
   const send = async () => {
     const said = text.trim();
-    const sent = [...texts, said];
+    const sent = [...texts, asking === null ? said : answerTo(asking, said)];
     setTexts(sent);
     setText('');
     setThanked(false);
@@ -126,10 +127,11 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
     setText('');
   };
 
-  const room = roomLeft(texts);
-  const busy = messages.at(-1)?.kind === 'searching';
+  const last = messages.at(-1);
+  const asking = last?.kind === 'ask' ? last.question : null;
+  const room = roomLeft(asking === null ? texts : [...texts, answerTo(asking, '')]);
+  const busy = last?.kind === 'searching';
   const done = reachedRight(messages);
-  const answering = messages.at(-1)?.kind === 'ask';
   const started = messages.length > CHAT_START.length;
   const redacted = redact(text);
 
@@ -192,7 +194,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 aria-describedby={`${CASE_HINT} ${CASE_COUNT}`}
                 maxLength={room}
                 disabled={!room}
-                placeholder={answering ? undefined : `${TEXT.example} ${EXAMPLES[example]}`}
+                placeholder={asking === null ? `${TEXT.example} ${EXAMPLES[example]}` : undefined}
                 value={text}
                 onInput={(event) => setText(event.currentTarget.value)}
               />
@@ -205,7 +207,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
               <p class="hint" id={CASE_COUNT}>
                 {room ? `${text.length} / ${room} ${TEXT.characters}` : TEXT.full}
               </p>
-              {!answering && !text && (
+              {asking === null && !text && (
                 <button
                   type="button"
                   class="inline-link"
