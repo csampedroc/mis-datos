@@ -1,76 +1,74 @@
 ---
 name: ¿Y mis datos?
-description: Paper, ink and a coral marker. A confused person asks the brand's question next to the real spam she gets and the real letter she sends.
+description: Ink on white, sun yellow bands and a coral marker. A confused person asks the brand's question next to the real spam she gets and the real letter she sends.
 colors:
-  ink: "#141413"
-  muted: "#4a4740"
-  paper: "#f6f1e7"
-  line: "#d9cfbd"
-  surface: "#ffffff"
-  blue: "#1d4ed8"
-  blue-soft: "#dbe4ff"
-  coral: "#c2410c"
-  coral-bright: "#f26b3a"
-  sun: "#ffd84d"
+  ink: '#141413'
+  muted: '#4a4740'
+  line: '#b9b5ab'
+  surface: '#ffffff'
+  coral: '#c2410c'
+  sun: '#ffd84d'
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "clamp(2.4rem, 6.2vw, 4.25rem)"
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: 'clamp(2.4rem, 6.2vw, 4.25rem)'
     fontWeight: 800
     lineHeight: 1.02
-    letterSpacing: "-0.035em"
+    letterSpacing: '-0.035em'
   heading:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "clamp(1.75rem, 3.4vw, 2.25rem)"
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: 'clamp(1.75rem, 3.4vw, 2.25rem)'
     fontWeight: 800
     lineHeight: 1.1
-    letterSpacing: "-0.025em"
+    letterSpacing: '-0.025em'
   body:
-    fontFamily: "Atkinson Hyperlegible, sans-serif"
-    fontSize: "1.1875rem"
+    fontFamily: 'Atkinson Hyperlegible, sans-serif'
+    fontSize: '1.1875rem'
     fontWeight: 400
     lineHeight: 1.55
   lead:
-    fontFamily: "Atkinson Hyperlegible, sans-serif"
-    fontSize: "1.375rem"
+    fontFamily: 'Atkinson Hyperlegible, sans-serif'
+    fontSize: '1.375rem'
     fontWeight: 400
     lineHeight: 1.5
   hand:
-    fontFamily: "Caveat, cursive"
-    fontSize: "1.5rem"
+    fontFamily: 'Caveat, cursive'
+    fontSize: '1.5rem'
     fontWeight: 600
     lineHeight: 1
   letter:
-    fontFamily: "Georgia, serif"
+    fontFamily: 'Georgia, serif'
     fontWeight: 400
 rounded:
-  sm: "4px"
-  md: "14px"
-  lg: "22px"
+  sm: '4px'
+  md: '14px'
+  lg: '22px'
 spacing:
-  sm: "12px"
-  md: "20px"
-  lg: "40px"
+  sm: '12px'
+  md: '20px'
+  lg: '40px'
 components:
   button-primary:
-    backgroundColor: "{colors.coral}"
-    textColor: "#ffffff"
-    rounded: "{rounded.md}"
-    padding: "16px 24px"
+    backgroundColor: '{colors.coral}'
+    textColor: '#ffffff'
+    rounded: '{rounded.md}'
+    padding: '16px 24px'
   situation-row:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    padding: "20px 0"
+    backgroundColor: 'transparent'
+    textColor: '{colors.ink}'
+    padding: '20px 0'
   top-bar:
-    backgroundColor: "rgba(246,241,231,0.78)"
-    textColor: "{colors.ink}"
+    backgroundColor: '{colors.sun}'
+    textColor: '{colors.ink}'
 ---
 
 # Design System: ¿Y mis datos?
 
 ## Overview
 
-Paper and ink with a coral marker. The page feels like a friend's annotated notebook, not a SaaS landing: a hand-drawn person (Open Peeps, CC0) asks "¿Y mis datos?", surrounded by the spam she really gets and holding the letter she will send. Approved direction: mockup `odd/design/1h-concreto.html`.
+Ink on white, with yellow bands and a coral marker. The page feels like a friend's annotated notebook, not a SaaS landing: a hand-drawn person (Open Peeps, CC0) asks "¿Y mis datos?", surrounded by the spam she really gets and holding the letter she will send.
+
+Three colors only: `sun`, `ink` and `coral` on white. Every page opens with a `sun` band closed by an ink line: on the home page it holds the scene; on the others (`PageIntro.astro`), the title, the lead and, when the page has a mood to show, a peep.
 
 The rule that keeps it out of AI slop: **concrete beats generic**. Real-looking messages with masked numbers and times, a letter with readable text, people's own words in the situations, a privacy line with a voice. No placeholder bars, no icon-in-a-box cards, no decorative blobs.
 
@@ -78,16 +76,16 @@ The rule that keeps it out of AI slop: **concrete beats generic**. Real-looking 
 
 ### Primary
 
-`coral` is the one primary action per screen and the marker (underlines, handwritten notes, the "Lista para enviar" stamp). `blue` is for links and the actions inside situations. `blue-soft` is the disc behind the person.
+`coral` is the one primary action per screen and the marker (underlines, handwritten notes, the "Lista para enviar" stamp). Links are `ink`, underlined, and turn `coral` on hover.
 
 ### Neutral
 
-`ink` on `paper` for text; `surface` white only for things that are objects on the paper (messages, the letter, forms). `muted` for secondary text, never lighter. `line` for dividers.
+`ink` on `surface` white for text. `muted` for secondary text, never lighter. `line` for thin dividers; a 3px `ink` line opens a list or closes a band.
 
 ### Named Rules
 
-- **Coral means act:** the primary button, the marker strokes and the stamp. It also marks where you are and what is missing: the keyboard focus ring, the brand's question mark, the current page in the menu and the letter's "Faltan N espacios" counter. On `/derechos`, a page with no primary button, it colors the rights icons. Nothing else is coral.
-- **Sun means attention:** `sun` for text selection, hover highlights and the illustration's alert, nothing decorative.
+- **Coral means act:** the primary button, the marker strokes and the stamp. It also marks where you are and what is missing: the keyboard focus ring, the brand's question mark, the current page in the menu and the letter's "Faltan N espacios" counter. On `/derechos`, a page with no primary button, it colors the rights icons. On the home page it adds small accents to the situation drawings and circles the deadline. Nothing else is coral.
+- **Yellow is yours to fill:** a light `sun` tint marks the blanks of the letter, and any other field only while the person is writing in it; at rest fields are white with an `ink` outline. Full `sun` is for the bands, step numbers, text selection and hover highlights.
 
 ## Typography
 
@@ -99,15 +97,15 @@ Display for the one headline, heading for section titles, lead for the subtitle,
 
 ## Layout
 
-Single column on mobile; on desktop the hero splits into the text and the scene. Content width 68rem; text measure under 70ch. Situations are a ruled list of quotes, four on the home page plus a link to more.
+Single column on mobile; on desktop the hero puts the headline above a full-width scene. Content width 68rem; text measure under 70ch. Situations are a ruled list of quotes, four on the home page plus a link to more. On phones the home page keeps only what helps to act: the pictures of each step, the privacy comparison and the peeps show only on wider screens.
 
 ## Elevation & Depth
 
-Flat paper. Objects on it (messages, the letter, the button) cast a short, soft offset shadow. The sticky top bar is the only glass: translucent paper with blur. No blobs, no halos.
+Flat. Objects (messages, the letter, cards) are drawn with an ink outline, never a shadow; only the button has its pressed edge. No glass, blobs or halos.
 
 ## Shapes
 
-Small radii on paper objects (4px letter and message corners), 14px on the button, 22px on the speech bubble. The illustration and paper objects use a 2–3px ink outline.
+Small radii on objects (4px letter and message corners), 14px on the button, 22px on the speech bubble. The illustration and the objects use a 2–3px ink outline.
 
 ## Components
 
@@ -117,15 +115,28 @@ One coral button per screen with a pressed-edge shadow; secondary actions are ou
 
 ### Situations
 
-A large coral quote mark, the person's words, then the action in `blue` bold with an arrow. The whole row is the link; hover highlights the quote with a `sun` marker.
+A hand-inked drawing of the situation (thick, slightly uneven strokes like the peep, `ink`, `sun` and `coral`, never in a box), the person's words, then the action underlined in bold. The whole row is the link; hover highlights the quote with a `sun` marker.
+
+### Lists over cards
+
+Rights, companies and situations are ruled lists: icon, name, detail, action. The filing guide is a real sequence, so its steps carry a number in a `sun` circle. A deadline is always written and also circled on a small calendar (`Month.tsx`).
+
+### Peeps
+
+Open Peeps (Pablo Stanley, CC0), one mood per moment: `telling` (cuentame and the case box), `unsure` (asistente, 404), `waiting` (plazos, respuesta), `claiming` (reclamar), `careful` (cedula), `calm` (privacy). On wide screens only, cut by the ink line at their feet. Pages with long lists or the letter go without.
+
+### Case box
+
+The assistant's place on the home page, right after the situations: a field to tell the case and, beside it, someone asking how to do it. It says it is artificial intelligence and does not preview the answer, which comes right after; no robots, sparkles or floating chat. «Continuar» sends nothing: the text waits in `/cuentame`, where the person sees exactly what will be sent.
 
 ### Illustration scene
 
-The peep (Medium Bangs · Suspicious, monochrome) over a `blue-soft` disc, the "¿Y mis datos?" bubble, spam messages on the left, the letter tilted on the right with its stamp. Two Caveat notes ("nunca les di mi número…", "mejor así ✓") on desktop only. Letters show a fictional company and placeholder name; never real companies, never article numbers that are not in the corpus.
+The peep (Medium Bangs, monochrome, four faces) at the center, the "¿Y mis datos?" bubble, spam messages on the left, the letter tilted on the right with its square coral stamp. It plays once: messages arrive, she asks, the letter comes up, the stamp lands and the messages are struck out. Two Caveat notes ("nunca les di mi número…", "mejor así ✓") on desktop only. Letters show a fictional company and placeholder name; never real companies, never article numbers that are not in the corpus.
 
 ## UX Laws Applied
 
 From lawsofux.com/es, the reference for every decision here:
+
 - Hick and choice overload: one primary action per screen, four situations on the home page.
 - Von Restorff: coral is only the action, so the button stands out.
 - Serial position: the strongest situations go first and last in the list.
@@ -137,8 +148,8 @@ From lawsofux.com/es, the reference for every decision here:
 ## Do's and Don'ts
 
 - Do show the problem in concrete detail, then the action, then the law.
-- Do put the legal disclaimer at the end of the page.
-- Don't use placeholder lines, icon-in-a-box cards, gradient blobs or glass beyond the top bar.
+- Do put the legal disclaimer at the end of the pages that write something for the person to send (letters, cuentame, reclamar); everywhere else the footer link is enough.
+- Don't use placeholder lines, icon-in-a-box cards, gradient blobs, shadows or glass.
 - Don't use more than two handwritten notes per page.
 - Don't add more than one animated moment per page.
 - Don't use emoji as icons; draw SVG with one stroke weight. Emoji inside a quoted message is content, not an icon.

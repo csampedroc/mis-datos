@@ -1,16 +1,19 @@
 ---
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
+import { CONTACT_EMAIL } from '../lib/contact';
 ---
 
 <Base
   title="Acerca de"
   description="Quién hace ¿Y mis datos?, por qué es de código abierto y cómo contribuir."
 >
-  <h1>Acerca de ¿Y mis datos?</h1>
-  <p>
-    ¿Y mis datos? es un proyecto independiente y de código abierto que ayuda a cualquier persona en
-    Ecuador a ejercer sus derechos de protección de datos personales ante una empresa.
-  </p>
+  <PageIntro slot="intro" title="Acerca de ¿Y mis datos?">
+    <p>
+      ¿Y mis datos? es un proyecto independiente y de código abierto que ayuda a cualquier persona
+      en Ecuador a ejercer sus derechos de protección de datos personales ante una empresa.
+    </p>
+  </PageIntro>
   <h2>Cómo contribuir</h2>
   <ul>
     <li>
@@ -20,8 +23,18 @@ import Base from '../layouts/Base.astro';
     <li>Si eres abogada o abogado, puedes ayudarnos a revisar las guías.</li>
     <li>Si encuentras un error o un problema de seguridad, repórtalo en el repositorio.</li>
   </ul>
+  <p>
+    ¿Tienes preguntas? Escríbenos a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  </p>
   <h2>Créditos</h2>
   <ul>
+    <li>
+      Personajes:{' '}
+      <a href="https://www.openpeeps.com" rel="noopener noreferrer">
+        Open Peeps
+      </a>
+      , de Pablo Stanley, de dominio público (CC0).
+    </li>
     <li>
       Íconos de los derechos:{' '}
       <a href="https://lucide.dev" rel="noopener noreferrer">

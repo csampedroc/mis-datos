@@ -1,0 +1,75 @@
+---
+import Peep, { type PeepName } from './Peep.astro';
+
+interface Props {
+  title: string;
+  /** Who stands beside the title on wide screens; short pages go without. */
+  peep?: PeepName;
+}
+const { title, peep } = Astro.props;
+---
+
+<div class="intro">
+  <div class="wrap">
+    <div class="text">
+      <slot name="before" />
+      <h1>{title}</h1>
+      <slot />
+    </div>
+    {peep && (
+      <div class="friend">
+        <Peep name={peep} />
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .intro {
+    background: var(--color-sun);
+    border-bottom: 3px solid var(--color-text);
+  }
+
+  .text {
+    max-width: 46rem;
+    padding: clamp(0.75rem, 2.5vw, 2rem) 0 clamp(1.5rem, 3.5vw, 2.75rem);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+  }
+
+  .text :global(p) {
+    max-width: 60ch;
+    margin: 0.875rem 0 0;
+  }
+
+  .text :global(.hint) {
+    color: var(--color-text);
+  }
+
+  .friend {
+    display: none;
+  }
+
+  @media (min-width: 60rem) {
+    .intro .wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+
+    .friend {
+      display: block;
+      flex: none;
+      align-self: end;
+      width: 14.5rem;
+      max-height: 17.5rem;
+      margin-right: 1.5rem;
+      overflow: hidden;
+    }
+  }
+</style>

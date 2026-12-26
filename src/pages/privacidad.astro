@@ -1,4 +1,5 @@
 ---
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 ---
 
@@ -6,7 +7,12 @@ import Base from '../layouts/Base.astro';
   title="Privacidad"
   description="Qué datos procesa ¿Y mis datos?: los de tus cartas no salen de tu dispositivo; si nos cuentas tu caso, solo enviamos la descripción sin datos personales. Analítica sin cookies."
 >
-  <h1>Privacidad</h1>
+  <PageIntro slot="intro" title="Privacidad" peep="calm">
+    <p>
+      Tu carta se arma en tu navegador y no sale de ahí. Si nos cuentas tu caso, enviamos solo la
+      descripción, sin cédulas, correos ni teléfonos, y no la guardamos.
+    </p>
+  </PageIntro>
   <h2>Tus datos no salen de tu dispositivo</h2>
   <p>
     Tu nombre, cédula, correo, firma y la imagen de tu cédula se procesan solo en tu navegador. No
@@ -53,7 +59,8 @@ import Base from '../layouts/Base.astro';
     </li>
     <li>
       <strong>En tu dispositivo:</strong> la petición sugerida para tu carta queda solo en esta
-      pestaña y se borra al abrir el generador o al cerrar la pestaña.
+      pestaña y se borra al abrir el generador o al cerrar la pestaña. El caso que escribes en la
+      portada también queda solo en esta pestaña y se borra al abrir la página del asistente.
     </li>
   </ul>
   <h2>Sin cookies</h2>

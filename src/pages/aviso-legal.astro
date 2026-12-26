@@ -1,4 +1,5 @@
 ---
+import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { REPO_URL } from '../lib/repo';
 ---
@@ -7,7 +8,9 @@ import { REPO_URL } from '../lib/repo';
   title="Aviso legal"
   description="¿Y mis datos? es una herramienta informativa: no es asesoría legal. Licencias del código y del contenido."
 >
-  <h1>Aviso legal</h1>
+  <PageIntro slot="intro" title="Aviso legal">
+    <p>Qué puedes esperar de esta herramienta, en qué leyes se basa y cómo puedes reutilizarla.</p>
+  </PageIntro>
   <h2>No es asesoría legal</h2>
   <p>
     Esta herramienta te ayuda a entender y ejercer tus derechos de protección de datos personales,
@@ -21,11 +24,11 @@ import { REPO_URL } from '../lib/repo';
     Las guías se basan en la{' '}
     <a href="https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales">
       Ley Orgánica de Protección de Datos Personales
-    </a>
+    </a>{' '}
     (Registro Oficial Quinto Suplemento Nº 459, 26 de mayo de 2021) y en su{' '}
     <a href="https://www.gob.ec/regulaciones/reglamento-general-ley-organica-proteccion-datos-personales-0">
       Reglamento General
-    </a>
+    </a>{' '}
     (Registro Oficial Tercer Suplemento Nº 435, 13 de noviembre de 2023). La única reforma posterior
     a la ley, la Ley Orgánica para el Fortalecimiento de la Ciberseguridad (
     <a href="https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYTU2YzBiOTQtNzU3ZC00YzQ3LTk2NTItMTJiNjFkZGZiMDQzLnBkZiJ9">

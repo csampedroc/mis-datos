@@ -8,7 +8,7 @@ test('calculates both interpretations and downloads an .ics', async ({ page }) =
   await page.getByRole('button', { name: 'Calcular', exact: true }).click();
   await expect(page.getByText('Si son 15 días calendario')).toBeVisible();
   await expect(page.getByText('8 de enero de 2027', { exact: true })).toBeVisible();
-  await expect(page.getByText('Fecha prudente para reclamar')).toBeVisible();
+  await expect(page.getByText('Antes de reclamar, espera hasta el')).toBeVisible();
   await expect(page.getByText('11 de enero de 2027', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Aún no están cargados los feriados/)).toHaveCount(0);
   await expect(page.getByText(/feriados adicionales por decreto/)).toBeVisible();

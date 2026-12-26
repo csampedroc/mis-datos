@@ -7,11 +7,13 @@ import { REPO_URL } from '../lib/repo';
 interface Props {
   title: string;
   description: string;
-  /** Content pages show the legal notice. */
-  notice?: 'none' | 'legal';
+  /** Only the pages that write something for the person to send show the notice; the footer links to it everywhere. */
+  legalNotice?: boolean;
   jsonLd?: Record<string, unknown>;
-  /** Landing layouts use the wide column; reading pages keep the text measure. */
+  /** Lists use the whole column; reading pages keep the text measure. */
   wide?: boolean;
+  /** The home page lays out its own full-width bands; every other page fills the intro slot. */
+  landing?: boolean;
   /** Preload the handwriting font when a hand note sits above the fold. */
   handwriting?: boolean;
   /** Pages search engines must not index, such as the 404. */
@@ -21,14 +23,15 @@ interface Props {
 const {
   title,
   description,
-  notice = 'legal',
+  legalNotice = false,
   jsonLd,
   wide = false,
+  landing = false,
   handwriting = false,
   noindex = false,
 } = Astro.props;
 const brand = '¿Y mis datos?';
-const themeColor = '#f6f1e7';
+const themeColor = '#ffd84d';
 const navLinks = [
   { href: '/cuentame', label: 'Solicitud' },
   { href: '/derechos', label: 'Tus derechos' },
@@ -98,7 +101,7 @@ const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
       </script>
       <div class="bar">
         <a class="brand" href="/" translate="no">
-          ¿Y mis datos<span>?</span>
+          ¿Y mis datos?
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -118,9 +121,20 @@ const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
         </nav>
       </div>
     </header>
-    <main id="contenido" class:list={{ wide }}>
-      <slot />
-      {notice !== 'none' && <Notices />}
+    <main id="contenido">
+      {landing ? (
+        <slot />
+      ) : (
+        <>
+          <slot name="intro" />
+          <div class="wrap">
+            <div class:list={['column', { wide }]}>
+              <slot />
+              {legalNotice && <Notices />}
+            </div>
+          </div>
+        </>
+      )}
     </main>
     <footer class="site-footer">
       <nav aria-label="Pie de página">
