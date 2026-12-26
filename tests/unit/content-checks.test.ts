@@ -19,16 +19,16 @@ const valid = (): ContentSnapshot => ({
       id: 'start',
       text: 'q',
       options: [
-        { label: 'a', next: 'r' },
-        { label: 'b', right: 'acceso' },
+        { label: 'a', icon: 'calls', next: 'r' },
+        { label: 'b', icon: 'look', right: 'acceso' },
       ],
     },
     {
       id: 'r',
       text: 'r',
       options: [
-        { label: 'c', right: 'acceso' },
-        { label: 'd', href: '/reclamar' },
+        { label: 'c', icon: 'look', right: 'acceso' },
+        { label: 'd', icon: 'complain', href: '/reclamar' },
       ],
     },
   ],

@@ -4,16 +4,23 @@
   text: ¿Qué te está pasando?
   options:
     - label: Me llaman o escriben para venderme algo
+      icon: calls
       right: oposicion
     - label: Quiero saber qué tienen de mí y de dónde lo sacaron
+      icon: look
       right: acceso
     - label: Tienen un dato mío equivocado
+      icon: fix
       right: rectificacion
     - label: Ya no quiero que tengan mis datos
+      icon: delete
       right: eliminacion
     - label: Quiero que dejen de usar mis datos por ahora, sin borrarlos
+      icon: pause
       right: suspension
     - label: Me cambio de empresa y quiero llevarme mis datos
+      icon: move
       right: portabilidad
     - label: Ya les pedí algo y no respondieron o se negaron
+      icon: complain
       href: /reclamar
