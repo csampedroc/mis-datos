@@ -15,6 +15,7 @@ const EVENTS = {
   watermark_applied: {},
   escalation_viewed: {},
   ai_submitted: {},
+  ai_retry: {},
   ai_result: { kind: ANSWER_KINDS, right_id: [...RIGHT_IDS, NO_RIGHT] },
   ai_fallback: { reason: FALLBACK_REASONS },
   ai_to_generator: { right_id: RIGHT_IDS },
