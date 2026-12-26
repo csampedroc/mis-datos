@@ -1,7 +1,10 @@
 import retryIcon from '../assets/icons/rotate-ccw.svg?raw';
+import noIcon from '../assets/icons/thumbs-down.svg?raw';
+import yesIcon from '../assets/icons/thumbs-up.svg?raw';
 import { track } from '../lib/analytics';
 import {
   FALLBACK_TEXTS,
+  FEEDBACK,
   GROUNDS_TITLE,
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
@@ -41,8 +44,6 @@ const TEXT = {
   deadline: 'Plazo de respuesta de la empresa:',
   official: 'Leer el texto oficial',
   helped: '¿Te sirvió?',
-  yes: 'Sí',
-  no: 'No',
   thanks: 'Gracias por contarnos.',
 };
 
@@ -191,11 +192,21 @@ export default function ChatMessage({
         ) : (
           <div class="actions feedback">
             <span>{TEXT.helped}</span>
-            <button type="button" class="secondary" onClick={() => onFeedback('yes')}>
-              {TEXT.yes}
+            <button
+              type="button"
+              class="secondary feedback-button"
+              aria-label={FEEDBACK.yes}
+              onClick={() => onFeedback('yes')}
+            >
+              <Icon svg={yesIcon} />
             </button>
-            <button type="button" class="secondary" onClick={() => onFeedback('no')}>
-              {TEXT.no}
+            <button
+              type="button"
+              class="secondary feedback-button"
+              aria-label={FEEDBACK.no}
+              onClick={() => onFeedback('no')}
+            >
+              <Icon svg={noIcon} />
             </button>
           </div>
         ))}
