@@ -982,6 +982,13 @@ input::file-selector-button {
   margin-top: 0.25rem;
 }
 
+.fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space) / 2);
+}
+
 .cases {
   margin: auto;
   width: min(34rem, calc(100% - 2 * var(--space)));
