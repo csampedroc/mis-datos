@@ -54,7 +54,7 @@
   --radius-window: 20px;
   --motion-fade: 250ms;
   --motion-arrive: 300ms;
-  --motion-sweep: 1.2s;
+  --motion-typing: 1.2s;
   --motion-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --min-target: 44px;
   --focus-width: 3px;
@@ -879,7 +879,7 @@ input::file-selector-button {
 }
 
 :root:has(.chat-started .chat-composer) {
-  scroll-padding-bottom: var(--composer-room);
+  scroll-padding-bottom: calc(var(--composer-height, var(--composer-room)) + var(--space));
 }
 
 @media (max-width: 47.99rem) {
@@ -957,6 +957,10 @@ input::file-selector-button {
 
 .msg > :first-child {
   margin-top: 0;
+}
+
+.turn:focus-visible {
+  outline: none;
 }
 
 .msg > :last-child:not(dialog) {
@@ -1396,22 +1400,41 @@ input::file-selector-button {
   }
 }
 
-.searching {
-  position: relative;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  padding-bottom: 0.5rem;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.typing {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) / 3);
+  margin-top: calc(var(--space) / 2);
+  min-height: calc(var(--space) * 1.5);
+}
+
+.typing-dot {
+  width: calc(var(--space) * 0.625);
+  height: calc(var(--space) * 0.625);
+  border-radius: 50%;
+  background: var(--color-muted);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .searching::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 30%;
-    height: 2px;
-    background: var(--color-primary);
-    animation: sweep var(--motion-sweep) ease-in-out infinite;
+  .typing-dot {
+    animation: typing var(--motion-typing) ease-in-out infinite;
+  }
+
+  .typing-dot:nth-child(3) {
+    animation-delay: calc(var(--motion-typing) / 6);
+  }
+
+  .typing-dot:nth-child(4) {
+    animation-delay: calc(var(--motion-typing) / 3);
   }
 
   .arrives {
@@ -1419,13 +1442,17 @@ input::file-selector-button {
   }
 }
 
-@keyframes sweep {
-  from {
-    transform: translateX(-100%);
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
   }
 
-  to {
-    transform: translateX(340%);
+  30% {
+    opacity: 1;
+    transform: translateY(-30%);
   }
 }
 

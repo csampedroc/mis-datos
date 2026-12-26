@@ -34,6 +34,7 @@ export const OUT_OF_SCOPE_TEXT =
   'Aquí solo te ayudamos con lo que una empresa hace con tus datos personales. Si es eso, cuéntalo de otra forma o mira los casos comunes.';
 export const NEXT_EXAMPLE = 'Ver otro ejemplo';
 export const COMMON_CASES = 'Ver casos comunes';
+export const SEARCHING = 'Buscando en la ley…';
 export const RESTART = 'Empezar de nuevo';
 export const HOW_IT_WORKS_HREF = '/privacidad#tu-caso';
 

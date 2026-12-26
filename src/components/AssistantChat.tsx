@@ -45,6 +45,7 @@ const CASE_COUNT = 'case-count';
 const LOG_LABEL = 'Conversación con el asistente';
 const SHOW_WINDOW: ScrollIntoViewOptions = { block: 'start' };
 const SHOW_LATEST: ScrollIntoViewOptions = { block: 'nearest' };
+const COMPOSER_HEIGHT = '--composer-height';
 const TEXT = {
   who: 'Asistente de ¿Y mis datos?',
   whoHint: 'Orientación, no asesoría legal',
@@ -70,6 +71,21 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const [focusId, setFocusId] = useState<string | null>(null);
   const chat = useRef(0);
   const windowRef = useRef<HTMLElement>(null);
+  const composerRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const composer = composerRef.current;
+    if (!composer) return;
+    const root = document.documentElement.style;
+    const observer = new ResizeObserver(() =>
+      root.setProperty(COMPOSER_HEIGHT, `${composer.offsetHeight}px`),
+    );
+    observer.observe(composer);
+    return () => {
+      observer.disconnect();
+      root.removeProperty(COMPOSER_HEIGHT);
+    };
+  }, []);
 
   useEffect(() => {
     if (!focusId) return;
@@ -131,6 +147,13 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const asking = last?.kind === 'ask' ? last.question : null;
   const room = roomLeft(asking === null ? texts : [...texts, answerTo(asking, '')]);
   const busy = last?.kind === 'searching';
+
+  const sendOnEnter = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (text.trim() && !busy) void send();
+  };
+
   const done = reachedRight(messages);
   const started = messages.length > CHAT_START.length;
   const redacted = redact(text);
@@ -170,6 +193,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
         </div>
         {!done && (
           <form
+            ref={composerRef}
             class="chat-composer"
             onSubmit={(event) => {
               event.preventDefault();
@@ -197,6 +221,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 placeholder={asking === null ? `${TEXT.example} ${EXAMPLES[example]}` : undefined}
                 value={text}
                 onInput={(event) => setText(event.currentTarget.value)}
+                onKeyDown={sendOnEnter}
               />
               <button type="submit" disabled={!text.trim() || busy}>
                 <Icon svg={sendIcon} />
