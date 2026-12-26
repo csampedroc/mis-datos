@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { file, glob } from 'astro/loaders';
 import { companySchema } from './lib/companies';
-import { MIN_OPTIONS } from './lib/decision-tree';
+import { CASE_ICONS, MIN_OPTIONS } from './lib/decision-tree';
 import { RIGHT_IDS, TODO_LEGAL } from './lib/rights';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
@@ -50,6 +50,8 @@ const escalation = defineCollection({
   }),
 });
 
+const treeCase = { label: z.string(), icon: z.enum(CASE_ICONS) };
+
 const decisionTree = defineCollection({
   loader: file('src/content/decision-tree.yaml'),
   schema: z.object({
@@ -58,9 +60,9 @@ const decisionTree = defineCollection({
     options: z
       .array(
         z.union([
-          z.object({ label: z.string(), next: z.string() }),
-          z.object({ label: z.string(), right: z.enum(RIGHT_IDS) }),
-          z.object({ label: z.string(), href: z.string().startsWith('/') }),
+          z.object({ ...treeCase, next: z.string() }),
+          z.object({ ...treeCase, right: z.enum(RIGHT_IDS) }),
+          z.object({ ...treeCase, href: z.string().startsWith('/') }),
         ]),
       )
       .min(MIN_OPTIONS),

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { findTreeErrors, MAX_QUESTIONS, type TreeNode } from '../../src/lib/decision-tree';
 
-const FORM = { label: 'form', right: 'acceso' } as const;
-const PAGE = { label: 'page', href: '/reclamar' };
+const FORM = { label: 'form', icon: 'look', right: 'acceso' } as const;
+const PAGE = { label: 'page', icon: 'complain', href: '/reclamar' } as const;
 const question = (id: string, ...next: string[]): TreeNode => ({
   id,
   text: id,
-  options: [FORM, PAGE, ...next.map((n) => ({ label: n, next: n }))],
+  options: [FORM, PAGE, ...next.map((n) => ({ label: n, icon: 'fix' as const, next: n }))],
 });
 const chain = (length: number): TreeNode[] =>
   Array.from({ length }, (_, i) =>

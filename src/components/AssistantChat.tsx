@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import restartIcon from '../assets/icons/rotate-ccw.svg?raw';
 import sendIcon from '../assets/icons/send.svg?raw';
+import exampleIcon from '../assets/icons/shuffle.svg?raw';
 import sparklesIcon from '../assets/icons/sparkles.svg?raw';
 import { NO_RIGHT, track } from '../lib/analytics';
 import {
@@ -141,6 +143,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
           </p>
           {started && (
             <button type="button" class="inline-link" onClick={restart}>
+              <Icon svg={restartIcon} />
               {RESTART}
             </button>
           )}
@@ -208,6 +211,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                   class="inline-link"
                   onClick={() => setExample((example + 1) % EXAMPLES.length)}
                 >
+                  <Icon svg={exampleIcon} />
                   {NEXT_EXAMPLE}
                 </button>
               )}
