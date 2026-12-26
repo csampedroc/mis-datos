@@ -1121,6 +1121,12 @@ input::file-selector-button {
   align-items: center;
 }
 
+.feedback-button {
+  width: var(--min-target);
+  min-height: var(--min-target);
+  padding: 0;
+}
+
 .chat-legend {
   margin-top: var(--space);
 }
