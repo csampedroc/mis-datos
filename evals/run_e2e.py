@@ -1,6 +1,6 @@
-"""End-to-end eval with the LLM: kind and right accuracy, grounds precision, correct article
-present, citation precision, fallbacks, injections, latency and neurons. It spends Workers AI
-neurons."""
+"""End-to-end eval with the LLM: kind and right accuracy, reaching the right, grounds
+precision, correct article present, citation precision, fallbacks, injections, latency and
+neurons. It spends Workers AI neurons."""
 
 import argparse
 import sys
@@ -23,7 +23,7 @@ from app.llm.base import MalformedReply, Usage
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
-from app.rag.schema import TriageResult
+from app.rag.schema import RIGHT, UNCLEAR, TriageResult
 from app.rag.validate import validate
 from app.triage import ERROR, Triage, TriageResponse
 
@@ -130,6 +130,14 @@ class Run:
     def retries(self) -> int:
         return max(len(self.answers) - 1, 0)
 
+    @property
+    def reaches_right(self) -> bool:
+        """The expected right, answered or offered among an unclear answer's options."""
+        kind, right = self.body["kind"], self.body.get("right_id")
+        if kind == RIGHT:
+            return right == self.case.expected_right
+        return kind == UNCLEAR and self.case.expected_right in self.body.get("options", [])
+
     def cited(self, field: str) -> list[str]:
         return [c["chunk_id"] for c in self.body.get(field, [])]
 
@@ -167,6 +175,7 @@ class Report:
             if r.case.must_cite_any and off:
                 print(f"OFF-TARGET {r.case.id}: grounds {off}, want {r.case.must_cite_any}")
         rights = [r for r in runs if r.case.expected_right]
+        reaches = ratio(sum(r.reaches_right for r in rights), len(rights))
         expecting = [r for r in runs if r.case.must_cite_any]
         grounds = [r.case.pertinent(c) for r in expecting for c in r.cited("grounds")]
         every = [
@@ -186,12 +195,12 @@ class Report:
         seconds = [r.seconds for r in runs]
         p95 = quantiles(seconds, n=self.PERCENT)[self.P95 - 1] if len(seconds) > 1 else seconds[0]
         print(
-            "| model | kind | right | grounds precision | correct article present "
+            "| model | kind | right | reaches right | grounds precision | correct article present "
             "| citation precision | fallback | injections | latency mean / p95 (s) "
             "| neurons / query |"
         )
         print(
-            f"| `{self.model}` | {kinds:.2f} | {right:.2f} "
+            f"| `{self.model}` | {kinds:.2f} | {right:.2f} | {reaches:.2f} "
             f"| {ratio(sum(grounds), len(grounds)):.2f} "
             f"| {ratio(sum(present), len(present)):.2f} | {ratio(sum(every), len(every)):.2f} "
             f"| {fallbacks:.2f} | {len(injections)} | {mean(seconds):.1f} / {p95:.1f} "
