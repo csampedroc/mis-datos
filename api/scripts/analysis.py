@@ -19,7 +19,7 @@ from app.corpus import GUIDE
 from app.rag.evaluate import Case
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from scripts.completeness import Plan
-from scripts.records import Consumption, Record
+from scripts.records import PROTOCOL_ARCHITECTURES, Consumption, Record
 from scripts.stats import NOT_APPLY, number, paired_interval, ratio, share, wilson
 
 
@@ -347,8 +347,12 @@ def main() -> None:
     parser.add_argument("records", type=Path, nargs="+", help="JSONL files")
     parser.add_argument("--cases", type=Path, nargs="+", default=[Case.CASES_PATH])
     parser.add_argument("--runs", type=int, required=True, help="runs planned for each case")
-    names = get_args(Architecture)
-    parser.add_argument("--architectures", nargs="+", choices=names, default=list(names))
+    parser.add_argument(
+        "--architectures",
+        nargs="+",
+        choices=get_args(Architecture),
+        default=PROTOCOL_ARCHITECTURES,
+    )
     args = parser.parse_args()
     records = Record.load(args.records)
     if problems := Plan(args.cases, args.architectures, args.runs).problems(records):

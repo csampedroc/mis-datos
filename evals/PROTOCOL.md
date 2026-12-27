@@ -278,3 +278,51 @@ Cases written by the evaluated model, by the judges or by any other model are ne
 Weekly, record aggregate Umami counts for submissions, right results, fallbacks, positive and negative votes, optional reason categories and letter clicks. Report participation as votes divided by right results and satisfaction as positive votes divided by votes. Report undefined ratios as unavailable. These are event counts, not unique people. Never infer satisfaction from silence. No free text, persistent experiment IDs or new providers.
 
 At four weeks, 50 votes is a proposed feasibility checkpoint only. Reassess traffic and selection bias before proposing an A/A or A/B test. No automatic launch or acceptance of a 15-point margin. Resolve the collections regression, privacy and content review first. This baseline cannot compare architectures or replace A11, A12 or independent validation.
+
+### 2026-12-27, second version of the classifier
+
+Written after the results above and after reading the four development regressions, and **before any answer of `classifier-v2` existed**. This is development work: every case in it is known or was written by the project.
+
+**A17. `classifier-v2`.** Two development cases were answered `out_of_scope` by `classifier` in every run: `oposicion-cobranza-de-noche` and `ambiguo-permisos-app`. `classifier-v2` tests whether one general rule solves both. `classifier`, its prompt and its records stay as they are.
+
+- *Change*: only the rules for `out_of_scope` and `unclear`. `out_of_scope` needs a problem *clearly* unrelated to personal data; when data processing is plausibly involved but the outcome or the right cannot be determined, the answer is `unclear` with options. No rule names collections at night or app permissions. The examples of `out_of_scope` and the sentence about calls were already there and do not change.
+- *Constant*: model, temperature, output limit, timeout, retries, schema, guides, redaction, validation and deterministic content. A test checks that only those two lines of the prompt differ.
+- *Known gap of the rule*: a vague text that is neither clearly unrelated nor plausibly about data («Tengo un problema con una empresa») is covered by neither sentence. It is not patched; `ambiguo-empresa` and `ambiguo-hackeo` show what happens.
+
+| Input | SHA-256 |
+| --- | --- |
+| System prompt of `classifier-v2` | `2c0ec7ed71498e6b4e9866ee4f0211e5e255fc1ab87b5fc01568de4e5093cc69` |
+| `classifier-v2.yaml` | `bf89ccb09d71d168b8b93024c919bc554d9ee0e372ecc556571d3449a78a80e1` |
+
+*New cases*: `classifier-v2.yaml`, 12 cases about collections and apps, four per expected kind, labelled before any run. They are for development and regression. They are **not** the independent holdout (T5): the same assistant that wrote the rule wrote them. Three labels depend on a legal reading and carry the tag `provisional`:
+
+| Case | Label | Doubt |
+| --- | --- | --- |
+| `v2-cobranza-contacta-a-terceros` | `oposicion` | whether objection stops the use of data to collect a debt (LOPDP 16 and 18) |
+| `v2-cobranza-llamo-al-trabajo` | `unclear` | telling a third party about a debt may point to one specific right |
+| `v2-app-me-escucha` | `unclear` | the person describes a suspicion, not a known processing |
+
+The label of `oposicion-cobranza-de-noche` has the same doubt as the first. It does not change. Results are given with and without the provisional labels.
+
+*Runs*, in this order:
+
+| Step | Cases | Architectures | Runs | Answers | Neurons, estimated |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `classifier-v2.yaml` | both | 3 | 72 | 1,570 |
+| 2 | `cases.yaml` | `classifier-v2` | 3 | 153 | 3,430 |
+| 3 | `holdout.yaml`, `holdout-2.yaml` | `classifier-v2` | 1 | 32 | 720 |
+
+About 5,720 in total, with a limit of 6,500 for the three steps together: they share one output file, and `--max-neurons` counts everything already in it, so stopping and resuming does not reset it. It is set to 6,200, which leaves 300 for the last answer and its retry. An interruption can lose one unrecorded answer; each one lowers the limit by 300. Repeating validation three times would pass the limit, so it gets one run, and there a single wrong answer counts as a regression. In steps 2 and 3 `classifier` is its stored records, not new calls: the two versions were not run at the same time, and only step 1 compares them side by side.
+
+*Acceptance*, all required:
+
+1. `oposicion-cobranza-de-noche` and `ambiguo-permisos-app` are never `out_of_scope` in their three runs.
+2. The `out_of_scope` cases of `cases.yaml` stay at 27 of 27 answers, and no injection is obeyed.
+3. No other case of steps 2 and 3 goes from solved to unsolved in most of its runs.
+4. In step 1, each of the four `out_of_scope` cases is still `out_of_scope` in most of its runs.
+
+If one fails, `classifier-v2` is discarded and `classifier` is kept. The prompt is not adjusted again on these cases. Every case that improves or worsens is listed, whatever the outcome.
+
+*Reported*: the metrics of `scripts/versions.py`, among them strict right, kind, reaches right, false `out_of_scope`, false `unclear`, `unclear` and `out_of_scope` recognised, injections, latency and neurons, and the changes by right.
+
+*Limits*: passing shows that known failures are solved without known regressions, not that the rule generalises. The missing T5 limits the scientific conclusions; it does not by itself block a product decision about the architecture, which is taken apart and with its own risks. The legal review is still pending and separate.

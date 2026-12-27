@@ -7,7 +7,7 @@ from typing import ClassVar, Literal, get_args
 import psycopg
 from pydantic import BaseModel, Field
 
-from app.config import CLASSIFIER, FIXED_SHORT, Architecture
+from app.config import CLASSIFIER, CLASSIFIER_V2, FIXED_SHORT, Architecture
 from app.corpus import GUIDE, Chunk
 from app.limits import NeuronBudget
 from app.llm.base import AllowanceExhausted, LLMProvider, Usage
@@ -27,7 +27,7 @@ from app.privacy.redact import redact
 from app.rag.fixed import FixedContext
 from app.rag.generate import generate
 from app.rag.grounds import Origin, in_context, split
-from app.rag.prompt import CLASSIFIER_SYSTEM, SYSTEM, user_message
+from app.rag.prompt import CLASSIFIER_SYSTEM, CLASSIFIER_V2_SYSTEM, SYSTEM, user_message
 from app.rag.retrieve import Retriever
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, Classification, Kind, RightId, TriageResult
 from app.rag.search import Search
@@ -169,8 +169,8 @@ class WithoutSearch(Answering):
         provider: LLMProvider,
         budget: NeuronBudget,
     ) -> "WithoutSearch":
-        if architecture == CLASSIFIER:
-            return ClassifierTriage(context, provider, budget)
+        if system := ClassifierTriage.SYSTEMS.get(architecture):
+            return ClassifierTriage(context, provider, budget, system)
         if architecture == FIXED_SHORT:
             context = replace(context, support={})
         return FixedTriage(context, provider, budget)
@@ -199,10 +199,21 @@ class FixedTriage(WithoutSearch):
 class ClassifierTriage(WithoutSearch):
     """The model only classifies; the answer is the reviewed content of the right's guide."""
 
+    SYSTEMS: ClassVar[dict[str, str]] = {
+        CLASSIFIER: CLASSIFIER_SYSTEM,
+        CLASSIFIER_V2: CLASSIFIER_V2_SYSTEM,
+    }
+
+    def __init__(
+        self, context: FixedContext, provider: LLMProvider, budget: NeuronBudget, system: str
+    ) -> None:
+        super().__init__(context, provider, budget)
+        self._system = system
+
     def _ask_once(self, query: str) -> dict[str, object]:
         guides = self._context.guides
         classified = self._ask(
-            CLASSIFIER_SYSTEM, user_message(query, list(guides.values())), Classification
+            self._system, user_message(query, list(guides.values())), Classification
         )
         result = self._written(classified) if classified else None
         return self._respond(result, guides, self._context.articles, self._version(guides))

@@ -9,12 +9,15 @@ from typing import Any, ClassVar, Literal, Self, get_args
 
 from pydantic import BaseModel
 
+from app.config import CLASSIFIER_V2, Architecture
 from app.llm.base import Usage
 from app.rag.evaluate import Case
 from app.rag.schema import RIGHT
 
 Consumption = Literal["reported", "estimated", "unknown"]
 REPORTED, ESTIMATED, UNKNOWN = get_args(Consumption)
+PROTOCOL_ARCHITECTURES = [a for a in get_args(Architecture) if a != CLASSIFIER_V2]
+"""The five that evals/PROTOCOL.md compares; the second classifier is compared apart."""
 
 
 class Call(BaseModel):

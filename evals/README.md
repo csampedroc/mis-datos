@@ -42,7 +42,7 @@ Both scripts redact the description and search through `app/rag/search.py`, the 
 
 ## Comparing the architectures
 
-`run_experiment.py` sends each case through every architecture in turn, in rotating order, and appends one JSON record per answer: what was retrieved, what the model saw and cited, tokens, neurons, time per stage and the raw outcome. It needs the Cloudflare variables and an indexed database, spends neurons, and resumes where it stopped. Run it from a clean commit: every record keeps the commit, and a dirty tree is marked.
+`run_experiment.py` sends each case through every architecture in turn, in rotating order, and appends one JSON record per answer: what was retrieved, what the model saw and cited, tokens, neurons, time per stage and the raw outcome. It needs the Cloudflare variables and an indexed database, spends neurons, and resumes where it stopped. `--max-neurons` covers the whole output file, earlier executions included. Run it from a clean commit: every record keeps the commit, and a dirty tree is marked.
 
 ```sh
 cd api
@@ -51,6 +51,12 @@ uv run python -m scripts.analysis <file>.jsonl --runs 3
 ```
 
 The hypotheses, frozen inputs and decision rule are in `PROTOCOL.md`.
+
+`classifier-v2` is a second version of the classifier's prompt (`PROTOCOL.md`, A17). It is left out unless `--architectures` names it, and `classifier-v2.yaml` holds the cases written for it. `scripts/versions.py` compares both versions without calling any model, and lists every case that changes:
+
+```sh
+uv run python -m scripts.versions --first <classifier>.jsonl --second <classifier-v2>.jsonl --first-runs 3 --second-runs 3 --cases ../evals/cases.yaml
+```
 
 The analysis first checks the records against the plan (`--cases`, `--architectures`, `--runs`) and stops if any is missing, duplicated or incompatible. Consumption is reported, estimated or unknown; an unknown call never counts as zero.
 

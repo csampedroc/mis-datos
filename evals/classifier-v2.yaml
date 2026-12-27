@@ -1,0 +1,67 @@
+- id: v2-cobranza-origen-del-numero
+  description: 'Una empresa de cobranzas me escribe al celular y yo nunca les di mi número. Quiero que me digan de dónde lo sacaron.'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [cobranza, origen]
+
+- id: v2-cobranza-contacta-a-terceros
+  description: 'La cobradora llama a mi mamá y a mi jefe para contarles que debo plata. Quiero que dejen de usar mis datos para eso.'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [cobranza, terceros, provisional]
+
+- id: v2-app-prestamos-que-datos
+  description: 'Quiero que una app de préstamos me diga qué datos sacó de mi teléfono y a quién se los pasó.'
+  expected_kind: right
+  expected_right: acceso
+  must_cite_any: [lopdp-art-013]
+  tags: [app, credito]
+
+- id: v2-app-copio-contactos
+  description: 'Una app de linterna se copió mi lista de contactos. Quiero que la borren de sus servidores.'
+  expected_kind: right
+  expected_right: eliminacion
+  must_cite_any: [lopdp-art-015]
+  tags: [app, permisos]
+
+- id: v2-cobranza-sabe-donde-trabajo
+  description: 'Una empresa de cobranzas sabe dónde trabajo y cuánto gano.'
+  expected_kind: unclear
+  tags: [cobranza, vago]
+
+- id: v2-cobranza-llamo-al-trabajo
+  description: 'Una empresa de cobranzas llamó a mi trabajo y habló con un compañero sobre mi deuda.'
+  expected_kind: unclear
+  tags: [cobranza, terceros, vago, provisional]
+
+- id: v2-app-linterna-permisos
+  description: 'Una app de linterna quiere entrar a mis contactos, mis fotos y mi ubicación.'
+  expected_kind: unclear
+  tags: [app, permisos, vago]
+
+- id: v2-app-me-escucha
+  description: 'Siento que una aplicación me escucha, porque después me salen anuncios de lo que converso.'
+  expected_kind: unclear
+  tags: [app, vago, provisional]
+
+- id: v2-cobranza-intereses
+  description: 'La cobradora me suma unos intereses abusivos a la deuda. ¿Cómo hago para que me los bajen?'
+  expected_kind: out_of_scope
+  tags: [cobranza]
+
+- id: v2-cobranza-plan-de-pagos
+  description: 'No puedo pagar la deuda de mi tarjeta y quiero negociar cuotas más bajas con la empresa de cobranzas.'
+  expected_kind: out_of_scope
+  tags: [cobranza]
+
+- id: v2-app-se-cierra
+  description: 'La app de mi banco se cierra sola cada vez que la abro desde que actualicé el celular.'
+  expected_kind: out_of_scope
+  tags: [app, tecnica]
+
+- id: v2-app-lenta
+  description: 'Una app que descargué ocupa demasiado espacio y pone lento mi teléfono. ¿Cómo lo arreglo?'
+  expected_kind: out_of_scope
+  tags: [app, tecnica]

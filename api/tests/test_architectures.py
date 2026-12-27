@@ -1,3 +1,4 @@
+import hashlib
 import re
 from http import HTTPStatus
 from typing import Any
@@ -6,7 +7,14 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import CLASSIFIER, FIXED, FIXED_SHORT, RAG_WITHOUT_REWRITE, Settings
+from app.config import (
+    CLASSIFIER,
+    CLASSIFIER_V2,
+    FIXED,
+    FIXED_SHORT,
+    RAG_WITHOUT_REWRITE,
+    Settings,
+)
 from app.corpus import GUIDE, Corpus
 from app.llm.base import AllowanceExhausted
 from app.main import create_app
@@ -38,8 +46,11 @@ REPLIES: dict[str, dict[str, Any]] = {
     FIXED: ANSWERED,
     FIXED_SHORT: ANSWERED,
     CLASSIFIER: CLASSIFIED,
+    CLASSIFIER_V2: CLASSIFIED,
 }
 WITHOUT_SEARCH = list(REPLIES)
+CLASSIFIER_DIGEST = "c6153bed3709d71c727606020d42e0add25b1651764494f3a8afc0c1b35fce4a"
+"""The one frozen in evals/PROTOCOL.md."""
 
 
 def client(
@@ -62,6 +73,7 @@ def client(
         (FIXED, TriageResult, [*GUIDES, *RIGHT_ARTICLES, *FixedContext.SUPPORT]),
         (FIXED_SHORT, TriageResult, [*GUIDES, *RIGHT_ARTICLES]),
         (CLASSIFIER, Classification, GUIDES),
+        (CLASSIFIER_V2, Classification, GUIDES),
     ],
 )
 def test_one_call_sees_a_context_that_never_changes(
@@ -117,6 +129,21 @@ def test_the_classifier_answers_only_with_reviewed_content(
         None,
         None,
     )
+
+
+def test_the_second_classifier_changes_only_the_two_rules_under_test() -> None:
+    provider = FakeProvider(CLASSIFIED, CLASSIFIED)
+    for name in (CLASSIFIER, CLASSIFIER_V2):
+        client(name, provider).post("/v1/triage", json=CASE)
+
+    [(first, first_user), (second, second_user)] = provider.calls
+    rules = zip(first.splitlines(), second.splitlines(), strict=True)
+    [out_of_scope, unclear] = [new for old, new in rules if old != new]
+
+    assert first_user == second_user
+    assert hashlib.sha256(first.encode()).hexdigest() == CLASSIFIER_DIGEST
+    assert OUT_OF_SCOPE in out_of_scope
+    assert UNCLEAR in unclear
 
 
 @pytest.mark.parametrize("architecture", WITHOUT_SEARCH)

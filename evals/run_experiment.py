@@ -1,6 +1,6 @@
 """Compare the architectures case by case and append one JSON record per answer. Each case goes
 through every architecture in turn, in rotating order. Reruns skip what is already recorded.
-It spends Workers AI neurons and stops at --max-neurons."""
+It spends Workers AI neurons and stops when the output file adds up to --max-neurons."""
 
 import argparse
 import hashlib
@@ -20,7 +20,7 @@ from pydantic import BaseModel, ValidationError
 from run_e2e import Rejection
 
 import app.triage
-from app.config import CLASSIFIER, RAG, Architecture, Settings
+from app.config import RAG, Architecture, Settings
 from app.corpus import Corpus
 from app.limits import NeuronBudget
 from app.llm.base import AllowanceExhausted, LLMProvider, MalformedReply, Usage
@@ -30,14 +30,14 @@ from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
 from app.rag.fixed import FixedContext
 from app.rag.grounds import DETERMINISTIC
-from app.rag.prompt import CLASSIFIER_SYSTEM, SYSTEM
+from app.rag.prompt import SYSTEM
 from app.rag.retrieve import Hit, Retriever
 from app.rag.rewrite import Rewrite
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from app.rag.search import Search
 from app.rag.validate import FREE_TEXT
-from app.triage import ERROR, Answering, Triage, TriageResponse, WithoutSearch
-from scripts.records import Call, Record
+from app.triage import ERROR, Answering, ClassifierTriage, Triage, TriageResponse, WithoutSearch
+from scripts.records import PROTOCOL_ARCHITECTURES, Call, Record
 
 MS_PER_SECOND = 1000
 
@@ -214,7 +214,7 @@ class Experiment:
                 "max_tokens": CloudflareWorkersAIProvider.MAX_OUTPUT_TOKENS,
                 "timeout_seconds": self.settings.llm_timeout_seconds,
             },
-            prompt_hash=self.digest(CLASSIFIER_SYSTEM if architecture == CLASSIFIER else SYSTEM),
+            prompt_hash=self.digest(ClassifierTriage.SYSTEMS.get(architecture, SYSTEM)),
             corpus_version=body.get("corpus_version", ""),
             dataset=dataset.stem,
             dataset_version=Case.version(dataset),
@@ -249,9 +249,11 @@ class Experiment:
         )
 
     def execute(self, files: list[Path], runs: int, out: Path, max_neurons: float) -> None:
-        """Every case, run and architecture not yet in the output, up to the neurons allowed."""
-        done = {r.key for r in Record.load([out])} if out.exists() else set()
-        names, spent = list(self.pipelines), 0.0
+        """Every answer not yet in the output, up to the neurons allowed for the whole file."""
+        recorded = Record.load([out]) if out.exists() else []
+        done = {r.key for r in recorded}
+        spent = sum(c.neurons_limit for r in recorded for c in r.calls)
+        names = list(self.pipelines)
         app.triage.validate = self.rejection.validate  # type: ignore[attr-defined]
         with out.open("a", encoding="utf-8") as lines:
             for run in range(runs):
@@ -301,12 +303,17 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True, help="JSONL file to append to")
     parser.add_argument("--cases", type=Path, nargs="+", default=[Case.CASES_PATH])
     parser.add_argument("--runs", type=int, default=1)
-    parser.add_argument("--max-neurons", type=float, required=True)
+    parser.add_argument(
+        "--max-neurons",
+        type=float,
+        required=True,
+        help="for the whole output file, reruns included",
+    )
     parser.add_argument(
         "--architectures",
         nargs="+",
         choices=get_args(Architecture),
-        default=list(get_args(Architecture)),
+        default=PROTOCOL_ARCHITECTURES,
     )
     args = parser.parse_args()
     settings = Settings()
