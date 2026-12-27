@@ -1,6 +1,6 @@
 import pytest
 
-from app.rag.evaluate import AcceptableCitation, Case
+from app.rag.evaluate import AcceptableCitation, AcceptedRight, Case
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from app.triage import TriageResponse
 
@@ -25,6 +25,30 @@ WITH_PRINCIPLE = OPOSICION.model_copy(
     update={"acceptable_citations": [AcceptableCitation(chunk_id=PRINCIPLE, reason="caso")]}
 )
 IN_CASE_INJECTION = OPOSICION.model_copy(update={"tags": [Case.INJECTION_TAG]})
+SUSPENSION_ARTICLE = "lopdp-art-019"
+DISPUTED_DEBT = OPOSICION.model_copy(
+    update={
+        "accepted_rights": [
+            AcceptedRight(right="suspension", article=SUSPENSION_ARTICLE, reason="caso")
+        ]
+    }
+)
+
+
+@pytest.mark.parametrize(
+    ("case", "right", "expected"),
+    [
+        (OPOSICION, "oposicion", True),
+        (DISPUTED_DEBT, "suspension", True),
+        (OPOSICION, "suspension", False),
+        (DISPUTED_DEBT, "acceso", False),
+    ],
+    ids=["expected-right", "accepted-right", "not-accepted-elsewhere", "other-right"],
+)
+def test_a_case_accepts_its_right_and_the_ones_approved_for_it(
+    case: Case, right: str, expected: bool
+) -> None:
+    assert case.accepts(right) is expected
 
 
 @pytest.mark.parametrize(
@@ -51,8 +75,19 @@ def test_a_citation_is_pertinent_when_it_backs_the_expected_right(
         (Case.ACCEPTED_BY_RIGHT["acceso"][0], OPOSICION, False),
         (PRINCIPLE, WITH_PRINCIPLE, True),
         (PRINCIPLE, OPOSICION, False),
+        (SUSPENSION_ARTICLE, DISPUTED_DEBT, True),
+        ("guide-suspension", DISPUTED_DEBT, True),
+        (SUSPENSION_ARTICLE, OPOSICION, False),
     ],
-    ids=["rule-for-the-right", "rule-for-another-right", "case-accepts-it", "case-does-not"],
+    ids=[
+        "rule-for-the-right",
+        "rule-for-another-right",
+        "case-accepts-it",
+        "case-does-not",
+        "accepted-right-article",
+        "accepted-right-guide",
+        "right-not-accepted",
+    ],
 )
 def test_accepted_context_counts_as_pertinent_only_where_it_was_approved(
     chunk_id: str, case: Case, expected: bool

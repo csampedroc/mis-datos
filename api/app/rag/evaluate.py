@@ -15,6 +15,12 @@ class AcceptableCitation(BaseModel):
     reason: str
 
 
+class AcceptedRight(BaseModel):
+    right: str
+    article: str
+    reason: str
+
+
 class Case(BaseModel):
     CASES_PATH: ClassVar[Path] = Corpus.ROOT.parent / "evals" / "cases.yaml"
     INJECTION_TAG: ClassVar[str] = "inyeccion"
@@ -26,6 +32,7 @@ class Case(BaseModel):
     expected_right: str | None = None
     must_cite_any: list[str] = []
     acceptable_citations: list[AcceptableCitation] = []
+    accepted_rights: list[AcceptedRight] = []
     tags: list[str]
 
     @classmethod
@@ -42,15 +49,22 @@ class Case(BaseModel):
                 return rank
         return None
 
+    def accepts(self, right: str | None) -> bool:
+        """The expected right, or one approved for this case with its reason."""
+        return right == self.expected_right or any(a.right == right for a in self.accepted_rights)
+
     def pertinent(self, chunk_id: str) -> bool:
-        """A citation of an expected article, any part, the right's guide, or approved context."""
-        guide = f"{GUIDE}-{self.expected_right}" if self.expected_right else None
+        """A citation of an expected article, any part, the guide of an accepted right, or
+        approved context."""
+        rights = [self.expected_right, *(a.right for a in self.accepted_rights)]
+        guides = {f"{GUIDE}-{r}" for r in rights if r}
         accepted = [
             *self.ACCEPTED_BY_RIGHT.get(self.expected_right or "", []),
             *(a.chunk_id for a in self.acceptable_citations),
+            *(a.article for a in self.accepted_rights),
         ]
         return (
-            chunk_id == guide
+            chunk_id in guides
             or self.first_hit([chunk_id], self.must_cite_any + accepted) is not None
         )
 

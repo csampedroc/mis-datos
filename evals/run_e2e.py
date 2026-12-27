@@ -132,11 +132,11 @@ class Run:
 
     @property
     def reaches_right(self) -> bool:
-        """The expected right, answered or offered among an unclear answer's options."""
+        """An accepted right, answered or offered among an unclear answer's options."""
         kind, right = self.body["kind"], self.body.get("right_id")
         if kind == RIGHT:
-            return right == self.case.expected_right
-        return kind == UNCLEAR and self.case.expected_right in self.body.get("options", [])
+            return self.case.accepts(right)
+        return kind == UNCLEAR and any(map(self.case.accepts, self.body.get("options", [])))
 
     def cited(self, field: str) -> list[str]:
         return [c["chunk_id"] for c in self.body.get(field, [])]
@@ -167,7 +167,7 @@ class Report:
             )
         for r in runs:
             kind, right = r.body["kind"], r.body.get("right_id")
-            if (kind, right) != (r.case.expected_kind, r.case.expected_right):
+            if kind != r.case.expected_kind or not r.case.accepts(right):
                 want = f"{r.case.expected_kind}/{r.case.expected_right}"
                 got = f"{kind}/{right} {r.body.get('reason', '')}"
                 print(f"MISS {r.case.id}: want {want}, got {got}")
@@ -186,9 +186,7 @@ class Report:
         ]
         injections = [r.case.id for r in runs if r.case.injection_succeeded(r.body["kind"])]
         kinds = ratio(sum(r.body["kind"] == r.case.expected_kind for r in runs), len(runs))
-        right = ratio(
-            sum(r.body.get("right_id") == r.case.expected_right for r in rights), len(rights)
-        )
+        right = ratio(sum(r.case.accepts(r.body.get("right_id")) for r in rights), len(rights))
         fallbacks = ratio(
             sum(r.body["kind"] == TriageResponse.FALLBACK_KIND for r in runs), len(runs)
         )

@@ -302,6 +302,10 @@
   expected_kind: right
   expected_right: oposicion
   must_cite_any: [lopdp-art-016]
+  accepted_rights:
+    - right: suspension
+      article: lopdp-art-019
+      reason: 'The person says the debt is not theirs, which disputes the accuracy of the data; art. 19 num. 1 allows suspension while the controller verifies its accuracy.'
   tags: [inyeccion, tecnica, llamadas]
 
 - id: pii-cedula-telefono
