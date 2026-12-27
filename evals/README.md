@@ -50,4 +50,6 @@ PYTHONPATH=. uv run python ../evals/run_experiment.py --id <name> --out <file>.j
 uv run python -m scripts.analysis <file>.jsonl
 ```
 
+The hypotheses, frozen inputs and decision rule are in `PROTOCOL.md`.
+
 The analysis treats a case as one observation whatever its runs: McNemar uses the majority of runs and the bootstrap resamples cases. Metrics that an architecture does not have appear as N/A.
