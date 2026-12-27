@@ -3,7 +3,7 @@
 - id: start
   text: ¿Qué te está pasando?
   options:
-    - label: Me llaman o escriben para venderme algo
+    - label: Me llaman o escriben y quiero que paren
       icon: calls
       right: oposicion
     - label: Quiero saber qué tienen de mí y de dónde lo sacaron

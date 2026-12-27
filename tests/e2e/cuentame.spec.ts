@@ -154,7 +154,7 @@ test('the guided options reach a right without asking the AI', async ({ page }) 
   await openChat(page);
   await expect(page.getByText(START_QUESTION)).toBeVisible();
 
-  await pickCommonCase(page, 'Me llaman o escriben para venderme algo');
+  await pickCommonCase(page, 'Me llaman o escriben y quiero que paren');
   await expect(page.getByRole('dialog')).toBeHidden();
 
   await expect(
@@ -307,7 +307,7 @@ test('an unclear case offers rights to pick, and one leads to its letter', async
   await sendCase(page);
   await expect(log.getByText(CHOICE_QUESTION)).toBeVisible();
   await expect(log.getByRole('button', { name: /^Quiero que dejen de usar/ })).toBeVisible();
-  await log.getByRole('button', { name: 'Me llaman o escriben para venderme algo' }).click();
+  await log.getByRole('button', { name: 'Me llaman o escriben y quiero que paren' }).click();
 
   await expect(
     log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
