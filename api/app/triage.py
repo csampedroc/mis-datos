@@ -10,7 +10,6 @@ from app.limits import NeuronBudget
 from app.llm.base import AllowanceExhausted, LLMProvider, Usage
 from app.metrics import (
     CITATION_REJECTIONS,
-    EMBEDDING,
     INPUT,
     LLM,
     LLM_NEURONS,
@@ -18,7 +17,6 @@ from app.metrics import (
     OUTPUT,
     REDACTION,
     REWRITE,
-    SEARCH,
     TRIAGE_LATENCY,
     VALIDATION_STAGE,
 )
@@ -28,9 +26,9 @@ from app.rag.fixed import FixedContext
 from app.rag.generate import generate
 from app.rag.grounds import Origin, in_context, split
 from app.rag.prompt import SYSTEM, user_message
-from app.rag.retrieve import Hit, Retriever
-from app.rag.rewrite import Rewrite
+from app.rag.retrieve import Retriever
 from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
+from app.rag.search import Search
 from app.rag.validate import validate
 
 FallbackReason = Literal["budget", "limit", "busy", "validation", "error"]
@@ -173,8 +171,7 @@ class Triage(Answering):
     ) -> None:
         super().__init__(provider, budget)
         self._conn = conn
-        self._embedder = embedder
-        self._min_similarity = min_similarity
+        self._search = Search(conn, embedder, min_similarity)
 
     def corpus_version(self) -> str:
         """Short digest of the indexed chunks; it changes whenever the corpus does."""
@@ -185,25 +182,16 @@ class Triage(Answering):
         """The response body for a description; the model is skipped when nothing is relevant."""
         with TRIAGE_LATENCY.labels(REDACTION).time():
             query = redact(description)
-        with TRIAGE_LATENCY.labels(EMBEDDING).time():
-            query_vector = self._embedder.query(query)
-        with TRIAGE_LATENCY.labels(SEARCH).time():
-            retriever = Retriever(self._conn)
-            candidates = retriever.retrieve(query, query_vector, limit=Retriever.CANDIDATES)
-            hits = candidates[: Retriever.TOP_K]
-            version = self.corpus_version()
-        if Hit.top_similarity(hits) < self._min_similarity:
+        candidates = self._search.candidates(query)
+        hits = candidates[: Retriever.TOP_K]
+        version = self.corpus_version()
+        if not self._search.relevant(hits):
             return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
         if self._budget.exhausted():
             return TriageResponse.fallback(BUDGET)
         with TRIAGE_LATENCY.labels(REWRITE).time():
-            rewritten, usage = Rewrite.ask(self._provider, query)
-            self._charge(usage)
-            if rewritten:
-                found = retriever.retrieve(
-                    rewritten, self._embedder.query(rewritten), limit=Retriever.CANDIDATES
-                )
-                hits = Retriever.fuse(candidates, found)
-        articles = retriever.right_articles()
+            hits, usage = self._search.rewritten(self._provider, query, candidates)
+        self._charge(usage)
+        articles = self._search.retriever.right_articles()
         chunks = in_context({h.chunk.chunk_id: h.chunk for h in hits}, articles)
         return self._answer(query, chunks, articles, version)

@@ -9,10 +9,11 @@ import psycopg
 
 from app.config import Settings
 from app.llm.cloudflare import CloudflareWorkersAIProvider
+from app.privacy.redact import redact
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
-from app.rag.retrieve import Hit, Retriever
-from app.rag.rewrite import Rewrite
+from app.rag.retrieve import Retriever
+from app.rag.search import Search
 
 MIN_RECALL = 0.85
 
@@ -32,22 +33,15 @@ def main() -> None:
     ranks: list[int | None] = []
     skipped: list[str] = []
     with psycopg.connect(settings.database_url) as conn:
-        retriever = Retriever(conn)
+        search = Search(conn, embedder, settings.min_similarity)
         for case in cited:
-            query = case.description
-            candidates = retriever.retrieve(
-                query, embedder.query(query), limit=Retriever.CANDIDATES
-            )
+            query = redact(case.description)
+            candidates = search.candidates(query)
             hits = candidates[: Retriever.TOP_K]
-            if Hit.top_similarity(hits) < settings.min_similarity:
+            if not search.relevant(hits):
                 skipped.append(case.id)
             if provider:
-                rewritten, _ = Rewrite.ask(provider, query)
-                if rewritten:
-                    found = retriever.retrieve(
-                        rewritten, embedder.query(rewritten), limit=Retriever.CANDIDATES
-                    )
-                    hits = Retriever.fuse(candidates, found)
+                hits, _ = search.rewritten(provider, query, candidates)
             ranked = [h.chunk.chunk_id for h in hits]
             rank = Case.first_hit(ranked, case.must_cite_any)
             ranks.append(rank)

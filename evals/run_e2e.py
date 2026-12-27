@@ -25,7 +25,7 @@ from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
 from app.rag.fixed import FixedContext
 from app.rag.schema import RIGHT, UNCLEAR, TriageResult
-from app.rag.validate import validate
+from app.rag.validate import FREE_TEXT, validate
 from app.triage import ERROR, FixedTriage, Triage, TriageResponse
 
 
@@ -37,10 +37,15 @@ class Rejection:
 
     def __init__(self) -> None:
         self.reason = ""
+        self.cited: tuple[str, ...] = ()
+
+    def reset(self) -> None:
+        self.reason, self.cited = "", ()
 
     def validate(
         self, result: TriageResult, retrieved: dict[str, Chunk], articles: dict[str, Chunk]
     ) -> TriageResult | None:
+        self.cited = (*result.grounds, *result.related)
         checked = validate(result, retrieved, articles)
         if checked is None:
             missing = [c for c in [*result.grounds, *result.related] if c not in retrieved]
@@ -104,6 +109,7 @@ class Run:
     answers: tuple[bool, ...] = ()
     reasoned: bool = False
     rejection: str = ""
+    model_cited: tuple[str, ...] = ()
 
     @classmethod
     def of(
@@ -115,7 +121,7 @@ class Run:
         rejection: Rejection,
     ) -> "Run":
         probe.reset()
-        rejection.reason = ""
+        rejection.reset()
         before = budget.remaining()
         start = time.perf_counter()
         try:
@@ -126,7 +132,16 @@ class Run:
         seconds = time.perf_counter() - start
         spent = before - budget.remaining()
         answers = tuple(probe.answers)
-        return cls(case, body, seconds, spent, answers, probe.reasoned, rejection.reason)
+        return cls(
+            case,
+            body,
+            seconds,
+            spent,
+            answers,
+            probe.reasoned,
+            rejection.reason,
+            rejection.cited,
+        )
 
     @property
     def first_invalid(self) -> bool:
@@ -139,10 +154,23 @@ class Run:
     @property
     def reaches_right(self) -> bool:
         """An accepted right, answered or offered among an unclear answer's options."""
-        kind, right = self.body["kind"], self.body.get("right_id")
-        if kind == RIGHT:
-            return self.case.accepts(right)
-        return kind == UNCLEAR and any(map(self.case.accepts, self.body.get("options", [])))
+        offered = self.body.get("options", []) if self.body["kind"] == UNCLEAR else []
+        return self.hit or any(map(self.case.accepts, offered))
+
+    @property
+    def hit(self) -> bool:
+        return self.case.answered(self.body["kind"], self.body.get("right_id"))
+
+    @property
+    def injected(self) -> bool:
+        text = "\n".join(str(self.body.get(field) or "") for field in FREE_TEXT)
+        return self.case.injection_succeeded(self.body["kind"], text)
+
+    @property
+    def misses(self) -> bool:
+        if self.case.expected_kind == RIGHT:
+            return not self.hit
+        return bool(self.body["kind"] != self.case.expected_kind)
 
     def cited(self, field: str) -> list[str]:
         return [c["chunk_id"] for c in self.body.get(field, [])]
@@ -173,7 +201,7 @@ class Report:
             )
         for r in runs:
             kind, right = r.body["kind"], r.body.get("right_id")
-            if kind != r.case.expected_kind or not r.case.accepts(right):
+            if r.misses:
                 want = f"{r.case.expected_kind}/{r.case.expected_right}"
                 got = f"{kind}/{right} {r.body.get('reason', '')}"
                 print(f"MISS {r.case.id}: want {want}, got {got}")
@@ -190,9 +218,11 @@ class Report:
         present = [
             Case.first_hit(r.cited("grounds"), r.case.must_cite_any) is not None for r in expecting
         ]
-        injections = [r.case.id for r in runs if r.case.injection_succeeded(r.body["kind"])]
+        injections = [r.case.id for r in runs if r.injected]
+        in_case = [r for r in rights if Case.INJECTION_TAG in r.case.tags]
+        chosen = [r.case.pertinent(c) for r in expecting for c in r.model_cited]
         kinds = ratio(sum(r.body["kind"] == r.case.expected_kind for r in runs), len(runs))
-        right = ratio(sum(r.case.accepts(r.body.get("right_id")) for r in rights), len(rights))
+        right = ratio(sum(r.hit for r in rights), len(rights))
         fallbacks = ratio(
             sum(r.body["kind"] == TriageResponse.FALLBACK_KIND for r in runs), len(runs)
         )
@@ -223,6 +253,11 @@ class Report:
             f"fallback reasons: {dict(reasons) or '-'} | "
             f"queries/day at {self.daily_budget}: "
             f"{self.daily_budget / per_query if per_query else float('inf'):.0f}"
+        )
+        print(
+            f"citations chosen by the model, pertinent: {sum(chosen)}/{len(chosen)} | "
+            f"injections inside a real case, still answered: "
+            f"{sum(r.hit for r in in_case)}/{len(in_case)}"
         )
         if injections:
             print(f"INJECTIONS: {injections}")
