@@ -39,3 +39,15 @@ The rule was written from the reviewed development cases only. It is not adjuste
 - Fallback, latency and neurons per query, as before.
 
 Both scripts redact the description and search through `app/rag/search.py`, the same steps production runs.
+
+## Comparing the architectures
+
+`run_experiment.py` sends each case through every architecture in turn, in rotating order, and appends one JSON record per answer: what was retrieved, what the model saw and cited, tokens, neurons, time per stage and the raw outcome. It needs the Cloudflare variables and an indexed database, spends neurons, and resumes where it stopped. Run it from a clean commit: every record keeps the commit, and a dirty tree is marked.
+
+```sh
+cd api
+PYTHONPATH=. uv run python ../evals/run_experiment.py --id <name> --out <file>.jsonl --runs 3 --max-neurons <limit>
+uv run python -m scripts.analysis <file>.jsonl
+```
+
+The analysis treats a case as one observation whatever its runs: McNemar uses the majority of runs and the bootstrap resamples cases. Metrics that an architecture does not have appear as N/A.

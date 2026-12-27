@@ -32,6 +32,7 @@ from app.metrics import (
 from app.rag.embed import Embedder, FastEmbedder
 from app.rag.fixed import FixedContext
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
+from app.rag.search import Search
 from app.triage import (
     BUDGET,
     BUSY,
@@ -172,10 +173,9 @@ def create_app(
                 ) as conn:
                     triage = Triage(
                         conn,
-                        app.state.embedder,
+                        Search(conn, app.state.embedder, config.min_similarity),
                         llm,
                         budget,
-                        config.min_similarity,
                         rewrite=config.architecture == RAG,
                     )
                     body = triage.run(description)

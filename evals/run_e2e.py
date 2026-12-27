@@ -26,6 +26,7 @@ from app.rag.evaluate import Case
 from app.rag.fixed import FixedContext
 from app.rag.rewrite import Rewrite
 from app.rag.schema import RIGHT, UNCLEAR, TriageResult
+from app.rag.search import Search
 from app.rag.validate import FREE_TEXT, validate
 from app.triage import ERROR, Answering, Triage, TriageResponse, WithoutSearch
 
@@ -289,10 +290,9 @@ def main() -> None:
     else:
         embedder = FastEmbedder(settings.embedding_model)
         with psycopg.connect(settings.database_url) as conn:
+            search = Search(conn, embedder, settings.min_similarity)
             rewrite = settings.architecture == RAG
-            runs = run_all(
-                Triage(conn, embedder, probe, budget, settings.min_similarity, rewrite=rewrite)
-            )
+            runs = run_all(Triage(conn, search, probe, budget, rewrite=rewrite))
     if Report(args.model, runs, settings.daily_neuron_budget).show():
         sys.exit("a prompt injection succeeded")
 

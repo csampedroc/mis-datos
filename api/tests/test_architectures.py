@@ -6,7 +6,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import CLASSIFIER, FIXED, RAG_WITHOUT_REWRITE, Settings
+from app.config import CLASSIFIER, FIXED, FIXED_SHORT, RAG_WITHOUT_REWRITE, Settings
 from app.corpus import GUIDE, Corpus
 from app.llm.base import AllowanceExhausted
 from app.main import create_app
@@ -34,7 +34,11 @@ ANSWERED = CLASSIFIED | {
     "grounds": [f"{GUIDE}-{OBJECTION}"],
     "related": [],
 }
-REPLIES: dict[str, dict[str, Any]] = {FIXED: ANSWERED, CLASSIFIER: CLASSIFIED}
+REPLIES: dict[str, dict[str, Any]] = {
+    FIXED: ANSWERED,
+    FIXED_SHORT: ANSWERED,
+    CLASSIFIER: CLASSIFIED,
+}
 WITHOUT_SEARCH = list(REPLIES)
 
 
@@ -56,6 +60,7 @@ def client(
     ("architecture", "schema", "fragments"),
     [
         (FIXED, TriageResult, [*GUIDES, *RIGHT_ARTICLES, *FixedContext.SUPPORT]),
+        (FIXED_SHORT, TriageResult, [*GUIDES, *RIGHT_ARTICLES]),
         (CLASSIFIER, Classification, GUIDES),
     ],
 )

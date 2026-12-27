@@ -1,12 +1,13 @@
 """Triage pipelines: redact, gather the law, ask the model, validate, cite."""
 
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from typing import ClassVar, Literal, get_args
 
 import psycopg
 from pydantic import BaseModel, Field
 
-from app.config import CLASSIFIER, Architecture
+from app.config import CLASSIFIER, FIXED_SHORT, Architecture
 from app.corpus import GUIDE, Chunk
 from app.limits import NeuronBudget
 from app.llm.base import AllowanceExhausted, LLMProvider, Usage
@@ -23,7 +24,6 @@ from app.metrics import (
     VALIDATION_STAGE,
 )
 from app.privacy.redact import redact
-from app.rag.embed import Embedder
 from app.rag.fixed import FixedContext
 from app.rag.generate import generate
 from app.rag.grounds import Origin, in_context, split
@@ -169,8 +169,11 @@ class WithoutSearch(Answering):
         provider: LLMProvider,
         budget: NeuronBudget,
     ) -> "WithoutSearch":
-        pipeline = ClassifierTriage if architecture == CLASSIFIER else FixedTriage
-        return pipeline(context, provider, budget)
+        if architecture == CLASSIFIER:
+            return ClassifierTriage(context, provider, budget)
+        if architecture == FIXED_SHORT:
+            context = replace(context, support={})
+        return FixedTriage(context, provider, budget)
 
     def _run(self, query: str) -> dict[str, object]:
         if self._budget.exhausted():
@@ -224,16 +227,15 @@ class Triage(Answering):
     def __init__(
         self,
         conn: psycopg.Connection,
-        embedder: Embedder,
+        search: Search,
         provider: LLMProvider,
         budget: NeuronBudget,
-        min_similarity: float,
         rewrite: bool = True,
     ) -> None:
         super().__init__(provider, budget)
         self._conn = conn
         self._rewrite = rewrite
-        self._search = Search(conn, embedder, min_similarity)
+        self._search = search
 
     def corpus_version(self) -> str:
         """Short digest of the indexed chunks; it changes whenever the corpus does."""

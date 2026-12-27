@@ -3,8 +3,8 @@ from typing import ClassVar, Literal, get_args
 from pydantic import PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-Architecture = Literal["rag", "rag-without-rewrite", "fixed", "classifier"]
-RAG, RAG_WITHOUT_REWRITE, FIXED, CLASSIFIER = get_args(Architecture)
+Architecture = Literal["rag", "rag-without-rewrite", "fixed", "fixed-short", "classifier"]
+RAG, RAG_WITHOUT_REWRITE, FIXED, FIXED_SHORT, CLASSIFIER = get_args(Architecture)
 
 
 class Settings(BaseSettings):
