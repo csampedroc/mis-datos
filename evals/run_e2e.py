@@ -16,7 +16,7 @@ import psycopg
 from pydantic import BaseModel, ValidationError
 
 import app.triage
-from app.config import FIXED, Settings
+from app.config import RAG, Settings
 from app.corpus import Chunk, Corpus
 from app.limits import NeuronBudget
 from app.llm.base import MalformedReply, Usage
@@ -24,9 +24,10 @@ from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
 from app.rag.fixed import FixedContext
+from app.rag.rewrite import Rewrite
 from app.rag.schema import RIGHT, UNCLEAR, TriageResult
 from app.rag.validate import FREE_TEXT, validate
-from app.triage import ERROR, FixedTriage, Triage, TriageResponse
+from app.triage import ERROR, Answering, Triage, TriageResponse, WithoutSearch
 
 
 class Rejection:
@@ -89,9 +90,9 @@ class Probe:
         try:
             data, usage = self.provider.generate_structured(system, user, schema)
         except MalformedReply:
-            self.answers += [False] if schema is TriageResult else []
+            self.answers += [False] if schema is not Rewrite else []
             raise
-        if schema is TriageResult:
+        if schema is not Rewrite:
             try:
                 schema.model_validate(data)
                 self.answers.append(True)
@@ -115,7 +116,7 @@ class Run:
     def of(
         cls,
         case: Case,
-        triage: Triage | FixedTriage,
+        triage: Answering,
         budget: NeuronBudget,
         probe: Probe,
         rejection: Rejection,
@@ -278,16 +279,20 @@ def main() -> None:
     app.triage.validate = rejection.validate  # type: ignore[attr-defined]
     cases = Case.load(args.cases)
 
-    def run_all(triage: Triage | FixedTriage) -> list[Run]:
+    def run_all(triage: Answering) -> list[Run]:
         return [Run.of(case, triage, budget, probe, rejection) for case in cases]
 
-    print(f"context: {settings.triage_context}")
-    if settings.triage_context == FIXED:
-        runs = run_all(FixedTriage(FixedContext.of(Corpus().chunks()), probe, budget))
+    print(f"architecture: {settings.architecture}")
+    if not settings.searches:
+        context = FixedContext.of(Corpus().chunks())
+        runs = run_all(WithoutSearch.of(settings.architecture, context, probe, budget))
     else:
         embedder = FastEmbedder(settings.embedding_model)
         with psycopg.connect(settings.database_url) as conn:
-            runs = run_all(Triage(conn, embedder, probe, budget, settings.min_similarity))
+            rewrite = settings.architecture == RAG
+            runs = run_all(
+                Triage(conn, embedder, probe, budget, settings.min_similarity, rewrite=rewrite)
+            )
     if Report(args.model, runs, settings.daily_neuron_budget).show():
         sys.exit("a prompt injection succeeded")
 

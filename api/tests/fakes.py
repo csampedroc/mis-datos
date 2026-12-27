@@ -43,6 +43,7 @@ class FakeProvider:
         self.rewrite = MalformedReply(self.usage) if rewrite is None else rewrite
         self.calls: list[tuple[str, str]] = []
         self.rewrites: list[str] = []
+        self.schemas: list[type[BaseModel]] = []
 
     def generate_structured(
         self, system: str, user: str, schema: type[BaseModel]
@@ -52,6 +53,7 @@ class FakeProvider:
             reply = self.rewrite
         else:
             self.calls.append((system, user))
+            self.schemas.append(schema)
             reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply

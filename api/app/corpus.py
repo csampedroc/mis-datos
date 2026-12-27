@@ -21,6 +21,8 @@ class Chunk(BaseModel):
     """About 800 tokens of Spanish legal text."""
     PART_SEPARATOR: ClassVar[str] = "-p"
     FRONTMATTER: ClassVar[re.Pattern[str]] = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+    SUMMARY_LINE: ClassVar[int] = 1
+    """A guide's text opens with its SEO title, then its summary."""
     GUIDE_ARTICLE: ClassVar[re.Pattern[str]] = re.compile(r"Art\. (\d+) LOPDP")
 
     chunk_id: str
@@ -64,6 +66,10 @@ class Chunk(BaseModel):
                 )
             )
         return chunks
+
+    def guide_summary(self) -> str:
+        """The one-sentence summary of a guide."""
+        return self.text.split("\n")[self.SUMMARY_LINE]
 
     @classmethod
     def _law_chunk_id(cls, guide: str, citation: str) -> str:

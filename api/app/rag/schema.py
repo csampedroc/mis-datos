@@ -16,18 +16,27 @@ MIN_OPTIONS = 2
 MAX_OPTIONS = 3
 
 
-class TriageResult(BaseModel):
+class Named(BaseModel):
     kind: Kind
     right_id: RightId | None = None
-    explanation: str = Field(max_length=MAX_EXPLANATION)
-    grounds: list[str]
-    related: list[str]
-    suggested_request: str | None = Field(default=None, max_length=MAX_REQUEST)
-    options: list[RightId] = []
-    out_of_scope_hint: str | None = Field(default=None, max_length=MAX_EXPLANATION)
 
     @model_validator(mode="after")
     def _right_is_named(self) -> Self:
         if self.kind == RIGHT and self.right_id is None:
             raise ValueError("a right needs its right_id")
         return self
+
+
+class Classification(Named):
+    """All the classifier asks of the model; code writes the rest of the answer."""
+
+    options: list[RightId] = []
+
+
+class TriageResult(Named):
+    explanation: str = Field(max_length=MAX_EXPLANATION)
+    grounds: list[str]
+    related: list[str]
+    suggested_request: str | None = Field(default=None, max_length=MAX_REQUEST)
+    options: list[RightId] = []
+    out_of_scope_hint: str | None = Field(default=None, max_length=MAX_EXPLANATION)

@@ -1,11 +1,13 @@
 """Triage pipelines: redact, gather the law, ask the model, validate, cite."""
 
+from abc import ABC, abstractmethod
 from typing import ClassVar, Literal, get_args
 
 import psycopg
 from pydantic import BaseModel, Field
 
-from app.corpus import Chunk
+from app.config import CLASSIFIER, Architecture
+from app.corpus import GUIDE, Chunk
 from app.limits import NeuronBudget
 from app.llm.base import AllowanceExhausted, LLMProvider, Usage
 from app.metrics import (
@@ -25,9 +27,9 @@ from app.rag.embed import Embedder
 from app.rag.fixed import FixedContext
 from app.rag.generate import generate
 from app.rag.grounds import Origin, in_context, split
-from app.rag.prompt import SYSTEM, user_message
+from app.rag.prompt import CLASSIFIER_SYSTEM, SYSTEM, user_message
 from app.rag.retrieve import Retriever
-from app.rag.schema import OUT_OF_SCOPE, Kind, RightId, TriageResult
+from app.rag.schema import OUT_OF_SCOPE, RIGHT, Classification, Kind, RightId, TriageResult
 from app.rag.search import Search
 from app.rag.validate import validate
 
@@ -101,8 +103,8 @@ class TriageResponse(BaseModel):
         )
 
 
-class Answering:
-    """The model call, its checks and its cost, whatever way the law was gathered."""
+class Answering(ABC):
+    """What every architecture shares: redaction, the model call, its checks and its cost."""
 
     VERSION_CHARS: ClassVar[int] = 12
 
@@ -110,18 +112,34 @@ class Answering:
         self._provider = provider
         self._budget = budget
 
-    def _answer(
-        self, query: str, chunks: dict[str, Chunk], articles: dict[str, Chunk], version: str
-    ) -> dict[str, object]:
-        """The response body for a redacted query, answered from the given chunks only."""
+    def run(self, description: str) -> dict[str, object]:
+        """The response body for a description, which only leaves this method redacted."""
+        with TRIAGE_LATENCY.labels(REDACTION).time():
+            query = redact(description)
+        try:
+            return self._run(query)
+        except AllowanceExhausted:
+            return TriageResponse.fallback(BUDGET)
+
+    @abstractmethod
+    def _run(self, query: str) -> dict[str, object]: ...
+
+    def _ask[Answer: BaseModel](
+        self, system: str, user: str, schema: type[Answer]
+    ) -> Answer | None:
         with TRIAGE_LATENCY.labels(LLM).time():
-            try:
-                result, usage = generate(
-                    self._provider, SYSTEM, user_message(query, list(chunks.values()))
-                )
-            except AllowanceExhausted:
-                return TriageResponse.fallback(BUDGET)
+            result, usage = generate(self._provider, system, user, schema)
         self._charge(usage)
+        return result
+
+    def _respond(
+        self,
+        result: TriageResult | None,
+        chunks: dict[str, Chunk],
+        articles: dict[str, Chunk],
+        version: str,
+    ) -> dict[str, object]:
+        """The response body for an answer that may cite only the given chunks."""
         with TRIAGE_LATENCY.labels(VALIDATION_STAGE).time():
             validated = validate(result, chunks, articles) if result else None
         if validated is None:
@@ -137,21 +155,63 @@ class Answering:
         LLM_NEURONS.inc(self._budget.neurons(usage))
 
 
-class FixedTriage(Answering):
-    """One model call that always sees the six rights; no search and no similarity gate."""
+class WithoutSearch(Answering):
+    """One model call over a context that never changes; no similarity gate."""
 
     def __init__(self, context: FixedContext, provider: LLMProvider, budget: NeuronBudget) -> None:
         super().__init__(provider, budget)
         self._context = context
 
-    def run(self, description: str) -> dict[str, object]:
-        with TRIAGE_LATENCY.labels(REDACTION).time():
-            query = redact(description)
+    @staticmethod
+    def of(
+        architecture: Architecture,
+        context: FixedContext,
+        provider: LLMProvider,
+        budget: NeuronBudget,
+    ) -> "WithoutSearch":
+        pipeline = ClassifierTriage if architecture == CLASSIFIER else FixedTriage
+        return pipeline(context, provider, budget)
+
+    def _run(self, query: str) -> dict[str, object]:
         if self._budget.exhausted():
             return TriageResponse.fallback(BUDGET)
-        context = self._context
-        version = context.digest[: self.VERSION_CHARS]
-        return self._answer(query, context.chunks, context.articles, version)
+        return self._ask_once(query)
+
+    @abstractmethod
+    def _ask_once(self, query: str) -> dict[str, object]: ...
+
+    def _version(self, chunks: dict[str, Chunk]) -> str:
+        return self._context.digest(chunks)[: self.VERSION_CHARS]
+
+
+class FixedTriage(WithoutSearch):
+    """The model writes the answer from the fixed context."""
+
+    def _ask_once(self, query: str) -> dict[str, object]:
+        chunks = self._context.chunks
+        result = self._ask(SYSTEM, user_message(query, list(chunks.values())), TriageResult)
+        return self._respond(result, chunks, self._context.articles, self._version(chunks))
+
+
+class ClassifierTriage(WithoutSearch):
+    """The model only classifies; the answer is the reviewed content of the right's guide."""
+
+    def _ask_once(self, query: str) -> dict[str, object]:
+        guides = self._context.guides
+        classified = self._ask(
+            CLASSIFIER_SYSTEM, user_message(query, list(guides.values())), Classification
+        )
+        result = self._written(classified) if classified else None
+        return self._respond(result, guides, self._context.articles, self._version(guides))
+
+    def _written(self, classified: Classification) -> TriageResult:
+        guide = self._context.guides.get(f"{GUIDE}-{classified.right_id}")
+        return TriageResult(
+            **classified.model_dump(),
+            explanation=guide.guide_summary() if guide and classified.kind == RIGHT else "",
+            grounds=[],
+            related=[],
+        )
 
 
 class Triage(Answering):
@@ -168,9 +228,11 @@ class Triage(Answering):
         provider: LLMProvider,
         budget: NeuronBudget,
         min_similarity: float,
+        rewrite: bool = True,
     ) -> None:
         super().__init__(provider, budget)
         self._conn = conn
+        self._rewrite = rewrite
         self._search = Search(conn, embedder, min_similarity)
 
     def corpus_version(self) -> str:
@@ -178,10 +240,8 @@ class Triage(Answering):
         row = self._conn.execute(self.CORPUS_VERSION).fetchone()
         return str(row[0])[: self.VERSION_CHARS] if row else ""
 
-    def run(self, description: str) -> dict[str, object]:
-        """The response body for a description; the model is skipped when nothing is relevant."""
-        with TRIAGE_LATENCY.labels(REDACTION).time():
-            query = redact(description)
+    def _run(self, query: str) -> dict[str, object]:
+        """The model is skipped when nothing is relevant."""
         candidates = self._search.candidates(query)
         hits = candidates[: Retriever.TOP_K]
         version = self.corpus_version()
@@ -189,9 +249,11 @@ class Triage(Answering):
             return TriageResponse(kind=OUT_OF_SCOPE, corpus_version=version).model_dump()
         if self._budget.exhausted():
             return TriageResponse.fallback(BUDGET)
-        with TRIAGE_LATENCY.labels(REWRITE).time():
-            hits, usage = self._search.rewritten(self._provider, query, candidates)
-        self._charge(usage)
+        if self._rewrite:
+            with TRIAGE_LATENCY.labels(REWRITE).time():
+                hits, usage = self._search.rewritten(self._provider, query, candidates)
+            self._charge(usage)
         articles = self._search.retriever.right_articles()
         chunks = in_context({h.chunk.chunk_id: h.chunk for h in hits}, articles)
-        return self._answer(query, chunks, articles, version)
+        result = self._ask(SYSTEM, user_message(query, list(chunks.values())), TriageResult)
+        return self._respond(result, chunks, articles, version)

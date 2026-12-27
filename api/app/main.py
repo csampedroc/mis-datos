@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from app.config import FIXED, Settings
+from app.config import RAG, Settings
 from app.corpus import Corpus
 from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
@@ -38,10 +38,10 @@ from app.triage import (
     ERROR,
     LIMIT,
     VALIDATION,
-    FixedTriage,
     Triage,
     TriageRequest,
     TriageResponse,
+    WithoutSearch,
 )
 
 MS_PER_SECOND = 1000
@@ -94,11 +94,11 @@ def create_app(
 ) -> FastAPI:
     config = settings or Settings()
     llm = provider or CloudflareWorkersAIProvider.from_settings(config)
-    fixed = FixedContext.of(Corpus().chunks()) if config.triage_context == FIXED else None
+    context = None if config.searches else FixedContext.of(Corpus().chunks())
 
     @asynccontextmanager
     async def load_model(app: FastAPI) -> AsyncIterator[None]:
-        if fixed is None and app.state.embedder is None:
+        if context is None and app.state.embedder is None:
             app.state.embedder = FastEmbedder(config.embedding_model)
         yield
 
@@ -137,7 +137,7 @@ def create_app(
 
     @app.get("/v1/ready")
     def ready() -> JSONResponse:
-        if fixed is not None or (
+        if context is not None or (
             app.state.embedder is not None and database_ready(config.database_url)
         ):
             return JSONResponse({"status": "ready"})
@@ -163,13 +163,21 @@ def create_app(
         started = time.perf_counter()
         body = TriageResponse.fallback(ERROR)
         try:
-            if llm is not None and fixed is not None:
-                body = FixedTriage(fixed, llm, budget).run(description)
+            if llm is not None and context is not None:
+                pipeline = WithoutSearch.of(config.architecture, context, llm, budget)
+                body = pipeline.run(description)
             elif llm is not None and app.state.embedder is not None:
                 with psycopg.connect(
                     config.database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS
                 ) as conn:
-                    triage = Triage(conn, app.state.embedder, llm, budget, config.min_similarity)
+                    triage = Triage(
+                        conn,
+                        app.state.embedder,
+                        llm,
+                        budget,
+                        config.min_similarity,
+                        rewrite=config.architecture == RAG,
+                    )
                     body = triage.run(description)
         except Exception as error:
             logger.warning("triage failed: %s", type(error).__name__)
