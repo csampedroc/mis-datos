@@ -1,41 +1,43 @@
 """Checks on a schema-valid answer: real citations, an article for the right, no invented ones."""
 
-import re
-
 from app.corpus import Chunk
 from app.privacy.redact import redact
-from app.rag.schema import MAX_OPTIONS, RIGHT, UNCLEAR, TriageResult
+from app.rag.mentions import Mentions
+from app.rag.schema import MAX_OPTIONS, OUT_OF_SCOPE, RIGHT, UNCLEAR, TriageResult
 
-ARTICLE_MENTION = re.compile(
-    r"\bArt(?:ículo)?s?\.?\s*(?:N[º°o]\.?\s*)?(\d+(?:\s*(?:,|y|e|o|u|al|a)\s*\d+)*)", re.IGNORECASE
-)
-NUMBER = re.compile(r"\d+")
 FREE_TEXT = ("explanation", "suggested_request", "out_of_scope_hint")
 
 
-def _articles(text: str) -> set[int]:
-    return {int(n) for mention in ARTICLE_MENTION.findall(text) for n in NUMBER.findall(mention)}
+def _consistent(result: TriageResult) -> TriageResult:
+    """Only the fields its kind allows; options come once each and up to MAX_OPTIONS."""
+    options = list(dict.fromkeys(result.options))[:MAX_OPTIONS]
+    return result.model_copy(
+        update={
+            "right_id": result.right_id if result.kind == RIGHT else None,
+            "suggested_request": result.suggested_request if result.kind == RIGHT else None,
+            "options": options if result.kind == UNCLEAR else [],
+            "out_of_scope_hint": (
+                result.out_of_scope_hint if result.kind == OUT_OF_SCOPE else None
+            ),
+        }
+    )
 
 
 def validate(
     result: TriageResult, retrieved: dict[str, Chunk], articles: dict[str, Chunk]
 ) -> TriageResult | None:
-    """The answer with personal data redacted, unclear if its right has no article, else None;
-    only an unclear answer keeps rights to pick from, each once and up to MAX_OPTIONS."""
+    """The consistent answer with personal data redacted, unclear if its right has no article;
+    None when it cites or mentions what it was not given."""
     cited = [*result.grounds, *result.related]
     if any(c not in retrieved for c in cited):
         return None
     if result.kind == RIGHT and result.right_id not in articles:
-        result = result.model_copy(
-            update={"kind": UNCLEAR, "right_id": None, "suggested_request": None}
-        )
+        result = result.model_copy(update={"kind": UNCLEAR})
     backing = [retrieved[c] for c in cited]
     if result.right_id in articles:
         backing.append(articles[result.right_id])
-    allowed = {n for c in backing if c.article for n in _articles(c.article)}
-    texts = [text for field in FREE_TEXT if (text := getattr(result, field))]
-    if any(_articles(text) - allowed for text in texts):
+    result = _consistent(result)
+    texts = {field: text for field in FREE_TEXT if (text := getattr(result, field))}
+    if not all(Mentions.backed(text, backing) for text in texts.values()):
         return None
-    redacted = {field: redact(text) for field in FREE_TEXT if (text := getattr(result, field))}
-    options = list(dict.fromkeys(result.options))[:MAX_OPTIONS] if result.kind == UNCLEAR else []
-    return result.model_copy(update=redacted | {"options": options})
+    return result.model_copy(update={field: redact(text) for field, text in texts.items()})
