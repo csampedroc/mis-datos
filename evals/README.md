@@ -55,3 +55,19 @@ The hypotheses, frozen inputs and decision rule are in `PROTOCOL.md`.
 The analysis first checks the records against the plan (`--cases`, `--architectures`, `--runs`) and stops if any is missing, duplicated or incompatible. Consumption is reported, estimated or unknown; an unknown call never counts as zero.
 
 The analysis treats a case as one observation whatever its runs: McNemar uses the majority of runs and the bootstrap resamples cases. Metrics that an architecture does not have appear as N/A.
+
+## Evaluating the explanations
+
+`scripts/review.py` turns the stored records into material for blind evaluation. It calls no model and spends nothing. The method and its limits are in `PROTOCOL.md`, A10 to A15. It is exploratory: people compare only cases that both architectures classified correctly, and no part of it replaces a legal review.
+
+```sh
+cd api
+uv run python -m scripts.review <validation>.jsonl --cases ../evals/holdout.yaml ../evals/holdout-2.yaml --development <development>.jsonl --runs 3 --seed 20261227 --forms 3 --out <new folder>
+```
+
+- `people/formulario-N.html`: one page per person, to open in a browser; it works without a connection and sends nothing. The person copies the result and sends it back.
+- `judges/`: `system.md` (instructions, rubric and official texts), `items.jsonl` (one answer per line, each sent as its own request) and `judgment.schema.json` (what a judge returns).
+- `keys/`: which architecture is behind each letter and each id. Never share it with whoever evaluates.
+- `regresiones.md`: the development cases that `rag` solves and a finalist does not, unblinded.
+
+The sources of the page, the instructions and the rubric are in `evals/review/`.

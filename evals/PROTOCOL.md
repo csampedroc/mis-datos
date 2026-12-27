@@ -192,3 +192,83 @@ A finalist cannot replace the RAG if its mean quality is more than 5 points belo
 **A9. Records are checked before any statistic.** The analysis receives the planned files, architectures and runs, and stops when a record is missing, duplicated or not planned; when the commit, model, parameters, prompt or corpus are mixed; when the case file changed; or when the tree had uncommitted changes.
 
 **Frozen code.** The digests above still hold. Runs start from the commit that adds these amendments.
+
+### 2026-12-27, amendments after the classification results
+
+Written **after** the development and validation runs were known (of 96 validation answers, `classifier` got 96 right, `fixed-short` 93 and `rag` 92). No lawyer is available, so the method is adapted to the resources at hand. This is an exploratory evaluation. Nothing here was evaluated yet when it was written: no person had filled a form and no judge model had been called. The evaluation of explanations is therefore planned before its own data, but not independent of the classification results. All earlier records are kept as they are.
+
+**A10. What this replaces.** A11 and A12 take the place of the scoring by two people in A7, and of its 5-point quality margin. The human review of legal content that the decision rule requires is not replaced: it stays pending (A13). The four development regressions (A2) are read apart, unblinded, in their own file. A reader without legal training can say what a wrong answer would cause the person, not whether it is legally wrong.
+
+**A11. Usefulness to people.** Two or three people without legal training compare `classifier` with `rag`.
+
+- Twelve cases, two per right, drawn with seed `20261227` from the validation cases that both classified as expected in the first run. It leaves out one case, `holdout-acceso-coloquial-operadora`, which `rag` got wrong.
+- **What it measures**: perceived usefulness *given a correct classification*. It says nothing about how useful an architecture is when it picks the wrong right, nor about its usefulness over all consultations. Results are always stated with that condition, next to the classification accuracy and never combined with it.
+- Answers are shown as on the site: the right, the explanation, the article, the deadline and the request, which is the site's own letter text when the architecture writes none. The folded list of related articles is left out, because only one of the two has it.
+- For each person the order of the cases is random, and each architecture is A in six cases and B in six. The key is kept apart. `classifier` is always shorter, so blinding is imperfect.
+- Two questions: which answer lets you understand your situation better, and which makes clearer what you can ask the company for. Choices: A, B, both equally, neither. Notes are optional.
+- Reported: the counts of the four choices, each one apart, per question, per case and per person, and the share of cases in which each pair of people agrees. No test and no kappa: twelve cases do not support them. Several people on the same case are not independent observations.
+- "Both equally" and "neither" are never added together, split between the architectures or dropped from the total. "Both equally" is a tie. "Neither" is a possible sign that both answers fail to be useful: every case with at least one "neither" is listed with its notes, and both of its texts are reviewed. A result with many "neither" does not support either architecture, whichever is preferred in the rest.
+- **Warning sign**: in either question, most of the people prefer `rag` in seven or more of the twelve cases. Only explicit choices of `rag` count.
+
+**A12. Judge models.** One Claude model and one GPT model, neither of them the evaluated model, score the stored answers. No answer is generated again.
+
+- *Material*: the first run of the 30 right cases of validation for `classifier`, `fixed-short` and `rag`, 90 answers. The two out-of-scope cases are left out, because the site shows the same fixed text for all.
+- *Input*: the original description, the answer as the site shows it, the rubric and the evidence. The evidence is **every official text of the corpus**, the same for all answers, so nobody selects it. The project's guides are excluded: they are drafts, and `classifier` copies its explanation from them.
+- *Size of the evidence*: 74 texts, 97,896 characters and about 20,700 tokens; with instructions and rubric, about 21,500 tokens, the same in every request. The schema adds about 1,100, and each case with its answer between 79 and 292 (mean 163). Counted offline with the tokenizer of `multilingual-e5-large`, which is not the judges' own: these are estimates, and the input tokens that each provider reports are recorded with every request.
+- *Order of the evidence*: fixed and equal for all, the law first (the first 48 % of its tokens), then the regulation (up to 58 %) and the resolutions (the rest). Articles 12 to 20 of the law are between 21 % and 36 %.
+- *Blinding*: random ids and order, no architecture, no expected right, and no sign that there are other answers or another judge. Both judges get byte-identical instructions (`evals/review/prompt.md`, `rubric.md`) and the same JSON schema (`api/scripts/judgment.py`).
+- *Position*: each request holds a single answer, so there is no first or second place to favour.
+- *Length*: the instructions say that length is not a merit, the words of every answer are kept, and a control measures the effect.
+- *Controls*, 36 more answers, one case per right for `classifier` and `rag`: `same`, the answer again; `repeated`, with its explanation written twice; `swapped`, the answer to a case of another right. Judges are not told that controls exist.
+- *Scores*: six criteria from 1 to 5, or none when the evidence is not enough, each with a justification and exact quotes; and lists of unsupported claims, contradictions, omissions, unjustified absolutes and insufficient evidence. A program checks that every quote exists in the answer or in the text with that id. Invalid quotes are counted per judge and sent to manual review; they are not repaired.
+
+*Controls are read first.* A judge's scores for a criterion are not used when `same` differs by more than one point in over 20 % of the pairs. Its relevance is not used unless `swapped` lowers it by at least one point on average. If `repeated` raises a criterion by more than half a point on average, that criterion is reported as biased by length.
+
+*Null scores and insufficient evidence.* A null means that the judge could not decide; it is neither a low score nor a middle one.
+
+- It is never replaced by a number. Exact agreement, agreement within one point, mean difference and kappa use only the answers that both judges scored, and are given with that number of answers out of 90.
+- Whether the judges agree on *being able to score* is reported apart, per criterion: both scored, only one did, neither did. Two nulls are not counted as agreement on quality.
+- Between architectures, a case enters the paired difference of a judge only when that judge scored both answers. The excluded cases are counted by architecture, since nulls that gather in one of them would bias the comparison. As a check, the mean difference is computed again with the nulls set to 1 and to 5, in the two combinations most and least favourable to `classifier`. If the sign changes, the criterion is reported as inconclusive for that judge.
+- A judge's criterion with more than 20 % of nulls among the 90 answers is reported only by its share of nulls, without comparing scores.
+- In the controls, one null and one score in a `same` pair count as a difference of more than one point; two nulls count as equal. In `repeated` and `swapped`, pairs with a null are left out and counted.
+- `insufficient_evidence` is reported as its own count, by judge and architecture. It is a limit of the evidence, not a defect of the answer, so it lowers no score and is not added to the lists of problems. A null without an entry there is sent to manual review.
+- A request that fails or returns invalid JSON is missing data, not a null, and is counted apart.
+- The warning sign uses the scored pairs, and cannot be ruled out for a criterion that is inconclusive or not compared.
+
+*Agreement between judges*, per criterion, over the answers that both scored: exact agreement, agreement within one point, mean difference, which shows whether one is stricter, and quadratic weighted kappa with a 95 % bootstrap interval that resamples cases. Kappa drops when almost all scores are equal, so it is never given without the raw agreement. For each list of problems, over the 90 answers, how often both judges find something or nothing in the same answer.
+
+*Architectures*: paired differences by case with their bootstrap intervals, for each judge apart. The two judges are not averaged, and they do not count as two observations. Results are given for the 30 cases and for those that both architectures classified as expected, and next to the difference in words. They are exploratory: no p-values.
+
+*Manual review list*: answers where the judges differ by two points or more in a criterion; where only one gives a score; where only one reports a contradiction or an unsupported claim; and where a quote is invalid.
+
+**Warning sign**: both judges score `classifier` at least one point below `rag`, on average, in faithfulness, clarity or usefulness.
+
+**A13. Five separate dimensions.** They are reported apart and never added up.
+
+| Dimension | Measured by | State |
+| --- | --- | --- |
+| Classification accuracy | expected labels, by code | measured on development and validation |
+| Computational efficiency | latency, tokens and neurons, by code | measured; memory pending (H5) |
+| Document faithfulness | judge models against the official texts, plus manual review | A12, pending |
+| User-perceived usefulness | people without legal training | A11, pending |
+| Legal correctness | independent specialists in law | **pending, not covered by this study** |
+
+LLM-as-a-Judge does not replace a professional legal review and is not a legal ground truth. A faithful answer agrees with the texts provided; it can still be legally wrong, because of norms outside the corpus or of how the law is interpreted. Agreement between the judges is not evidence of correctness, since they can share the same errors. The report and any paper must state this limit.
+
+Further limits of this part: Claude helped to write the evaluated prompts, this rubric and this code, so its judgement is not independent of the project, and results are always shown per judge; a judge may attend less to evidence in some positions of a long context, and since the order is fixed, that effect is neither measured nor cancelled: it could make a judge miss the support that a statement has in the regulation or the resolutions, and so report it as unsupported; the people are acquaintances of the author, not a sample of users, and only saw answers with a correct classification; the cases are few, clear and already used.
+
+**A14. Independent holdout (step 5, A5), still pending.** Two kinds of independence are kept apart and reported apart:
+
+- *of the questions*: other people write them without knowing the prompts, the contexts or the results. This needs no legal training;
+- *of the labels*: the expected right, evidence and claims need legal competence. Labels set without it are called provisional, and results against them measure agreement with the authors' reading of the law, not legal correctness.
+
+Cases written by the evaluated model, by the judges or by any other model are never presented as independent human validation.
+
+**A15. Two decisions, not one.**
+
+1. *Technical*: whether the architecture can be simplified. `classifier` stays the provisional recommendation until A11, A12 and the review of its regressions are done. With a warning sign, its texts are rewritten and compared again before any replacement. Without one, the recommendation is still provisional until step 5.
+2. *Publication*: whether legal content can be shown to the public without a specialist's review. No result of this study answers it, for `classifier`, for `rag` or for the guides, which are still drafts.
+
+**Order.** The evaluation by people goes first. Whether to run a pilot of five answers per judge is decided afterwards.
+
+**Before the first judge request**, the exact model ids, their parameters and the SHA-256 of the instructions, the schema and the answers are added here, and the budget is approved.
