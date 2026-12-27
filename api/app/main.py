@@ -102,9 +102,7 @@ def create_app(
     )
     limiter = RateLimiter()
     slots = threading.BoundedSemaphore(config.max_concurrent_triage)
-    budget = NeuronBudget(
-        config.daily_neuron_budget, config.neurons_per_m_input, config.neurons_per_m_output
-    )
+    budget = NeuronBudget(config.daily_neuron_budget, *config.neuron_prices())
 
     def publish_budget() -> None:
         NEURON_BUDGET_REMAINING.set(budget.remaining())

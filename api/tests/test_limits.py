@@ -3,6 +3,7 @@ from datetime import date
 
 import pytest
 
+from app.config import Settings
 from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import Usage
 
@@ -106,3 +107,18 @@ def test_the_daily_budget_runs_out_and_resets_each_utc_day(
         budget.spend(REFERENCE_QUERY)
 
     assert budget.exhausted() is exhausted
+
+
+@pytest.mark.parametrize(
+    ("model", "prices"),
+    [
+        (Settings.GEMMA_4, Settings.MODEL_NEURON_PRICES[Settings.GEMMA_4]),
+        (
+            Settings.model_fields["llm_model"].default,
+            (Settings().neurons_per_m_input, Settings().neurons_per_m_output),
+        ),
+    ],
+    ids=["gemma-4-own-prices", "others-configured-prices"],
+)
+def test_the_neuron_prices_follow_the_model(model: str, prices: tuple[float, float]) -> None:
+    assert Settings(llm_model=model).neuron_prices() == prices
