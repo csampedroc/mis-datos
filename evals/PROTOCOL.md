@@ -272,3 +272,9 @@ Cases written by the evaluated model, by the judges or by any other model are ne
 **Order.** The evaluation by people goes first. Whether to run a pilot of five answers per judge is decided afterwards.
 
 **Before the first judge request**, the exact model ids, their parameters and the SHA-256 of the instructions, the schema and the answers are added here, and the budget is approved.
+
+**A16. Observational baseline (2026-12-27, after offline results).** Keep RAG unchanged. Start four weeks only after privacy review and deployment of the analytics changes. Before testing on production, exclude internal visits in each test browser on misdatos.ec with `localStorage.setItem('umami.disabled', '1')` and reload. Verify exclusion and preview filtering before counting. Historical data may contain internal traffic. These exclusions apply to Umami only: previews call the production API, so its Prometheus metrics and its neurons still include them, and they are not used for this baseline.
+
+Weekly, record aggregate Umami counts for submissions, right results, fallbacks, positive and negative votes, optional reason categories and letter clicks. Report participation as votes divided by right results and satisfaction as positive votes divided by votes. Report undefined ratios as unavailable. These are event counts, not unique people. Never infer satisfaction from silence. No free text, persistent experiment IDs or new providers.
+
+At four weeks, 50 votes is a proposed feasibility checkpoint only. Reassess traffic and selection bias before proposing an A/A or A/B test. No automatic launch or acceptance of a 15-point margin. Resolve the collections regression, privacy and content review first. This baseline cannot compare architectures or replace A11, A12 or independent validation.
