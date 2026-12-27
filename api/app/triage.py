@@ -1,4 +1,4 @@
-"""Triage pipeline: redact, retrieve, ask the model, validate, cite."""
+"""Triage pipelines: redact, gather the law, ask the model, validate, cite."""
 
 from typing import ClassVar, Literal, get_args
 
@@ -24,6 +24,7 @@ from app.metrics import (
 )
 from app.privacy.redact import redact
 from app.rag.embed import Embedder
+from app.rag.fixed import FixedContext
 from app.rag.generate import generate
 from app.rag.grounds import Origin, in_context, split
 from app.rag.prompt import SYSTEM, user_message
@@ -102,8 +103,62 @@ class TriageResponse(BaseModel):
         )
 
 
-class Triage:
-    VERSION_CHARS = 12
+class Answering:
+    """The model call, its checks and its cost, whatever way the law was gathered."""
+
+    VERSION_CHARS: ClassVar[int] = 12
+
+    def __init__(self, provider: LLMProvider, budget: NeuronBudget) -> None:
+        self._provider = provider
+        self._budget = budget
+
+    def _answer(
+        self, query: str, chunks: dict[str, Chunk], articles: dict[str, Chunk], version: str
+    ) -> dict[str, object]:
+        """The response body for a redacted query, answered from the given chunks only."""
+        with TRIAGE_LATENCY.labels(LLM).time():
+            try:
+                result, usage = generate(
+                    self._provider, SYSTEM, user_message(query, list(chunks.values()))
+                )
+            except AllowanceExhausted:
+                return TriageResponse.fallback(BUDGET)
+        self._charge(usage)
+        with TRIAGE_LATENCY.labels(VALIDATION_STAGE).time():
+            validated = validate(result, chunks, articles) if result else None
+        if validated is None:
+            CITATION_REJECTIONS.inc()
+            return TriageResponse.fallback(VALIDATION)
+        cited = chunks | {a.chunk_id: a for a in articles.values()}
+        return TriageResponse.of(validated, cited, articles, version).model_dump()
+
+    def _charge(self, usage: Usage) -> None:
+        self._budget.spend(usage)
+        LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
+        LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
+        LLM_NEURONS.inc(self._budget.neurons(usage))
+
+
+class FixedTriage(Answering):
+    """One model call that always sees the six rights; no search and no similarity gate."""
+
+    def __init__(self, context: FixedContext, provider: LLMProvider, budget: NeuronBudget) -> None:
+        super().__init__(provider, budget)
+        self._context = context
+
+    def run(self, description: str) -> dict[str, object]:
+        with TRIAGE_LATENCY.labels(REDACTION).time():
+            query = redact(description)
+        if self._budget.exhausted():
+            return TriageResponse.fallback(BUDGET)
+        context = self._context
+        version = context.digest[: self.VERSION_CHARS]
+        return self._answer(query, context.chunks, context.articles, version)
+
+
+class Triage(Answering):
+    """Retrieval first: the model sees what the search found for the case."""
+
     CORPUS_VERSION = (
         "SELECT coalesce(md5(string_agg(fingerprint, '' ORDER BY chunk_id)), '') FROM chunks"
     )
@@ -116,10 +171,9 @@ class Triage:
         budget: NeuronBudget,
         min_similarity: float,
     ) -> None:
+        super().__init__(provider, budget)
         self._conn = conn
         self._embedder = embedder
-        self._provider = provider
-        self._budget = budget
         self._min_similarity = min_similarity
 
     def corpus_version(self) -> str:
@@ -152,24 +206,4 @@ class Triage:
                 hits = Retriever.fuse(candidates, found)
         articles = retriever.right_articles()
         chunks = in_context({h.chunk.chunk_id: h.chunk for h in hits}, articles)
-        with TRIAGE_LATENCY.labels(LLM).time():
-            try:
-                result, usage = generate(
-                    self._provider, SYSTEM, user_message(query, list(chunks.values()))
-                )
-            except AllowanceExhausted:
-                return TriageResponse.fallback(BUDGET)
-        self._charge(usage)
-        with TRIAGE_LATENCY.labels(VALIDATION_STAGE).time():
-            validated = validate(result, chunks, articles) if result else None
-        if validated is None:
-            CITATION_REJECTIONS.inc()
-            return TriageResponse.fallback(VALIDATION)
-        cited = chunks | {a.chunk_id: a for a in articles.values()}
-        return TriageResponse.of(validated, cited, articles, version).model_dump()
-
-    def _charge(self, usage: Usage) -> None:
-        self._budget.spend(usage)
-        LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
-        LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
-        LLM_NEURONS.inc(self._budget.neurons(usage))
+        return self._answer(query, chunks, articles, version)
