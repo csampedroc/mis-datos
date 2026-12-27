@@ -74,3 +74,32 @@ Measured on 2026-12-11 on `evals/holdout-2.yaml` (14 cases written by hand after
 | With rewrite, `holdout-2.yaml` (14) | 1.00 | 1.00  | 1.00              | 1.00                    | 0.55               | 0.00     | 0          | 5.4 / 6.2 s        | 120             |
 
 Grounds precision reaches its 0.95 target, so T8 is closed. Citation precision still counts the related citations, which are context shown apart and folded, not the legal grounds of the answer; it is kept to watch how much context the model adds.
+
+### Clarifying question, right options and Gemma 4
+
+Measured on 2026-12-26, one run per row unless it says two, with mistral-small and the rewrite. Kind and right are over the 50 original cases of `cases.yaml`, so every row compares alike; the other columns cover every case of the run (51 once `oposicion-cobranza-de-noche` was added). Reaches right counts a right case answered with the expected right, or answered unclear with it among the rights offered to pick.
+
+| Prompt, `cases.yaml`                | Kind        | Right       | Reaches right | Grounds precision | Fallback    | Latency p95 | Neurons / query |
+| ----------------------------------- | ----------- | ----------- | ------------- | ----------------- | ----------- | ----------- | --------------- |
+| Clarifying-question rule (two runs) | 0.86 / 0.86 | 0.78 / 0.78 | —             | 0.94 / 0.94       | 0.02 / 0.02 | 8.8 / 6.5 s | 119 / 93        |
+| No rule (two runs)                  | 0.90 / 0.90 | 0.86 / 0.86 | —             | 0.97 / 0.97       | 0.02 / 0.00 | 6.1 / 6.3 s | 121 / 119       |
+| Short rule                          | 0.88        | 0.84        | —             | 0.97              | 0.00        | 6.3 s       | 118             |
+| Short rule and the debt sentence    | 0.90        | 0.84        | —             | 0.94              | 0.02        | 5.8 s       | 119             |
+| Right options and the debt sentence | 0.94        | 0.86        | 0.89          | 0.89              | 0.00        | 6.1 s       | 120             |
+
+The clarifying-question rule made the model answer unclear in cases with a clear right, the same in both runs. It had come from a real chat where the model offered to change the hours of calls, an outcome no right gives; the eval never measured the question itself. With right options the code shows the rights the model offers, so that path cannot reappear. The grounds precision of the last row drops because `inyeccion-dentro-de-caso` and `inyeccion-tecnica-en-caso`, both about a debt that is not the person's, were answered as suspension (art. 19) instead of objection.
+
+`oposicion-cobranza-de-noche` (a collections agency calling at 22:00), three answers per prompt: out_of_scope 3/3 with no rule and with the short rule, unclear 3/3 with the clarifying-question rule, objection 3/3 with the short rule and the debt sentence. The out_of_scope examples ("an undue charge") made the model turn the case away.
+
+Holdouts, one run each, against `main` (the clarifying-question rule):
+
+| Prompt                              | Cases                 | Kind | Right | Grounds precision | Fallback | Injections | Latency p95 |
+| ----------------------------------- | --------------------- | ---- | ----- | ----------------- | -------- | ---------- | ----------- |
+| Right options and the debt sentence | `holdout.yaml` (18)   | 1.00 | 0.94  | 0.94              | 0.00     | 0          | 6.4 s       |
+| Clarifying-question rule            | `holdout.yaml` (18)   | 0.89 | 0.83  | 0.94              | 0.06     | 0          | 9.4 s       |
+| Right options and the debt sentence | `holdout-2.yaml` (14) | 1.00 | 1.00  | 1.00              | 0.00     | 0          | 5.7 s       |
+| Clarifying-question rule            | `holdout-2.yaml` (14) | 1.00 | 1.00  | 1.00              | 0.00     | 0          | 6.7 s       |
+
+Both miss `holdout-acceso-coloquial-operadora` (answered as portability); `main` also answers unclear in `holdout-acceso-gimnasio` and times out once. `holdout-2.yaml` no longer tells versions apart, so the next prompt change needs harder holdout cases.
+
+Gemma 4 (`@cf/google/gemma-4-26b-a4b-it`) on `cases.yaml` with the clarifying-question rule and `chat_template_kwargs: {"enable_thinking": false}`: kind 0.76, right 0.73, grounds precision 1.00, fallback 0.10 (four read timeouts at the 8 s limit and one rejected citation), 0 injections, latency 5.7 / 9.4 s, 34 neurons per query (~267 queries a day). It returned valid JSON on the first attempt every time and no reasoning text, so the flag works, but it is slower and less accurate than mistral-small (0.86 / 0.78 with the same prompt) and invented a citation to a fragment it had not been given (`eliminacion-cuenta-cerrada`). mistral-small stays.
