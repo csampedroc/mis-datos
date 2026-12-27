@@ -8,7 +8,7 @@ export type ChatMessage =
   | { kind: 'right'; right: RightId }
   | { kind: 'searching' }
   | { kind: 'answer'; answer: Answer }
-  | { kind: 'ask'; question: string }
+  | { kind: 'ask'; question: string; rights: RightId[] }
   | { kind: 'fallback'; title: string; next: FallbackNext };
 
 export const FALLBACK_TITLES = {
@@ -38,6 +38,7 @@ export const TRY_AGAIN = 'Intentar de nuevo';
 export const FEEDBACK = { yes: 'Sí, me sirvió', no: 'No me sirvió' } as const;
 export const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
+export const CHOICE_QUESTION = '¿Qué quieres que pase con tus datos?';
 const CASE_SEPARATOR = '\n';
 export const QUESTION_LABEL = 'Pregunta del asistente:';
 export const ANSWER_LABEL = 'Mi respuesta:';
@@ -64,14 +65,28 @@ export function pickOption(option: TreeOption): ChatMessage[] {
   return [];
 }
 
-/** What the chat answers to a triage result: one AI question at most, then the tree. */
+/** What the chat answers to a triage result: one AI question at most, with rights to pick when
+ * the API offers them, then the tree. */
 export function replies(result: TriageResult, before: ChatMessage[]): ChatMessage[] {
   if (result.kind === 'fallback')
     return [{ kind: 'fallback', ...FALLBACK_BY_REASON[result.reason] }];
   if (result.kind !== 'unclear') return [{ kind: 'answer', answer: result }];
   return before.some((message) => message.kind === 'ask')
     ? [{ kind: 'fallback', title: FALLBACK_TITLES.undecided, next: 'more' }]
-    : [{ kind: 'ask', question: result.clarifying_question ?? GENERIC_QUESTION }];
+    : [
+        {
+          kind: 'ask',
+          question: result.options.length ? CHOICE_QUESTION : GENERIC_QUESTION,
+          rights: result.options,
+        },
+      ];
+}
+
+/** The common case of each given right, once, in the order the rights come. */
+export function rightOptions(options: TreeOption[], rights: RightId[]): TreeOption[] {
+  return [...new Set(rights)].flatMap((right) =>
+    options.filter((option) => 'right' in option && option.right === right),
+  );
 }
 
 /** Everything the person wrote, sent as one case. */

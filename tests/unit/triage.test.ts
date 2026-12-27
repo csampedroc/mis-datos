@@ -24,10 +24,11 @@ const RIGHT = {
   ],
   related: [],
   suggested_request: 'Dejen de llamarme.',
-  clarifying_question: null,
+  options: [],
   out_of_scope_hint: null,
   corpus_version: 'abc',
 };
+const UNCLEAR = { ...RIGHT, kind: 'unclear', right_id: null, grounds: [] };
 
 const replying =
   (status: number, body: string): Fetcher =>
@@ -103,6 +104,16 @@ describe('requestTriage', () => {
       { kind: 'fallback', reason: 'error' },
     ],
     ['no reply in time', never, { kind: 'fallback', reason: 'timeout' }],
+    [
+      'an unclear case with rights to pick, keeping only known ones',
+      replying(OK, JSON.stringify({ ...UNCLEAR, options: ['oposicion', 'horario', 'acceso'] })),
+      { ...UNCLEAR, options: ['oposicion', 'acceso'] },
+    ],
+    [
+      'an unclear case from an API that sends no rights to pick',
+      replying(OK, JSON.stringify({ ...UNCLEAR, options: undefined })),
+      { ...UNCLEAR, options: [] },
+    ],
   ])('turns %s into a result the page can show', async (_case, fetcher, expected) => {
     expect(
       await requestTriage('texto', { apiUrl: API_URL, fetcher, timeoutMs: TIMEOUT_MS }),

@@ -27,7 +27,7 @@ def reply(**changes: Any) -> dict[str, Any]:
         "grounds": [LAW.chunk_id],
         "related": [],
         "suggested_request": "Dejen de usar mis datos para publicidad.",
-        "clarifying_question": None,
+        "options": [],
         "out_of_scope_hint": None,
     }
     return base | changes
@@ -98,7 +98,6 @@ def test_only_law_fragments_name_the_rights_they_back(fragment: Chunk, opening: 
         ({"explanation": "Lo dice el Artículo Nº 99."}, None),
         ({"explanation": "Lo dice el Art. 16 o 99."}, None),
         ({"explanation": "Lo dicen los Artículos 16 al 99."}, None),
-        ({"clarifying_question": "¿Te refieres al Art. 99?"}, None),
         ({"out_of_scope_hint": "Revisa el Art. 99."}, None),
         ({"grounds": [GUIDE_CHUNK.chunk_id]}, reply(grounds=[GUIDE_CHUNK.chunk_id])),
         ({}, reply()),
@@ -114,7 +113,6 @@ def test_only_law_fragments_name_the_rights_they_back(fragment: Chunk, opening: 
         "numero-sign",
         "alternative",
         "range",
-        "article-in-question",
         "article-in-hint",
         "own-article-named-without-citing-it",
         "valid",
@@ -133,6 +131,30 @@ def test_a_right_with_no_article_in_the_corpus_becomes_unclear() -> None:
 
     assert result is not None
     assert (result.kind, result.right_id, result.suggested_request) == (UNCLEAR, None, None)
+
+
+CANDIDATES = ["oposicion", "suspension"]
+TOO_MANY = ["oposicion", "oposicion", "suspension", "acceso", "eliminacion"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "right_id", "offered", "kept"),
+    [
+        (UNCLEAR, None, CANDIDATES, CANDIDATES),
+        (UNCLEAR, None, TOO_MANY, ["oposicion", "suspension", "acceso"]),
+        (RIGHT, "oposicion", TOO_MANY, []),
+    ],
+    ids=["unclear-keeps-them", "unclear-keeps-each-once-up-to-the-limit", "right-drops-them"],
+)
+def test_only_an_unclear_answer_offers_rights_to_pick(
+    kind: str, right_id: str | None, offered: list[str], kept: list[str]
+) -> None:
+    answer = reply(kind=kind, right_id=right_id, options=offered)
+
+    result = validate(TriageResult.model_validate(answer), RETRIEVED, ARTICLES)
+
+    assert result is not None
+    assert result.options == kept
 
 
 def test_personal_data_in_the_reply_is_redacted() -> None:

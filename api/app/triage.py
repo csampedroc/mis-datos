@@ -76,7 +76,7 @@ class TriageResponse(BaseModel):
     grounds: list[Ground] = []
     related: list[Citation] = []
     suggested_request: str | None = None
-    clarifying_question: str | None = None
+    options: list[RightId] = []
     out_of_scope_hint: str | None = None
     corpus_version: str
 
