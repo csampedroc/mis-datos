@@ -30,6 +30,7 @@ The rule was written from the reviewed development cases only. It is not adjuste
 
 - Kind: share of cases answered with the expected kind.
 - Right: share of right cases answered with the expected right.
+- Reaches right: share of right cases answered with the expected right, or answered unclear with it among the rights offered to pick. The chat shows those options as buttons, so either way one click leads to the letter.
 - Grounds precision: pertinent citations in `grounds` over all citations in `grounds`, in cases that expect an article. Target 0.95.
 - Correct article present: share of cases that expect an article whose `grounds` include it. No target yet.
 - Citation precision: pertinent citations over all citations in `grounds` and `related`, in cases that expect an article. Kept to compare with earlier runs.
