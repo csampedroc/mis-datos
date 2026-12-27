@@ -2,7 +2,7 @@
 
 import json
 from http import HTTPStatus
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
 import httpx
 from pydantic import BaseModel
@@ -16,6 +16,8 @@ class CloudflareWorkersAIProvider:
     MAX_OUTPUT_TOKENS = 1024
     TEMPERATURE = 0.2
     ALLOWANCE_EXHAUSTED_CODE = 4006
+    NO_THINKING_PREFIX = "@cf/google/gemma-4"
+    NO_THINKING: ClassVar[dict[str, Any]] = {"chat_template_kwargs": {"enable_thinking": False}}
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Self | None:
@@ -54,6 +56,7 @@ class CloudflareWorkersAIProvider:
         client: httpx.Client | None = None,
     ) -> None:
         self._url = self.RUN_URL.format(account=account_id, model=model)
+        self._extra = self.NO_THINKING if model.startswith(self.NO_THINKING_PREFIX) else {}
         self._headers = {"Authorization": f"Bearer {token}"}
         self._timeout = timeout
         self._client = client or httpx.Client()
@@ -70,7 +73,7 @@ class CloudflareWorkersAIProvider:
             "response_format": {"type": "json_schema", "json_schema": schema.model_json_schema()},
             "max_tokens": self.MAX_OUTPUT_TOKENS,
             "temperature": self.TEMPERATURE,
-        }
+        } | self._extra
         response = self._client.post(
             self._url, headers=self._headers, json=body, timeout=self._timeout
         )

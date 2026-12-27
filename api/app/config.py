@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from pydantic import PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -6,6 +8,8 @@ class Settings(BaseSettings):
     """Runtime configuration; secrets come only from environment variables."""
 
     model_config = SettingsConfigDict(env_prefix="MISDATOS_")
+    GEMMA_4: ClassVar[str] = "@cf/google/gemma-4-26b-a4b-it"
+    MODEL_NEURON_PRICES: ClassVar[dict[str, tuple[float, float]]] = {GEMMA_4: (9091, 27273)}
 
     database_url: str = "postgresql://misdatos@localhost:5432/misdatos"
     embedding_model: str = "intfloat/multilingual-e5-large"
@@ -20,3 +24,9 @@ class Settings(BaseSettings):
     llm_model: str = "@cf/mistralai/mistral-small-3.1-24b-instruct"
     llm_timeout_seconds: float = 8.0
     max_concurrent_triage: PositiveInt = 4
+
+    def neuron_prices(self) -> tuple[float, float]:
+        """Neurons per million input and output tokens: the model's own, else the configured."""
+        return self.MODEL_NEURON_PRICES.get(
+            self.llm_model, (self.neurons_per_m_input, self.neurons_per_m_output)
+        )

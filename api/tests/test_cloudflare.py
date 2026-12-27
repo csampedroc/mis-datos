@@ -13,6 +13,8 @@ from app.rag.schema import TriageResult
 ACCOUNT = "account-id"
 BEARER = "fixture-bearer"
 MODEL = "@cf/vendor/model"
+MISTRAL = Settings.model_fields["llm_model"].default
+GEMMA = Settings.GEMMA_4
 TIMEOUT_SECONDS = 8.0
 ANSWER = {"kind": "unclear", "explanation": "¿Qué pasó?", "grounds": [], "related": []}
 PROMPT_TOKENS = 1200
@@ -27,6 +29,7 @@ def provider(
     seen: list[httpx.Request],
     status: HTTPStatus = HTTPStatus.OK,
     error_code: int | None = None,
+    model: str = MODEL,
 ) -> CloudflareWorkersAIProvider:
     errors = [] if error_code is None else [{"code": error_code, "message": "refused"}]
 
@@ -36,7 +39,7 @@ def provider(
         return httpx.Response(status, json=body)
 
     client = httpx.Client(transport=httpx.MockTransport(reply))
-    return CloudflareWorkersAIProvider(ACCOUNT, BEARER, MODEL, TIMEOUT_SECONDS, client=client)
+    return CloudflareWorkersAIProvider(ACCOUNT, BEARER, model, TIMEOUT_SECONDS, client=client)
 
 
 @pytest.mark.parametrize(
@@ -113,3 +116,20 @@ def test_only_a_spent_daily_allowance_is_told_apart(
 
     with pytest.raises(raised):
         refused.generate_structured("system", "user", TriageResult)
+
+
+@pytest.mark.parametrize(
+    ("model", "extra"),
+    [(MISTRAL, {}), (GEMMA, CloudflareWorkersAIProvider.NO_THINKING)],
+    ids=["mistral-unchanged", "gemma-4-without-thinking"],
+)
+def test_only_gemma_4_is_asked_not_to_think(model: str, extra: dict[str, Any]) -> None:
+    seen: list[httpx.Request] = []
+
+    provider({"response": ANSWER, "usage": USAGE}, seen, model=model).generate_structured(
+        "system", "user", TriageResult
+    )
+
+    sent = json.loads(seen[0].content)
+    assert set(sent) == {"messages", "response_format", "max_tokens", "temperature", *extra}
+    assert {k: sent[k] for k in extra} == extra

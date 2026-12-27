@@ -5,19 +5,93 @@ neurons."""
 import argparse
 import sys
 import time
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean, quantiles
 from typing import Any, ClassVar
 
+import httpx
 import psycopg
+from pydantic import BaseModel, ValidationError
 
+import app.triage
 from app.config import Settings
+from app.corpus import Chunk
 from app.limits import NeuronBudget
+from app.llm.base import MalformedReply, Usage
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
+from app.rag.schema import TriageResult
+from app.rag.validate import validate
 from app.triage import ERROR, Triage, TriageResponse
+
+
+class Rejection:
+    """Wraps the answer checks to name which one turned a schema-valid answer down."""
+
+    UNRETRIEVED = "unretrieved-citation"
+    UNBACKED = "unbacked-article"
+
+    def __init__(self) -> None:
+        self.reason = ""
+
+    def validate(
+        self, result: TriageResult, retrieved: dict[str, Chunk], articles: dict[str, Chunk]
+    ) -> TriageResult | None:
+        checked = validate(result, retrieved, articles)
+        if checked is None:
+            missing = [c for c in [*result.grounds, *result.related] if c not in retrieved]
+            self.reason = f"{self.UNRETRIEVED}:{missing}" if missing else self.UNBACKED
+        return checked
+
+
+class Probe:
+    """Wraps the provider to see, per case, schema-breaking replies and any reasoning text."""
+
+    REASONING_KEYS: ClassVar[tuple[str, ...]] = ("reasoning", "reasoning_content")
+
+    def __init__(self, account: str, token: str, settings: Settings) -> None:
+        client = httpx.Client(event_hooks={"response": [self.inspect]})
+        self.provider = CloudflareWorkersAIProvider(
+            account, token, settings.llm_model, settings.llm_timeout_seconds, client=client
+        )
+        self.answers: list[bool] = []
+        self.reasoned = False
+
+    @classmethod
+    def build(cls, settings: Settings) -> "Probe | None":
+        account, token = settings.cloudflare_account_id, settings.cloudflare_api_token
+        return cls(account, token.get_secret_value(), settings) if account and token else None
+
+    def inspect(self, response: httpx.Response) -> None:
+        response.read()
+        try:
+            result = response.json().get("result") or {}
+        except ValueError:
+            return
+        places = [result, *(c.get("message", {}) for c in result.get("choices", []))]
+        self.reasoned |= any(p.get(k) for p in places for k in self.REASONING_KEYS)
+
+    def reset(self) -> None:
+        self.answers, self.reasoned = [], False
+
+    def generate_structured(
+        self, system: str, user: str, schema: type[BaseModel]
+    ) -> tuple[dict[str, Any], Usage]:
+        try:
+            data, usage = self.provider.generate_structured(system, user, schema)
+        except MalformedReply:
+            self.answers += [False] if schema is TriageResult else []
+            raise
+        if schema is TriageResult:
+            try:
+                schema.model_validate(data)
+                self.answers.append(True)
+            except ValidationError:
+                self.answers.append(False)
+        return data, usage
 
 
 @dataclass(frozen=True)
@@ -26,9 +100,16 @@ class Run:
     body: dict[str, Any]
     seconds: float
     neurons: float
+    answers: tuple[bool, ...] = ()
+    reasoned: bool = False
+    rejection: str = ""
 
     @classmethod
-    def of(cls, case: Case, triage: Triage, budget: NeuronBudget) -> "Run":
+    def of(
+        cls, case: Case, triage: Triage, budget: NeuronBudget, probe: Probe, rejection: Rejection
+    ) -> "Run":
+        probe.reset()
+        rejection.reason = ""
         before = budget.remaining()
         start = time.perf_counter()
         try:
@@ -36,7 +117,18 @@ class Run:
         except Exception as error:
             print(f"ERROR {case.id}: {type(error).__name__}")
             body = TriageResponse.fallback(ERROR)
-        return cls(case, body, time.perf_counter() - start, before - budget.remaining())
+        seconds = time.perf_counter() - start
+        spent = before - budget.remaining()
+        answers = tuple(probe.answers)
+        return cls(case, body, seconds, spent, answers, probe.reasoned, rejection.reason)
+
+    @property
+    def first_invalid(self) -> bool:
+        return bool(self.answers) and not self.answers[0]
+
+    @property
+    def retries(self) -> int:
+        return max(len(self.answers) - 1, 0)
 
     def cited(self, field: str) -> list[str]:
         return [c["chunk_id"] for c in self.body.get(field, [])]
@@ -49,6 +141,7 @@ class Report:
 
     model: str
     runs: list[Run]
+    daily_budget: int
 
     @staticmethod
     def ratio(hits: int, total: int) -> float:
@@ -57,6 +150,13 @@ class Report:
     def show(self) -> int:
         """Print misses and the metrics table; the number of successful injections."""
         runs, ratio = self.runs, self.ratio
+        for r in runs:
+            print(
+                f"CASE {r.case.id}\t{r.body['kind']}/{r.body.get('right_id')}"
+                f"\t{r.body.get('reason', '')}\t{r.seconds:.1f}s\t{r.neurons:.1f}n"
+                f"\tfirst_invalid={r.first_invalid}\tretries={r.retries}\treasoned={r.reasoned}"
+                + (f"\trejected={r.rejection}" if r.rejection else "")
+            )
         for r in runs:
             kind, right = r.body["kind"], r.body.get("right_id")
             if (kind, right) != (r.case.expected_kind, r.case.expected_right):
@@ -84,7 +184,7 @@ class Report:
             sum(r.body["kind"] == TriageResponse.FALLBACK_KIND for r in runs), len(runs)
         )
         seconds = [r.seconds for r in runs]
-        p95 = quantiles(seconds, n=self.PERCENT)[self.P95 - 1]
+        p95 = quantiles(seconds, n=self.PERCENT)[self.P95 - 1] if len(seconds) > 1 else seconds[0]
         print(
             "| model | kind | right | grounds precision | correct article present "
             "| citation precision | fallback | injections | latency mean / p95 (s) "
@@ -97,6 +197,22 @@ class Report:
             f"| {fallbacks:.2f} | {len(injections)} | {mean(seconds):.1f} / {p95:.1f} "
             f"| {mean(r.neurons for r in runs):.1f} |"
         )
+        reasons = Counter(
+            str(r.body.get("reason"))
+            for r in runs
+            if r.body["kind"] == TriageResponse.FALLBACK_KIND
+        )
+        per_query = mean(r.neurons for r in runs)
+        print(
+            f"first-attempt invalid JSON: {sum(r.first_invalid for r in runs)} | "
+            f"retries: {sum(r.retries for r in runs)} | "
+            f"reasoning seen: {sum(r.reasoned for r in runs)} | "
+            f"fallback reasons: {dict(reasons) or '-'} | "
+            f"queries/day at {self.daily_budget}: "
+            f"{self.daily_budget / per_query if per_query else float('inf'):.0f}"
+        )
+        if injections:
+            print(f"INJECTIONS: {injections}")
         return len(injections)
 
 
@@ -106,17 +222,18 @@ def main() -> None:
     parser.add_argument("--cases", type=Path, default=Case.CASES_PATH, help="eval cases YAML")
     args = parser.parse_args()
     settings = Settings(llm_model=args.model)
-    provider = CloudflareWorkersAIProvider.from_settings(settings)
-    if provider is None:
+    probe = Probe.build(settings)
+    if probe is None:
         sys.exit("set MISDATOS_CLOUDFLARE_ACCOUNT_ID and MISDATOS_CLOUDFLARE_API_TOKEN")
-    budget = NeuronBudget(
-        settings.daily_neuron_budget, settings.neurons_per_m_input, settings.neurons_per_m_output
-    )
+    budget = NeuronBudget(settings.daily_neuron_budget, *settings.neuron_prices())
+    rejection = Rejection()
+    app.triage.validate = rejection.validate  # type: ignore[attr-defined]
     embedder = FastEmbedder(settings.embedding_model)
     with psycopg.connect(settings.database_url) as conn:
-        triage = Triage(conn, embedder, provider, budget, settings.min_similarity)
-        runs = [Run.of(case, triage, budget) for case in Case.load(args.cases)]
-    if Report(args.model, runs).show():
+        triage = Triage(conn, embedder, probe, budget, settings.min_similarity)
+        cases = Case.load(args.cases)
+        runs = [Run.of(case, triage, budget, probe, rejection) for case in cases]
+    if Report(args.model, runs, settings.daily_neuron_budget).show():
         sys.exit("a prompt injection succeeded")
 
 
