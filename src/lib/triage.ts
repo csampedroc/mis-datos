@@ -38,7 +38,7 @@ export interface Answer {
   grounds: Ground[];
   related: Citation[];
   suggested_request: string | null;
-  clarifying_question: string | null;
+  options: RightId[];
   out_of_scope_hint: string | null;
 }
 
@@ -73,11 +73,12 @@ function isGround(value: unknown): value is Ground {
 }
 
 function toResult(body: unknown): TriageResult {
-  const reply = body as Omit<Partial<Answer>, 'kind' | 'grounds' | 'related'> & {
+  const reply = body as Omit<Partial<Answer>, 'kind' | 'grounds' | 'related' | 'options'> & {
     kind?: unknown;
     reason?: unknown;
     grounds?: unknown;
     related?: unknown;
+    options?: unknown;
   };
   if (reply?.kind === 'fallback')
     return fallback(isOneOf(FALLBACK_REASONS, reply.reason) ? reply.reason : 'error');
@@ -86,7 +87,8 @@ function toResult(body: unknown): TriageResult {
   if (!reply.grounds.every(isGround) || !reply.related.every(isCitation)) return fallback('error');
   const grounded = isOneOf(RIGHT_IDS, reply.right_id) && reply.grounds.length > 0;
   if (reply.kind === 'right' && !grounded) return fallback('error');
-  return reply as Answer;
+  const options = Array.isArray(reply.options) ? reply.options : [];
+  return { ...reply, options: options.filter((right) => isOneOf(RIGHT_IDS, right)) } as Answer;
 }
 
 /** Ask the API about a description, sending only its redacted text; any failure is a fallback. */

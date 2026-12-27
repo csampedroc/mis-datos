@@ -3,7 +3,16 @@
 import html
 
 from app.corpus import GUIDE, Chunk
-from app.rag.schema import MAX_EXPLANATION, MAX_REQUEST, OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
+from app.rag.schema import (
+    MAX_EXPLANATION,
+    MAX_OPTIONS,
+    MAX_REQUEST,
+    MIN_OPTIONS,
+    OUT_OF_SCOPE,
+    RIGHT,
+    RIGHT_IDS,
+    UNCLEAR,
+)
 
 BACKS = "backs"
 
@@ -18,9 +27,8 @@ mention an article number that does not appear in a fragment you cite.
 an undue charge, a consumer complaint or a labor problem), and give a short general \
 out_of_scope_hint about where to go. Calls or messages that use the person's data are about \
 personal data, even when they are about a debt.
-- Choose kind "{UNCLEAR}" when you cannot tell, and ask one short clarifying_question in \
-everyday words. Each possible answer must lead to one right from the list or to \
-"{OUT_OF_SCOPE}": never offer an outcome no right gives, such as changing the hours of calls.
+- Choose kind "{UNCLEAR}" when you cannot tell, and list in options the {MIN_OPTIONS} to \
+{MAX_OPTIONS} rights from the list that may fit.
 - grounds lists the ids of the fragments that establish the right itself: when kind is \
 "{RIGHT}", the fragment whose {BACKS} attribute includes the right_id and that names that right. \
 related lists other fragments that help explain the case, such as exceptions or principles.

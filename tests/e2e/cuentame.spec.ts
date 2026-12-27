@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page, type Route } from '@playwright/t
 import {
   AI_MARK,
   answerTo,
+  CHOICE_QUESTION,
   COMMON_CASES,
   FALLBACK_TEXTS,
   FALLBACK_TITLES,
@@ -56,7 +57,7 @@ const ANSWER = {
     },
   ],
   suggested_request: SUGGESTED,
-  clarifying_question: null,
+  options: [],
   out_of_scope_hint: null,
   corpus_version: 'test',
 };
@@ -265,7 +266,6 @@ test('an unclear case gets one AI question, sends both texts with it, then the o
     right_id: null,
     grounds: [],
     related: [],
-    clarifying_question: null,
   };
   const sent: { description: string }[] = [];
   await page.route(TRIAGE_URL, (route) => {
@@ -289,6 +289,31 @@ test('an unclear case gets one AI question, sends both texts with it, then the o
   expect(sent.at(-1)!.description).toBe(
     `${REDACTED_CASE}\n${answerTo(GENERIC_QUESTION, 'Es el Banco Uno.')}`,
   );
+});
+
+test('an unclear case offers rights to pick, and one leads to its letter', async ({ page }) => {
+  const unclear = {
+    ...ANSWER,
+    kind: 'unclear',
+    right_id: null,
+    grounds: [],
+    related: [],
+    options: ['suspension', 'oposicion'],
+  };
+  await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
+  await openChat(page);
+  const log = page.getByRole('log');
+
+  await sendCase(page);
+  await expect(log.getByText(CHOICE_QUESTION)).toBeVisible();
+  await expect(log.getByRole('button', { name: /^Quiero que dejen de usar/ })).toBeVisible();
+  await log.getByRole('button', { name: 'Me llaman o escriben para venderme algo' }).click();
+
+  await expect(
+    log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
+  ).toBeVisible();
+  await log.getByRole('link', { name: WRITE_LETTER }).click();
+  await expect(page).toHaveURL('/solicitud/oposicion/empresa');
 });
 
 test('the old guided questions page opens the chat', async ({ page }) => {

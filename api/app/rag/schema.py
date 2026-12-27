@@ -12,6 +12,8 @@ RIGHT, OUT_OF_SCOPE, UNCLEAR = get_args(Kind)
 RIGHT_IDS = get_args(RightId)
 MAX_EXPLANATION = 700
 MAX_REQUEST = 400
+MIN_OPTIONS = 2
+MAX_OPTIONS = 3
 
 
 class TriageResult(BaseModel):
@@ -21,7 +23,7 @@ class TriageResult(BaseModel):
     grounds: list[str]
     related: list[str]
     suggested_request: str | None = Field(default=None, max_length=MAX_REQUEST)
-    clarifying_question: str | None = Field(default=None, max_length=MAX_EXPLANATION)
+    options: list[RightId] = []
     out_of_scope_hint: str | None = Field(default=None, max_length=MAX_EXPLANATION)
 
     @model_validator(mode="after")

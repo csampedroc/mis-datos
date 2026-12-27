@@ -8,6 +8,7 @@ import {
   GROUNDS_TITLE,
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
+  rightOptions,
   SEARCHING,
   TRY_AGAIN,
   WRITE_LETTER,
@@ -18,6 +19,7 @@ import { EXTERNAL_LINK } from '../lib/external-link';
 import { companyStepPath, type RightId } from '../lib/rights';
 import type { Citation } from '../lib/triage';
 import AssistantTurn from './AssistantTurn';
+import CaseList from './CaseList';
 import CommonCases from './CommonCases';
 import Icon from './Icon';
 import RedactedText from './RedactedText';
@@ -40,6 +42,7 @@ const TEXT = {
   yourRight: 'Te corresponde:',
   outOfScope: 'Esto no parece un caso de protección de datos',
   answerBelow: 'Respóndele abajo, con tus palabras.',
+  pickOrTell: 'Elige una opción o cuéntamelo abajo con tus palabras.',
   tellOrPick: 'Cuéntamelo abajo con tus palabras, o mira los casos más comunes.',
   deadline: 'Plazo de respuesta de la empresa:',
   official: 'Leer el texto oficial',
@@ -127,7 +130,13 @@ export default function ChatMessage({
     return (
       <AssistantTurn ai latest={latest}>
         <p class="msg-title">{message.question}</p>
-        <p class="hint">{TEXT.answerBelow}</p>
+        <p class="hint">{message.rights.length ? TEXT.pickOrTell : TEXT.answerBelow}</p>
+        {latest && (
+          <CaseList
+            options={rightOptions(nodeOf(START_NODE).options, message.rights)}
+            onPick={onPick}
+          />
+        )}
       </AssistantTurn>
     );
   }

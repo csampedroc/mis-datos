@@ -1028,13 +1028,13 @@ input::file-selector-button {
   border-radius: 50%;
 }
 
-.cases ul {
+.case-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.cases li :is(a, button) {
+.case-list li :is(a, button) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1053,16 +1053,16 @@ input::file-selector-button {
   text-decoration: none;
 }
 
-.cases li :is(a, button):hover {
+.case-list li :is(a, button):hover {
   background: var(--color-warm-tint);
   color: var(--color-text);
 }
 
-.cases li .icon {
+.case-list li .icon {
   flex: none;
 }
 
-.cases li span:not(.icon) {
+.case-list li span:not(.icon) {
   flex: 1;
 }
 
