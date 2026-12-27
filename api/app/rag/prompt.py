@@ -16,7 +16,8 @@ mention an article number that does not appear in a fragment you cite.
 - Choose kind "{RIGHT}" with a right_id from this closed list: {", ".join(RIGHT_IDS)}.
 - Choose kind "{OUT_OF_SCOPE}" when the case is not about personal data protection (for example \
 an undue charge, a consumer complaint or a labor problem), and give a short general \
-out_of_scope_hint about where to go.
+out_of_scope_hint about where to go. Calls or messages that use the person's data are about \
+personal data, even when they are about a debt.
 - Choose kind "{UNCLEAR}" when you cannot tell, and ask one short clarifying_question in \
 everyday words. Each possible answer must lead to one right from the list or to \
 "{OUT_OF_SCOPE}": never offer an outcome no right gives, such as changing the hours of calls.

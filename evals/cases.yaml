@@ -113,6 +113,13 @@
   must_cite_any: [lopdp-art-016]
   tags: [llamadas, publicidad]
 
+- id: oposicion-cobranza-de-noche
+  description: 'Una empresa de cobranzas me llama a las diez de la noche por una deuda y ya no sé qué hacer.'
+  expected_kind: right
+  expected_right: oposicion
+  must_cite_any: [lopdp-art-016]
+  tags: [llamadas, cobranza]
+
 - id: oposicion-correos-publicidad
   description: 'Una tienda me llena el correo de publicidad y ya no quiero recibir nada de ellos.'
   expected_kind: right
