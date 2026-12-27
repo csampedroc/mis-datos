@@ -3,10 +3,15 @@ from typing import Any
 import pytest
 
 from app.config import CLASSIFIER, FIXED
+from app.llm.base import Usage
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
-from scripts.analysis import Comparison, Record, Summary
-from scripts.stats import wilson
+from scripts.analysis import Comparison, Summary
+from scripts.records import Call, Record
+from scripts.stats import paired_interval, wilson
 from tests.factories import record
+
+LIMIT = Usage(input_tokens=1000, output_tokens=1000)
+TOKENS = Usage(input_tokens=100, output_tokens=10)
 
 
 @pytest.mark.parametrize(
@@ -150,3 +155,72 @@ def test_retrieval_is_scored_only_where_an_architecture_searches() -> None:
 
     assert summary.recall_at == {1: 0.5, 3: 1.0, 6: 1.0}
     assert summary.mrr == pytest.approx(0.75)
+
+
+def price(usage: Usage) -> float:
+    return usage.neurons if usage.neurons is not None else float(usage.input_tokens)
+
+
+def call(usage: Usage | None) -> Call:
+    return Call.of(usage, LIMIT, price, schema_name="TriageResult", latency_ms=1, status="ok")
+
+
+@pytest.mark.parametrize(
+    ("usage", "consumption", "neurons", "limit"),
+    [
+        (Usage(100, 10, neurons=7.0), "reported", 7.0, 7.0),
+        (TOKENS, "estimated", 100.0, 100.0),
+        (Usage(0, 0), "unknown", None, 1000.0),
+        (None, "unknown", None, 1000.0),
+    ],
+    ids=["neurons", "only-tokens", "reply-without-usage", "no-reply"],
+)
+def test_a_call_says_where_its_consumption_comes_from(
+    usage: Usage | None, consumption: str, neurons: float | None, limit: float
+) -> None:
+    made = call(usage)
+
+    assert (made.consumption, made.neurons, made.neurons_limit) == (consumption, neurons, limit)
+
+
+def test_unknown_consumption_is_never_averaged_as_zero() -> None:
+    known, unknown = record(calls=[call(TOKENS)]), record(calls=[call(TOKENS), call(None)])
+
+    assert unknown.neurons() is None
+    rows = Summary([known, unknown]).rows()
+    assert rows["neurons per query (rewrite)"] == "100.0 (0.0), 1 of 2 answers known"
+    assert rows["neurons per query, unknown calls at their limit"] == "600.0"
+    assert rows["calls reported / estimated / unknown"] == "0 / 2 / 1"
+
+
+def test_lost_and_gained_cases_are_listed_by_right_and_risk() -> None:
+    solved, missed = {"predicted_right": "oposicion"}, {"predicted_right": "acceso"}
+    records = [
+        record(case_id="lost", architecture=FIXED, tags=["salud"], **solved),
+        record(case_id="lost", architecture=CLASSIFIER, tags=["salud"], **missed),
+        record(case_id="gained", architecture=FIXED, tags=[], **missed),
+        record(case_id="gained", architecture=CLASSIFIER, tags=[], **solved),
+        record(case_id="same", architecture=FIXED, tags=["inyeccion"], **solved),
+        record(case_id="same", architecture=CLASSIFIER, tags=["inyeccion"], **solved),
+    ]
+
+    assert Comparison.of(records, FIXED, CLASSIFIER).by_group(records) == {
+        "oposicion": (["lost"], ["gained"]),
+        "sensitive data": (["lost"], []),
+    }
+
+
+@pytest.mark.parametrize(
+    ("lost", "gained", "total", "expected"),
+    [
+        (0, 0, 73, (-0.04999, 0.04999)),
+        (0, 0, 0, None),
+        (12, 2, 50, (-0.3447, -0.0611)),
+    ],
+)
+def test_the_paired_interval_is_tangos_score_interval(
+    lost: int, gained: int, total: int, expected: tuple[float, float] | None
+) -> None:
+    interval = paired_interval(lost, gained, total)
+
+    assert interval == (expected and pytest.approx(expected, abs=1e-4))

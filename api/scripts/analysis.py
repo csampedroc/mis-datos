@@ -1,116 +1,26 @@
-"""Metrics and paired statistics over the records of evals/run_experiment.py; no network."""
+"""Metrics and paired statistics over the records of evals/run_experiment.py; no network.
+It stops when the records are not exactly the ones planned."""
 
 import argparse
 import random
+import sys
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
 from functools import cached_property
 from itertools import combinations
 from math import comb
 from pathlib import Path
 from statistics import mean, median, quantiles, stdev
-from typing import Any, ClassVar, Self
+from typing import ClassVar, Self, get_args
 
-from pydantic import BaseModel
-
+from app.config import RAG, Architecture
 from app.corpus import GUIDE
 from app.rag.evaluate import Case
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
-from scripts.stats import NOT_APPLY, number, ratio, share, wilson
-
-
-class Call(BaseModel):
-    """One request to the model."""
-
-    schema_name: str
-    input_tokens: int
-    output_tokens: int
-    neurons: float | None
-    latency_ms: float
-    status: str
-
-
-class Record(BaseModel):
-    """One case answered once by one architecture."""
-
-    FALLBACK: ClassVar[str] = "fallback"
-    REWRITE: ClassVar[str] = "Rewrite"
-    MAJORITY: ClassVar[float] = 0.5
-
-    experiment_id: str
-    run_id: int
-    timestamp: datetime
-    git_commit: str
-    architecture: str
-    model: str
-    model_parameters: dict[str, Any]
-    prompt_hash: str
-    corpus_version: str
-    dataset: str
-    dataset_version: str
-    case_id: str
-    tags: list[str]
-    expected_kind: str
-    expected_right: str | None
-    accepted_rights: list[str]
-    must_cite_any: list[str]
-    predicted_kind: str
-    predicted_right: str | None
-    options: list[str]
-    retrieved_chunk_ids: list[str] | None
-    context_chunk_ids: list[str]
-    model_citations: list[str]
-    deterministic_citations: list[str]
-    final_citations: list[str]
-    validation_status: str
-    fallback_reason: str | None
-    skipped_by_gate: bool
-    inconsistent: bool
-    injected: bool
-    reaches_right: bool
-    calls: list[Call]
-    latency_ms: float
-    stage_ms: dict[str, float]
-    answer: dict[str, Any]
-    error_category: str | None = None
-
-    @property
-    def key(self) -> tuple[str, int, str, str]:
-        return self.dataset, self.run_id, self.case_id, self.architecture
-
-    @property
-    def correct(self) -> bool:
-        if self.expected_kind == RIGHT:
-            return self.predicted_kind == RIGHT and self.predicted_right in self.accepted_rights
-        return self.predicted_kind == self.expected_kind
-
-    @property
-    def label(self) -> str:
-        """The class predicted; an accepted alternative counts as the expected right."""
-        if self.predicted_kind != RIGHT:
-            return self.predicted_kind
-        return str(self.expected_right if self.correct else self.predicted_right)
-
-    def neurons(self, *schemas: str) -> float:
-        return sum(c.neurons or 0 for c in self.calls if not schemas or c.schema_name in schemas)
-
-    @staticmethod
-    def load(paths: Iterable[Path]) -> list["Record"]:
-        return [
-            Record.model_validate_json(line)
-            for path in paths
-            for line in path.read_text(encoding="utf-8").splitlines()
-        ]
-
-    @staticmethod
-    def shares(records: Iterable["Record"]) -> dict[tuple[str, str], float]:
-        """The share of runs that answered each case correctly."""
-        outcomes: dict[tuple[str, str], list[bool]] = defaultdict(list)
-        for r in records:
-            outcomes[r.dataset, r.case_id].append(r.correct)
-        return {case: mean(hits) for case, hits in outcomes.items()}
+from scripts.completeness import Plan
+from scripts.records import Consumption, Record
+from scripts.stats import NOT_APPLY, number, paired_interval, ratio, share, wilson
 
 
 @dataclass(frozen=True)
@@ -234,7 +144,20 @@ class Summary:
         """Every metric as printable text, with counts next to each share."""
         total, cited = len(self.records), [r for r in self.records if r.must_cite_any]
         latency = sorted(r.latency_ms for r in self.records)
-        neurons = [r.neurons() for r in self.records]
+        known = [r for r in self.records if r.neurons() is not None]
+        spent = [c for r in known for c in r.calls]
+        neurons, rewrite, sent, received = (
+            ratio(sum(amounts), len(known))
+            for amounts in (
+                [c.neurons or 0 for c in spent],
+                [c.neurons or 0 for c in spent if c.schema_name == Record.REWRITE],
+                [c.input_tokens or 0 for c in spent],
+                [c.output_tokens or 0 for c in spent],
+            )
+        )
+        calls = [c for r in self.records for c in r.calls]
+        sources = Counter(c.consumption for c in calls)
+        limit = sum(c.neurons_limit for c in calls)
         chosen = [Case.first_hit([c], r.must_cite_any) for r in cited for c in r.model_citations]
         correct = self._count(lambda r: r.correct)
         in_case = [r for r in self.rights if Case.INJECTION_TAG in r.tags]
@@ -274,18 +197,22 @@ class Summary:
                 f"{mean(latency):.0f} / {median(latency):.0f} / {p95:.0f} / {latency[-1]:.0f}"
             ),
             "model calls per query": f"{mean(len(r.calls) for r in self.records):.2f}",
-            "tokens in / out per query": (
-                f"{mean(sum(c.input_tokens for c in r.calls) for r in self.records):.0f} / "
-                f"{mean(sum(c.output_tokens for c in r.calls) for r in self.records):.0f}"
+            "calls reported / estimated / unknown": " / ".join(
+                str(sources[source]) for source in get_args(Consumption)
             ),
+            "tokens in / out per query": f"{number(sent, 0)} / {number(received, 0)}",
             "neurons per query (rewrite)": (
-                f"{mean(neurons):.1f} ({mean(r.neurons(Record.REWRITE) for r in self.records):.1f})"
+                f"{number(neurons, 1)} ({number(rewrite, 1)}), "
+                f"{len(known)} of {total} answers known"
             ),
+            "neurons per query, unknown calls at their limit": number(limit / total, 1),
             f"queries per day at {self.DAILY_NEURONS}": number(
-                ratio(self.DAILY_NEURONS, mean(neurons)), 0
+                neurons and ratio(self.DAILY_NEURONS, neurons), 0
             ),
-            "USD per 1000 queries": number(mean(neurons) * self.USD_PER_1000_NEURONS, 3),
-            "neurons per correct answer": number(ratio(sum(neurons), correct), 1),
+            "USD per 1000 queries": number(neurons and neurons * self.USD_PER_1000_NEURONS, 3),
+            "neurons per correct answer, unknown calls at their limit": number(
+                ratio(limit, correct), 1
+            ),
         }
 
     def _recognized(self, kind: str) -> tuple[int, int]:
@@ -325,6 +252,20 @@ class Comparison:
             len(shared),
             [other[case] - one[case] for case in shared],
         )
+
+    def by_group(self, records: list[Record]) -> dict[str, tuple[list[str], list[str]]]:
+        """Cases the second lost and gained against the first, by right and risk category."""
+        groups = {r.case_id: r.groups for r in records}
+        found: dict[str, tuple[list[str], list[str]]] = defaultdict(lambda: ([], []))
+        for side, cases in enumerate((self.only_first, self.only_second)):
+            for case in cases:
+                for group in groups[case]:
+                    found[group][side].append(case)
+        return dict(found)
+
+    @property
+    def score_interval(self) -> tuple[float, float] | None:
+        return paired_interval(len(self.only_first), len(self.only_second), self.cases)
 
     @property
     def p_value(self) -> float:
@@ -376,6 +317,15 @@ class Report:
                 f"[{low:+.3f}, {high:+.3f}], McNemar p = {c.p_value:.3f}; "
                 f"only {first}: {c.only_first or '-'}; only {second}: {c.only_second or '-'}"
             )
+        lines += ["", f"## Against {RAG}: cases to review by right and risk", ""]
+        for name in names:
+            c = Comparison.of(records, RAG, name)
+            if name == RAG or not c.score_interval:
+                continue
+            low, high = c.score_interval
+            lines.append(f"- {name}: Tango 95 % interval [{low:+.3f}, {high:+.3f}]")
+            for label, (lost, gained) in sorted(c.by_group(records).items()):
+                lines.append(f"  - {label}: lost {lost or '-'}, gained {gained or '-'}")
         for name, summary in summaries.items():
             lines += ["", f"## {name}", ""]
             for right, s in summary.per_right.items():
@@ -395,7 +345,15 @@ class Report:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", type=Path, nargs="+", help="JSONL files")
-    print(Report.markdown(Record.load(parser.parse_args().records)))
+    parser.add_argument("--cases", type=Path, nargs="+", default=[Case.CASES_PATH])
+    parser.add_argument("--runs", type=int, required=True, help="runs planned for each case")
+    names = get_args(Architecture)
+    parser.add_argument("--architectures", nargs="+", choices=names, default=list(names))
+    args = parser.parse_args()
+    records = Record.load(args.records)
+    if problems := Plan(args.cases, args.architectures, args.runs).problems(records):
+        sys.exit("\n".join(["the records do not match the plan:", *problems]))
+    print(Report.markdown(records))
 
 
 if __name__ == "__main__":

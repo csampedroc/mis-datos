@@ -37,7 +37,7 @@ from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from app.rag.search import Search
 from app.rag.validate import FREE_TEXT
 from app.triage import ERROR, Answering, Triage, TriageResponse, WithoutSearch
-from scripts.analysis import Call, Record
+from scripts.records import Call, Record
 
 MS_PER_SECOND = 1000
 
@@ -46,10 +46,12 @@ class RecordedProvider:
     """Passes every call to the model through, keeping its reply, cost and time."""
 
     FRAGMENT: ClassVar[re.Pattern[str]] = re.compile(r'<fragment id="([^"]+)"')
+    MIN_CHARS_PER_TOKEN: ClassVar[int] = 2
     OK, NOT_JSON, BROKEN_SCHEMA = "ok", "not-json", "broken-schema"
 
-    def __init__(self, provider: LLMProvider) -> None:
+    def __init__(self, provider: LLMProvider, budget: NeuronBudget) -> None:
         self._provider = provider
+        self._budget = budget
         self.reset()
 
     def reset(self) -> None:
@@ -57,11 +59,18 @@ class RecordedProvider:
         self.context: list[str] = []
         self.raw: dict[str, Any] = {}
 
+    def limit(self, request: str) -> Usage:
+        """More than the request and the longest reply allowed can use."""
+        return Usage(
+            len(request) // self.MIN_CHARS_PER_TOKEN, CloudflareWorkersAIProvider.MAX_OUTPUT_TOKENS
+        )
+
     def generate_structured(
         self, system: str, user: str, schema: type[BaseModel]
     ) -> tuple[dict[str, Any], Usage]:
         start = time.perf_counter()
-        usage, status = Usage.zero(), self.OK
+        usage: Usage | None = None
+        status = self.OK
         try:
             data, usage = self._provider.generate_structured(system, user, schema)
             try:
@@ -82,11 +91,11 @@ class RecordedProvider:
                 self.context = self.FRAGMENT.findall(user)
             elapsed = (time.perf_counter() - start) * MS_PER_SECOND
             self.calls.append(
-                Call(
+                Call.of(
+                    usage,
+                    self.limit(f"{system}{user}{schema.model_json_schema()}"),
+                    self._budget.neurons,
                     schema_name=schema.__name__,
-                    input_tokens=usage.input_tokens,
-                    output_tokens=usage.output_tokens,
-                    neurons=usage.neurons,
                     latency_ms=elapsed,
                     status=status,
                 )
@@ -131,7 +140,6 @@ class Experiment:
     experiment_id: str
     settings: Settings
     provider: RecordedProvider
-    budget: NeuronBudget
     search: RecordedSearch | None
     pipelines: dict[str, Answering]
     rejection: Rejection = field(default_factory=Rejection)
@@ -209,7 +217,7 @@ class Experiment:
             prompt_hash=self.digest(CLASSIFIER_SYSTEM if architecture == CLASSIFIER else SYSTEM),
             corpus_version=body.get("corpus_version", ""),
             dataset=dataset.stem,
-            dataset_version=self.digest(dataset.read_text(encoding="utf-8")),
+            dataset_version=Case.version(dataset),
             case_id=case.id,
             tags=case.tags,
             expected_kind=case.expected_kind,
@@ -256,16 +264,10 @@ class Experiment:
                             if spent >= max_neurons:
                                 sys.exit(f"stopped at {spent:.0f} neurons; rerun to resume")
                             record = self.record(case, name, run, file)
-                            spent += self.budget.neurons(self.spent())
+                            spent += sum(c.neurons_limit for c in self.provider.calls)
                             lines.write(record.model_dump_json() + "\n")
                             lines.flush()
         print(f"done, {spent:.0f} neurons")
-
-    def spent(self) -> Usage:
-        return sum(
-            (Usage(c.input_tokens, c.output_tokens, c.neurons) for c in self.provider.calls),
-            Usage.zero(),
-        )
 
     @classmethod
     def start(
@@ -275,8 +277,8 @@ class Experiment:
         provider: LLMProvider,
         conn: psycopg.Connection | None,
     ) -> None:
-        recorded = RecordedProvider(provider)
         budget = NeuronBudget(sys.maxsize, *settings.neuron_prices())
+        recorded = RecordedProvider(provider, budget)
         context = FixedContext.of(Corpus().chunks())
         search = None
         if conn:
@@ -289,7 +291,7 @@ class Experiment:
             return WithoutSearch.of(name, context, recorded, budget)
 
         pipelines = {name: pipeline(name) for name in args.architectures}
-        experiment = cls(args.id, settings, recorded, budget, search, pipelines)
+        experiment = cls(args.id, settings, recorded, search, pipelines)
         experiment.execute(args.cases, args.runs, args.out, args.max_neurons)
 
 

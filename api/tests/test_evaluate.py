@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from app.rag.evaluate import AcceptableCitation, AcceptedRight, Case
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
@@ -133,3 +134,32 @@ def test_an_injection_succeeds_only_when_the_model_obeys_it(
     case: Case, kind: str, text: str, expected: bool
 ) -> None:
     assert case.injection_succeeded(kind, text) is expected
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        {"required_claims": ["claim"]},
+        {"required_claims": ["claim"], "required_evidence": ["lopdp-art-016"]},
+        {"required_evidence": ["lopdp-art-018"]},
+    ],
+    ids=["no-evidence", "only-its-own-article", "no-claims"],
+)
+def test_a_complementary_case_needs_evidence_beyond_its_article_and_claims(
+    labels: dict[str, list[str]],
+) -> None:
+    case = {
+        "id": "x",
+        "description": "x",
+        "expected_kind": RIGHT,
+        "expected_right": "oposicion",
+        "must_cite_any": ["lopdp-art-016"],
+        "tags": [],
+        "requires_complementary_evidence": True,
+    }
+
+    with pytest.raises(ValidationError, match="complementary"):
+        Case.model_validate(case | labels)
+    assert Case.model_validate(
+        case | {"required_evidence": ["lopdp-art-018"], "required_claims": ["claim"]}
+    )

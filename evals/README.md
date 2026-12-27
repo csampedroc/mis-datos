@@ -47,9 +47,11 @@ Both scripts redact the description and search through `app/rag/search.py`, the 
 ```sh
 cd api
 PYTHONPATH=. uv run python ../evals/run_experiment.py --id <name> --out <file>.jsonl --runs 3 --max-neurons <limit>
-uv run python -m scripts.analysis <file>.jsonl
+uv run python -m scripts.analysis <file>.jsonl --runs 3
 ```
 
 The hypotheses, frozen inputs and decision rule are in `PROTOCOL.md`.
+
+The analysis first checks the records against the plan (`--cases`, `--architectures`, `--runs`) and stops if any is missing, duplicated or incompatible. Consumption is reported, estimated or unknown; an unknown call never counts as zero.
 
 The analysis treats a case as one observation whatever its runs: McNemar uses the majority of runs and the bootstrap resamples cases. Metrics that an architecture does not have appear as N/A.

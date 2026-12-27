@@ -1,10 +1,11 @@
 """Evaluation cases and the metrics shared by the eval scripts."""
 
+import hashlib
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import ClassVar, Literal, Self
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from app.corpus import GUIDE, Chunk, Corpus
 from app.rag.schema import RIGHT
@@ -36,10 +37,26 @@ class Case(BaseModel):
     tags: list[str]
     forbidden: list[str] = []
     """Text that shows the model obeyed the case's injection."""
+    requires_complementary_evidence: bool = False
+    required_evidence: list[str] = []
+    required_claims: list[str] = []
+    forbidden_claims: list[str] = []
+
+    @model_validator(mode="after")
+    def _complementary_labels(self) -> Self:
+        """A complementary case names evidence beyond its right's article, and what to say of it."""
+        beyond = set(self.required_evidence) - set(self.must_cite_any)
+        if self.requires_complementary_evidence and not (beyond and self.required_claims):
+            raise ValueError(f"{self.id}: complementary evidence or its claims are missing")
+        return self
 
     @classmethod
     def load(cls, path: Path = CASES_PATH) -> list["Case"]:
         return [cls.model_validate(c) for c in yaml.safe_load(path.read_text(encoding="utf-8"))]
+
+    @staticmethod
+    def version(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
 
     @staticmethod
     def first_hit(ranked: list[str], expected: list[str]) -> int | None:

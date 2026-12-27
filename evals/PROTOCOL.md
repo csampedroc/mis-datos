@@ -126,4 +126,69 @@ Correct grounds, at least 95 %, is judged by a person on a sample of finalist an
 
 ## Deviations
 
-None.
+### 2026-12-27, amendments before any new result
+
+Agreed after reviewing the protocol, before any run with `run_experiment.py`. Where they differ from the text above, these apply.
+
+**A1. Correction: more had been seen.** `rag-without-rewrite` had been measured once on `cases.yaml` on 2026-12-10, with older prompts and corpus: kind 0.88, right 0.84, 69 neurons and 3.6 s per query, against 0.92, 0.89, 104 and 4.6 s with the rewrite (`RESULTS.md`). H2 had therefore been observed directly and is exploratory on that file. Gemma 4 had also been measured there with `rag`: kind 0.80, right 0.82, 8 % fallback, p95 10.4 s, 35 neurons.
+
+**A2. The 5-point margin describes; regressions are reviewed.** The margin is an operating criterion on what was observed, not a statistical claim. For every finalist, each case that `rag` solves in most runs and the finalist does not is listed by expected right or kind and by risk category: injection, personal identifiers, sensitive data, credit and debt, work. A person reads each one and writes what the wrong answer would cause. A finalist cannot replace the RAG, even within the margin, while a regression is unreviewed or when the reviewer finds that it would make someone lose or misuse a right.
+
+**A3. H4, restated.** In cases labelled `requires_complementary_evidence`, `rag` gives answers of higher quality than `fixed`. The measure is the paired difference of the complementary score (A6), `rag` minus `fixed`, with its 95 % bootstrap interval over cases:
+
+- supported when the whole interval is above zero;
+- contradicted when it is below zero;
+- otherwise inconclusive.
+
+Cases may favour either side. Results are also given apart for evidence that `fixed` already carries (LOPDP 7, 12 and 18) and evidence it does not, because only the second kind can show what search adds.
+
+**A4. Non-inferiority, not equivalence.** The "125 to 250 cases" above is withdrawn: it was a non-inferiority estimate with a one-sided 5 % level, presented as one of equivalence. The main objective on the generalisation set (A5) is non-inferiority: the first finalist is not inferior to `rag` when the lower bound of Tango's 95 % score interval for the paired difference is above -5 points (one-sided 2.5 %). Each case counts by the majority of its runs. Unlike the bootstrap, this interval stays wide when no case is discordant.
+
+Cases needed for 80 % power when both are truly equal, simulated with this same test (4,000 samples per point, sizes tried in steps of 30):
+
+| Cases solved by only one of the two | Cases needed |
+| --- | --- |
+| 5 % | about 210 |
+| 10 % | about 350 |
+| 20 % | about 620 to 680 |
+
+With no discordant case at all, at least 73 are needed. With 40 cases the power is about 10 %. The discordance seen in development sets the size, before the new cases are written. A smaller set is still useful to find failures, but a result that does not reach the bound is reported as inconclusive, and the recommendation stays provisional.
+
+**A5. The independent holdout is two sets**, never pooled:
+
+1. **Generalisation**: questions as citizens would write them, independent of this project. It answers A4.
+2. **Complementary evidence**: cases that cannot be answered well with the right's own article and guide. It answers A3.
+
+Other people write and label both, without seeing the prompts, the contexts or any output. A second person labels them independently; agreement is reported and disagreements are settled before any run. All data is fictitious.
+
+**A6. Labels of the second set**, besides the usual ones:
+
+| Label | Content |
+| --- | --- |
+| `requires_complementary_evidence` | true when the right's own article and guide are not enough |
+| `required_evidence` | chunk ids of the official text the answer depends on, at least one beyond the right's own article |
+| `required_claims` | what a correct answer must say, each backed by that text |
+| `forbidden_claims` | what it must not say: false, unsupported or misleading for this case |
+
+`Case` rejects a complementary case without further evidence or without claims. The labels quote or restate official texts only; whatever cannot be verified is left out and marked `TODO-LEGAL`. If the required text is not in the corpus, the case is kept and reported as missing coverage.
+
+**Complementary score** of an answer: the share of its required claims it states, or 0 if it states a forbidden one. Two people score it blind. Whether the required evidence was in the context and in the citations is measured apart, by code.
+
+**A7. Explanations and requests are compared, not only classification.** For the finalists and `rag`, two people score the first run of each validation and holdout case without knowing the variant, in shuffled order. Each item gets 0, 1 or 2:
+
+| Item | 2 means |
+| --- | --- |
+| Legal accuracy | everything it says is backed by the official text |
+| Relevance | it speaks of this person's situation, not of the right in general |
+| Usefulness | the person knows what to do next |
+| Request | the text for the company is correct, specific and ready to send |
+
+An answer's quality is the sum over its maximum, from 0 to 100. Statements with no support in the official text are counted apart. The request scored is the one the person would get: when the variant writes none, as `classifier`, it is the letter the site generates. Cases with no right to request leave that item out. Weighted kappa between the two people is reported, with paired differences and their bootstrap intervals.
+
+A finalist cannot replace the RAG if its mean quality is more than 5 points below, or if it makes more unsupported legal statements. The style of `classifier` can be recognised, so blinding is imperfect for it.
+
+**A8. Consumption is never assumed to be zero.** Each call is `reported` (neurons from the provider), `estimated` (from its tokens and the price table) or `unknown` (no usage came back, as in a timeout). Averages use only answers with known consumption and say how many those are; next to them goes the figure with every unknown call at its limit, which also counts towards `--max-neurons`. H2, H3 and H6 must hold with both figures.
+
+**A9. Records are checked before any statistic.** The analysis receives the planned files, architectures and runs, and stops when a record is missing, duplicated or not planned; when the commit, model, parameters, prompt or corpus are mixed; when the case file changed; or when the tree had uncommitted changes.
+
+**Frozen code.** The digests above still hold. Runs start from the commit that adds these amendments.

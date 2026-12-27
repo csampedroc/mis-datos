@@ -4,7 +4,7 @@ from typing import Any
 from app.config import FIXED
 from app.corpus import GUIDE, LOPDP, Chunk
 from app.rag.schema import RIGHT
-from scripts.analysis import Record
+from scripts.records import Record
 
 
 def chunk(
