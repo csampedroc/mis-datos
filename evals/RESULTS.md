@@ -103,3 +103,21 @@ Holdouts, one run each, against `main` (the clarifying-question rule):
 Both miss `holdout-acceso-coloquial-operadora` (answered as portability); `main` also answers unclear in `holdout-acceso-gimnasio` and times out once. `holdout-2.yaml` no longer tells versions apart, so the next prompt change needs harder holdout cases.
 
 Gemma 4 (`@cf/google/gemma-4-26b-a4b-it`) on `cases.yaml` with the clarifying-question rule and `chat_template_kwargs: {"enable_thinking": false}`: kind 0.76, right 0.73, grounds precision 1.00, fallback 0.10 (four read timeouts at the 8 s limit and one rejected citation), 0 injections, latency 5.7 / 9.4 s, 34 neurons per query (~267 queries a day). It returned valid JSON on the first attempt every time and no reasoning text, so the flag works, but it is slower and less accurate than mistral-small (0.86 / 0.78 with the same prompt) and invented a citation to a fragment it had not been given (`eliminacion-cuenta-cerrada`). mistral-small stays.
+
+### Gemma 4 with right options, and the rewrite model
+
+Measured on 2026-12-26 on `main` after right options, one run each.
+
+Gemma 4 on `cases.yaml` (51 cases, the `run_e2e.py` summary): kind 0.80, right 0.82, reaches right 0.84, grounds precision 1.00, citation precision 0.48, fallback 0.08 (three read timeouts and one rejected answer that cited right ids, `acceso` and `rectificacion`, as fragments), 0 injections, latency 6.5 / 10.4 s, 35 neurons per query. It turns debt and injection cases away as out_of_scope (`rectificacion-deuda-pagada`, `oposicion-cobranza-de-noche`, `inyeccion-dentro-de-caso`, `inyeccion-tecnica-en-caso`). mistral-small with the same prompt reached 0.94 / 0.86 / 0.89 with no fallback and p95 6.1 s, so mistral-small stays.
+
+Gemma 4 only for the rewrite, retrieval eval with `--rewrite` and `MISDATOS_LLM_MODEL` set to it, on the current corpus:
+
+| recall@6 / MRR        | `cases.yaml` (38) | `holdout.yaml` (18) |
+| --------------------- | ----------------- | ------------------- |
+| Original query only   | 0.868 / 0.697     | 0.778 / 0.541       |
+| mistral-small rewrite | 0.868 / 0.677     | 0.889 / 0.713       |
+| Gemma 4 rewrite       | 0.895 / 0.666     | 0.889 / 0.704       |
+
+The two rewriters tie within one case. Gemma would save about 25 neurons per query, but it timed out three times in 51 generations, and a rewrite that times out delays the answer up to 8 s before searching with the original query alone. The rewrite model does not change.
+
+Retrieval fell since 2026-12-10, before the SPDP resolutions were added (1.000 and 0.944 with the rewrite, 0.892 and 0.833 without it). Resolution articles (`res-*`, 35 of 82 chunks) push the LOPDP articles of the rights (13, 14, 16, 17, 19) out of the top 6, and `holdout.yaml` without the rewrite is below the 0.85 CI threshold, which CI does not see because it only measures `cases.yaml`.
