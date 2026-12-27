@@ -1,3 +1,4 @@
+import { FEEDBACK_REASON_IDS } from './chat';
 import { RIGHT_IDS } from './rights';
 import { ANSWER_KINDS, FALLBACK_REASONS } from './triage';
 
@@ -20,6 +21,7 @@ const EVENTS = {
   ai_fallback: { reason: FALLBACK_REASONS },
   ai_to_generator: { right_id: RIGHT_IDS },
   ai_feedback: { answer: ['yes', 'no'] },
+  ai_feedback_reason: { reason: FEEDBACK_REASON_IDS },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
 
 type Events = typeof EVENTS;

@@ -7,6 +7,7 @@ import {
   FALLBACK_TEXTS,
   FALLBACK_TITLES,
   FEEDBACK,
+  FEEDBACK_REASONS,
   type FallbackNext,
   GENERIC_QUESTION,
   GROUNDS_TITLE,
@@ -65,6 +66,8 @@ const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 171003406
 
 const REDACTED_CASE = `Un banco me llama a diario con publicidad. Mi cédula es ${LABELS.cedula}.`;
 const HELPED = '¿Te sirvió?';
+const VOTE_THANKS = 'Gracias por contarnos.';
+const REASON_QUESTION = /¿Qué podemos mejorar\?/;
 const PREVIEW_NOTE = 'Esto es lo que se enviará.';
 const PLAIN_CASE = 'Un banco me llama a diario con publicidad.';
 const ATTEMPTS = ['Primer intento.', 'Segundo intento.', 'Tercer intento.'];
@@ -96,6 +99,41 @@ async function sendCase(page: Page, text = CASE) {
   await page.getByLabel(CASE_LABEL).fill(text);
   await page.getByRole('button', { name: 'Consultar' }).click();
 }
+
+test('a negative vote may add a reason from the list, a positive one asks for none', async ({
+  page,
+}) => {
+  const events: unknown[] = [];
+  await page.exposeFunction('recordEvent', (event: string, data: unknown) => {
+    if (event.startsWith('ai_feedback')) events.push([event, data]);
+  });
+  await page.addInitScript(() => {
+    const { recordEvent } = window as unknown as { recordEvent: (...event: unknown[]) => void };
+    window.umami = { track: (event, data) => recordEvent(event, data) };
+  });
+  await page.route(TRIAGE_URL, (route) => answerTriage(route, ANSWER));
+  const log = page.getByRole('log');
+  const reasons = log.getByRole('group', { name: REASON_QUESTION });
+
+  await openChat(page);
+  await sendCase(page);
+  await log.getByRole('button', { name: FEEDBACK.no, exact: true }).click();
+  await expect(reasons.getByRole('button')).toHaveText(Object.values(FEEDBACK_REASONS));
+  await reasons.getByRole('button', { name: FEEDBACK_REASONS.next_step }).click();
+  await expect(reasons).toHaveCount(0);
+
+  await page.getByRole('button', { name: RESTART }).click();
+  await sendCase(page);
+  await log.getByRole('button', { name: FEEDBACK.yes, exact: true }).click();
+  await expect(log.getByText(VOTE_THANKS)).toBeVisible();
+  await expect(reasons).toHaveCount(0);
+
+  expect(events).toEqual([
+    ['ai_feedback', { answer: 'no' }],
+    ['ai_feedback_reason', { reason: 'next_step' }],
+    ['ai_feedback', { answer: 'yes' }],
+  ]);
+});
 
 test('a described case leads to its right and a prefilled request', async ({ page }) => {
   const noCspViolations = watchCsp(page);

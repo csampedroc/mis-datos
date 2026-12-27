@@ -88,6 +88,7 @@ const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
       <script
         defer
         src={umamiSrc}
+        data-domains={Astro.site?.hostname}
         data-website-id={umamiId}
         data-host-url={umamiHost}
         data-do-not-track="true"

@@ -17,6 +17,7 @@ import {
   RESTART,
   roomLeft,
   type ChatMessage as Message,
+  type Vote,
 } from '../lib/chat';
 import type { TreeNode, TreeOption } from '../lib/decision-tree';
 import { savePrefill } from '../lib/prefill';
@@ -67,7 +68,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
   const [texts, setTexts] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [example, setExample] = useState(0);
-  const [thanked, setThanked] = useState(false);
+  const [vote, setVote] = useState<Vote | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const chat = useRef(0);
   const windowRef = useRef<HTMLElement>(null);
@@ -110,7 +111,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
     const sent = [...texts, asking === null ? said : answerTo(asking, said)];
     setTexts(sent);
     setText('');
-    setThanked(false);
+    setVote(null);
     track('ai_submitted');
     add([{ kind: 'said', text: redact(said) }, { kind: 'searching' }]);
     await consult(sent);
@@ -141,9 +142,9 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
     track('ai_to_generator', { right_id: right });
   };
 
-  const feedback = (answer: 'yes' | 'no') => {
+  const feedback = (answer: Vote) => {
     track('ai_feedback', { answer });
-    setThanked(true);
+    setVote(answer);
   };
 
   const restart = () => {
@@ -194,7 +195,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 nodes={nodes}
                 rightTitles={rightTitles}
                 deadlineLabels={deadlineLabels}
-                thanked={thanked}
+                vote={vote}
                 onPick={pick}
                 onToGenerator={toGenerator}
                 onFeedback={feedback}

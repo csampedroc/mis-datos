@@ -13,6 +13,7 @@ import {
   TRY_AGAIN,
   WRITE_LETTER,
   type ChatMessage as Message,
+  type Vote,
 } from '../lib/chat';
 import { START_NODE, type TreeNode, type TreeOption } from '../lib/decision-tree';
 import { EXTERNAL_LINK } from '../lib/external-link';
@@ -21,6 +22,7 @@ import type { Citation } from '../lib/triage';
 import AssistantTurn from './AssistantTurn';
 import CaseList from './CaseList';
 import CommonCases from './CommonCases';
+import FeedbackReason from './FeedbackReason';
 import Icon from './Icon';
 import RedactedText from './RedactedText';
 
@@ -31,10 +33,10 @@ interface Props {
   nodes: TreeNode[];
   rightTitles: Record<RightId, string>;
   deadlineLabels: Partial<Record<RightId, string>>;
-  thanked: boolean;
+  vote: Vote | null;
   onPick: (option: TreeOption) => void;
   onToGenerator: (right: RightId, suggested: string | null) => void;
-  onFeedback: (answer: 'yes' | 'no') => void;
+  onFeedback: (answer: Vote) => void;
   onRetry: () => void;
 }
 
@@ -69,7 +71,7 @@ export default function ChatMessage({
   nodes,
   rightTitles,
   deadlineLabels,
-  thanked,
+  vote,
   onPick,
   onToGenerator,
   onFeedback,
@@ -196,8 +198,11 @@ export default function ChatMessage({
       )}
       {latest &&
         right &&
-        (thanked ? (
-          <p role="status">{TEXT.thanks}</p>
+        (vote ? (
+          <>
+            <p role="status">{TEXT.thanks}</p>
+            {vote === 'no' && <FeedbackReason />}
+          </>
         ) : (
           <div class="actions feedback">
             <span>{TEXT.helped}</span>

@@ -24,6 +24,7 @@ describe('sanitizeEvent', () => {
     ['unknown event', 'name_typed', {}],
     ['free text in an allowed key', 'assistant_result', { right: 'ZZTESTNOMBRE' }],
     ['unknown property', 'ics_downloaded', { company: 'Acme' }],
+    ['text next to a feedback reason', 'ai_feedback_reason', { reason: 'other', text: 'mi caso' }],
     ['missing required property', 'letter_generated', { right: 'acceso' }],
   ])('drops %s', (_case, event, props) => {
     expect(sanitizeEvent(event, props)).toBeNull();

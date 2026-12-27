@@ -36,6 +36,16 @@ const FALLBACK_BY_REASON: Record<FallbackReason, { title: string; next: Fallback
 };
 export const TRY_AGAIN = 'Intentar de nuevo';
 export const FEEDBACK = { yes: 'Sí, me sirvió', no: 'No me sirvió' } as const;
+export type Vote = keyof typeof FEEDBACK;
+export const FEEDBACK_REASONS = {
+  misunderstood: 'No entendió mi problema',
+  unclear: 'La explicación fue difícil de entender',
+  generic: 'La respuesta fue demasiado general',
+  next_step: 'No sé qué hacer después',
+  other: 'Otro motivo',
+} as const;
+export type FeedbackReasonId = keyof typeof FEEDBACK_REASONS;
+export const FEEDBACK_REASON_IDS = Object.keys(FEEDBACK_REASONS) as FeedbackReasonId[];
 export const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
 export const CHOICE_QUESTION = '¿Qué quieres que pase con tus datos?';
