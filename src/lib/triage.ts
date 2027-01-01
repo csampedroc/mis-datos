@@ -13,9 +13,10 @@ export const FALLBACK_REASONS = [
 ] as const;
 export const ANSWER_KINDS = ['right', 'unclear', 'out_of_scope'] as const;
 export const TRIAGE_PATH = '/v1/triage';
-export const GROUND_SOURCES = ['deterministic', 'model'] as const;
+export const ORIGINS = ['deterministic', 'model'] as const;
 const SAFE_LINK = /^https:\/\//;
 
+export type Origin = (typeof ORIGINS)[number];
 export type FallbackReason = (typeof FALLBACK_REASONS)[number];
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -28,13 +29,14 @@ export interface Citation {
 }
 
 export interface Ground extends Citation {
-  source: (typeof GROUND_SOURCES)[number];
+  source: Origin;
 }
 
 export interface Answer {
   kind: (typeof ANSWER_KINDS)[number];
   right_id: RightId | null;
   explanation: string | null;
+  explanation_source: Origin;
   grounds: Ground[];
   related: Citation[];
   suggested_request: string | null;
@@ -69,7 +71,7 @@ function isCitation(value: unknown): value is Citation {
 }
 
 function isGround(value: unknown): value is Ground {
-  return isCitation(value) && isOneOf(GROUND_SOURCES, (value as Partial<Ground>).source);
+  return isCitation(value) && isOneOf(ORIGINS, (value as Partial<Ground>).source);
 }
 
 function toResult(body: unknown): TriageResult {
@@ -88,7 +90,13 @@ function toResult(body: unknown): TriageResult {
   const grounded = isOneOf(RIGHT_IDS, reply.right_id) && reply.grounds.length > 0;
   if (reply.kind === 'right' && !grounded) return fallback('error');
   const options = Array.isArray(reply.options) ? reply.options : [];
-  return { ...reply, options: options.filter((right) => isOneOf(RIGHT_IDS, right)) } as Answer;
+  return {
+    ...reply,
+    explanation_source: isOneOf(ORIGINS, reply.explanation_source)
+      ? reply.explanation_source
+      : 'model',
+    options: options.filter((right) => isOneOf(RIGHT_IDS, right)),
+  } as Answer;
 }
 
 /** Ask the API about a description, sending only its redacted text; any failure is a fallback. */

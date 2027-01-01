@@ -1,6 +1,12 @@
 import { START_NODE, type TreeOption } from './decision-tree';
 import type { RightId } from './rights';
-import { MAX_DESCRIPTION, type Answer, type FallbackReason, type TriageResult } from './triage';
+import {
+  MAX_DESCRIPTION,
+  type Answer,
+  type FallbackReason,
+  type Origin,
+  type TriageResult,
+} from './triage';
 
 export type ChatMessage =
   | { kind: 'said'; text: string }
@@ -54,14 +60,21 @@ export const QUESTION_LABEL = 'Pregunta del asistente:';
 export const ANSWER_LABEL = 'Mi respuesta:';
 export const GROUNDS_TITLE = 'Fundamento legal';
 export const RELATED_SUMMARY = 'Relacionado';
-export const AI_MARK = 'Generado por IA';
+/** What the AI did in a turn, by who explains the right: the model or our guide. */
+export const AI_MARKS: Record<Origin, { icon: string; line: string }> = {
+  model: { icon: 'Generado por IA', line: 'Respuesta con IA' },
+  deterministic: {
+    icon: 'Sugerido por IA',
+    line: 'Derecho sugerido con IA. La explicación viene de nuestra guía.',
+  },
+};
 export const WRITE_LETTER = 'Escribir mi carta';
 export const LATEST_MESSAGE = 'latest-message';
 export const OUT_OF_SCOPE_TEXT =
   'Aquí solo te ayudamos con lo que una empresa hace con tus datos personales. Si es eso, cuéntalo de otra forma o mira los casos comunes.';
 export const NEXT_EXAMPLE = 'Ver otro ejemplo';
 export const COMMON_CASES = 'Ver casos comunes';
-export const SEARCHING = 'Buscando en la ley…';
+export const SEARCHING = 'Revisando tu caso…';
 export const RESTART = 'Empezar de nuevo';
 export const HOW_IT_WORKS_HREF = '/privacidad#tu-caso';
 

@@ -26,7 +26,7 @@ from app.metrics import (
 from app.privacy.redact import redact
 from app.rag.fixed import FixedContext
 from app.rag.generate import generate
-from app.rag.grounds import Origin, in_context, split
+from app.rag.grounds import DETERMINISTIC, MODEL, Origin, in_context, split
 from app.rag.prompt import CLASSIFIER_SYSTEM, CLASSIFIER_V2_SYSTEM, SYSTEM, user_message
 from app.rag.retrieve import Retriever
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, Classification, Kind, RightId, TriageResult
@@ -74,6 +74,7 @@ class TriageResponse(BaseModel):
     kind: Kind
     right_id: RightId | None = None
     explanation: str | None = None
+    explanation_source: Origin = MODEL
     grounds: list[Ground] = []
     related: list[Citation] = []
     suggested_request: str | None = None
@@ -93,12 +94,14 @@ class TriageResponse(BaseModel):
         cited: dict[str, Chunk],
         articles: dict[str, Chunk],
         version: str,
+        explanation_source: Origin,
     ) -> "TriageResponse":
         grounds, related = split(result, articles)
         return cls(
             **result.model_dump(exclude={"grounds", "related"}),
             grounds=[Ground(**Citation.of(cited[c]), source=origin) for c, origin in grounds],
             related=[Citation(**Citation.of(cited[c])) for c in related],
+            explanation_source=explanation_source,
             corpus_version=version,
         )
 
@@ -107,6 +110,7 @@ class Answering(ABC):
     """What every architecture shares: redaction, the model call, its checks and its cost."""
 
     VERSION_CHARS: ClassVar[int] = 12
+    EXPLANATION_SOURCE: ClassVar[Origin] = MODEL
 
     def __init__(self, provider: LLMProvider, budget: NeuronBudget) -> None:
         self._provider = provider
@@ -146,7 +150,9 @@ class Answering(ABC):
             CITATION_REJECTIONS.inc()
             return TriageResponse.fallback(VALIDATION)
         cited = chunks | {a.chunk_id: a for a in articles.values()}
-        return TriageResponse.of(validated, cited, articles, version).model_dump()
+        return TriageResponse.of(
+            validated, cited, articles, version, self.EXPLANATION_SOURCE
+        ).model_dump()
 
     def _charge(self, usage: Usage) -> None:
         self._budget.spend(usage)
@@ -199,6 +205,7 @@ class FixedTriage(WithoutSearch):
 class ClassifierTriage(WithoutSearch):
     """The model only classifies; the answer is the reviewed content of the right's guide."""
 
+    EXPLANATION_SOURCE: ClassVar[Origin] = DETERMINISTIC
     SYSTEMS: ClassVar[dict[str, str]] = {
         CLASSIFIER: CLASSIFIER_SYSTEM,
         CLASSIFIER_V2: CLASSIFIER_V2_SYSTEM,

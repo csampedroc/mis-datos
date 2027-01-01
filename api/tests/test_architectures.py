@@ -21,7 +21,7 @@ from app.main import create_app
 from app.privacy.redact import CEDULA
 from app.rag.fixed import FixedContext
 from app.rag.generate import SCHEMA_ATTEMPTS
-from app.rag.grounds import DETERMINISTIC
+from app.rag.grounds import DETERMINISTIC, MODEL
 from app.rag.index import Index
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR, Classification, TriageResult
 from app.triage import BUDGET, VALIDATION, TriageResponse
@@ -92,6 +92,7 @@ def test_one_call_sees_a_context_that_never_changes(
     assert [(g["chunk_id"], g["source"]) for g in body["grounds"]] == [
         (OBJECTION_ARTICLE, DETERMINISTIC)
     ]
+    assert body["explanation_source"] == (DETERMINISTIC if schema is Classification else MODEL)
     assert body["corpus_version"]
 
 
