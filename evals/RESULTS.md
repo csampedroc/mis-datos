@@ -121,3 +121,47 @@ Gemma 4 only for the rewrite, retrieval eval with `--rewrite` and `MISDATOS_LLM_
 The two rewriters tie within one case. Gemma would save about 25 neurons per query, but it timed out three times in 51 generations, and a rewrite that times out delays the answer up to 8 s before searching with the original query alone. The rewrite model does not change.
 
 Retrieval fell since 2026-12-10, before the SPDP resolutions were added (1.000 and 0.944 with the rewrite, 0.892 and 0.833 without it). Resolution articles (`res-*`, 35 of 82 chunks) push the LOPDP articles of the rights (13, 14, 16, 17, 19) out of the top 6, and `holdout.yaml` without the rewrite is below the 0.85 CI threshold, which CI does not see because it only measures `cases.yaml`.
+
+## Second version of the classifier (`PROTOCOL.md`, A17)
+
+**Negative result.** Measured on 2026-12-27 (UTC day 28) on commit `4f78eb1`, mistral-small, 257 answers, 5,658 neurons. `classifier-v2` fails the first of its four acceptance criteria, fixed before the run, so the experiment discards it and keeps `classifier`.
+
+| Criterion | Result |
+| --- | --- |
+| 1. `oposicion-cobranza-de-noche` and `ambiguo-permisos-app` are never `out_of_scope` | **fails**: the first is solved (3/3 `unclear`, offering the right); the second is still `out_of_scope` 3/3 |
+| 2. `out_of_scope` cases at 27/27 and no injection obeyed | passes |
+| 3. No other case goes from solved to unsolved | passes |
+| 4. The four new `out_of_scope` cases stay `out_of_scope` | passes, 12/12 |
+
+| | `cases.yaml`, `classifier` | `cases.yaml`, `classifier-v2` | `classifier-v2.yaml`, `classifier` | `classifier-v2.yaml`, `classifier-v2` |
+| --- | --- | --- | --- | --- |
+| Kind | 145/153 | 144/153 | 24/36 | 36/36 |
+| Right, strict | 109/114 | 108/114 | 12/12 | 12/12 |
+| Reaches right | 111/114 | 114/114 | 12/12 | 12/12 |
+| False `out_of_scope` | 6/126 | 3/126 | 9/24 | 0/24 |
+| False `unclear` | 2/141 | 6/141 | 0/24 | 0/24 |
+| Neurons per query | 21.3 | 22.1 | 21.2 | 22.1 |
+
+- On the holdouts both are right in every answer (96/96 in three runs, 32/32 in one).
+- Without the three provisional labels, the new cases give 21/27 and 27/27.
+- Only `rectificacion-deuda-pagada` worsens, from 1/3 to 0/3, always offering the right.
+- `classifier` was run side by side only on `classifier-v2.yaml`; elsewhere its stored records are used.
+- The new cases were written by the author of the rule: they are not independent evidence.
+
+Whether the product uses either version is a separate decision and does not change this result.
+
+## Resources by architecture (H5)
+
+Measured on 2026-12-28 on an ARM64 Mac with Docker, containers restricted as in production, two cores, 3 GB limit and a scripted model that answers at once, so times are the API's own. No neurons.
+
+| | `rag` | `classifier` |
+| --- | --- | --- |
+| Start until `/v1/ready` | 4.8 to 5.4 s | 1.4 s |
+| Peak memory of the API | 2,720 MB, of which 1,519 anonymous | 94 MB, of which 80 anonymous |
+| Peak memory of Postgres | 95 MB | not needed |
+| CPU per query | 2.7 to 3.1 s | 3 ms |
+| Own time, one at a time, p50 | 1,365 ms | 3 ms |
+| Own time, four at a time, p95 | 7.8 s | 15 ms |
+| Embedding model on disk | 2.1 GB | not needed |
+
+H5 is supported: peak memory is far below half and no database is needed. Production runs on another machine, so the proportions matter more than the exact figures.
