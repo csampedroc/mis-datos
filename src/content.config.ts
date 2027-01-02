@@ -35,6 +35,7 @@ const templates = defineCollection({
     id: z.string(),
     subject: z.string(),
     default_request: z.string(),
+    request_options: z.array(z.object({ label: z.string(), request: z.string() })).default([]),
     access_subject: z.string().optional(),
     access_option: z.string().optional(),
     ...reviewStatus,

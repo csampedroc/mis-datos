@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WRITE_LETTER } from '../../src/lib/chat';
 import { DONE_TEXT, RECIPIENT_TEXT } from '../../src/lib/letter';
+import { prefillKey } from '../../src/lib/prefill';
 import cityData from '../../src/data/cities.json' with { type: 'json' };
 import {
   downloadText,
@@ -260,6 +261,39 @@ test('«Todavía no» takes the person back to the letter', async ({ page }) => 
   await expect(page.getByRole('region', { name: ASK_SENT })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: DONE })).toHaveCount(0);
   await expect(page.getByLabel('Nombres y apellidos completos')).toHaveValue(SAMPLE.name);
+});
+
+const PICK_GROUND = 'Elige por qué lo pides.';
+const GROUND_TEXT = 'porque impugno su exactitud, mientras la verifican';
+
+test('the suspension letter needs one of the grounds of the law', async ({ page }) => {
+  await page.goto('/solicitud/suspension?empresa=produbanco');
+  await fillSigner(page);
+  const grounds = page.getByRole('radiogroup', { name: '¿Por qué lo pides?' });
+  await expect(grounds.getByRole('radio', { checked: true })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await expect(grounds).toBeFocused();
+  await expect(grounds).toContainText(PICK_GROUND);
+
+  await grounds.getByLabel('Mis datos están mal y los están revisando').check();
+  await expect(page.getByTestId('letter-preview')).toContainText(GROUND_TEXT);
+  await expect(grounds).not.toContainText(PICK_GROUND);
+  const mail = page.getByRole('link', { name: 'Abrir mi correo' });
+  expect(decodeURIComponent((await mail.getAttribute('href'))!)).toContain(GROUND_TEXT);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await expect(page.getByRole('region', { name: ASK_SENT })).toBeVisible();
+});
+
+test('a suggested suspension request still has to fill its gaps', async ({ page }) => {
+  await page.addInitScript(({ key, text }) => sessionStorage.setItem(key, text), {
+    key: prefillKey('suspension'),
+    text: 'Solicito que suspendan el uso de [qué datos].',
+  });
+  await page.goto('/solicitud/suspension?empresa=produbanco');
+  await fillSigner(page);
+  await page.getByRole('button', { name: 'Descargar la carta' }).click();
+  await expect(page.getByRole('textbox', { name: 'Qué pides' })).toBeFocused();
 });
 
 async function fillSigner(page: Page) {
