@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import {
-  AI_MARK,
+  AI_MARKS,
   answerTo,
   CHOICE_QUESTION,
   COMMON_CASES,
@@ -72,6 +72,7 @@ const [FIRST_LINE, SECOND_LINE] = ['Me llaman a diario.', 'Es publicidad.'] as c
 const START_QUESTION = '¿Qué te está pasando?';
 const OUTSIDE = { x: 4, y: 4 };
 const ANSWER_HEADING = /Te corresponde/;
+const DEADLINE = /^Plazo de respuesta de la empresa:/;
 
 async function openChat(page: Page) {
   await page.goto('/cuentame');
@@ -119,7 +120,7 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   for (const name of Object.values(FEEDBACK)) {
     await expect(log.getByRole('button', { name })).toBeVisible();
   }
-  await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
+  await expect(log.getByRole('img', { name: AI_MARKS.model.icon })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveCount(0);
   await page.getByText('Art. 16').click();
   await expect(page.getByText('El titular tiene derecho a oponerse.')).toBeVisible();
@@ -160,7 +161,9 @@ test('the guided options reach a right without asking the AI', async ({ page }) 
   await expect(
     page.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
   ).toBeVisible();
-  await expect(page.getByRole('img', { name: AI_MARK })).toHaveCount(0);
+  for (const { icon } of Object.values(AI_MARKS)) {
+    await expect(page.getByRole('img', { name: icon })).toHaveCount(0);
+  }
   await expect(page.getByLabel(CASE_LABEL)).toHaveCount(0);
   await page.getByRole('link', { name: WRITE_LETTER }).click();
   await expect(page).toHaveURL('/solicitud/oposicion/empresa');
@@ -277,7 +280,7 @@ test('an unclear case gets one AI question, sends both texts with it, then the o
 
   await sendCase(page);
   await expect(log.getByText(GENERIC_QUESTION)).toBeVisible();
-  await expect(log.getByRole('img', { name: AI_MARK })).toBeVisible();
+  await expect(log.getByRole('img', { name: AI_MARKS.model.icon })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveValue('');
   await expect(page.getByLabel(CASE_LABEL)).toHaveAttribute('placeholder', '');
   await expect(page.getByRole('button', { name: NEXT_EXAMPLE })).toBeHidden();
@@ -291,29 +294,67 @@ test('an unclear case gets one AI question, sends both texts with it, then the o
   );
 });
 
-test('an unclear case offers rights to pick, and one leads to its letter', async ({ page }) => {
-  const unclear = {
-    ...ANSWER,
-    kind: 'unclear',
-    right_id: null,
-    grounds: [],
-    related: [],
-    options: ['suspension', 'oposicion'],
-  };
-  await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
+const PICKED = [
+  {
+    option: 'Me llaman o escriben y quiero que paren',
+    right: 'oposicion',
+    title: 'Derecho de oposición',
+    summary: /^Pide que una empresa deje de usar tus datos/,
+    article: 'Art. 16 LOPDP',
+    deadlines: 1,
+  },
+  {
+    option: /^Quiero que dejen de usar/,
+    right: 'suspension',
+    title: 'Derecho a la suspensión del tratamiento',
+    summary: /^Pide a una empresa que suspenda/,
+    article: 'Art. 19 LOPDP',
+    deadlines: 0,
+  },
+];
+
+for (const { option, right, title, summary, article, deadlines } of PICKED) {
+  test(`an unclear case offers rights to pick, and ${right} is explained before its letter`, async ({
+    page,
+  }) => {
+    const unclear = {
+      ...ANSWER,
+      kind: 'unclear',
+      right_id: null,
+      grounds: [],
+      related: [],
+      options: ['suspension', 'oposicion'],
+    };
+    await page.route(TRIAGE_URL, (route) => answerTriage(route, unclear));
+    await openChat(page);
+    const log = page.getByRole('log');
+
+    await sendCase(page);
+    await expect(log.getByText(CHOICE_QUESTION)).toBeVisible();
+    await log.getByRole('button', { name: option }).click();
+
+    await expect(log.getByRole('heading', { name: `Te corresponde: ${title}` })).toBeVisible();
+    await expect(log.getByText(summary)).toBeVisible();
+    const grounds = log.getByRole('region', { name: GROUNDS_TITLE });
+    await expect(grounds).toContainText(article);
+    await expect(grounds.getByRole('link')).toHaveAttribute('href', /^https:/);
+    await expect(log.getByText(DEADLINE)).toHaveCount(deadlines);
+    await log.getByRole('link', { name: WRITE_LETTER }).click();
+    await expect(page).toHaveURL(`/solicitud/${right}/empresa`);
+  });
+}
+
+test('an answer explained by the guide says the AI only suggested the right', async ({ page }) => {
+  await page.route(TRIAGE_URL, (route) =>
+    answerTriage(route, { ...ANSWER, explanation_source: 'deterministic' }),
+  );
   await openChat(page);
+  await sendCase(page);
   const log = page.getByRole('log');
 
-  await sendCase(page);
-  await expect(log.getByText(CHOICE_QUESTION)).toBeVisible();
-  await expect(log.getByRole('button', { name: /^Quiero que dejen de usar/ })).toBeVisible();
-  await log.getByRole('button', { name: 'Me llaman o escriben y quiero que paren' }).click();
-
-  await expect(
-    log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
-  ).toBeVisible();
-  await log.getByRole('link', { name: WRITE_LETTER }).click();
-  await expect(page).toHaveURL('/solicitud/oposicion/empresa');
+  await expect(log.getByRole('img', { name: AI_MARKS.deterministic.icon })).toBeVisible();
+  await expect(log.getByText(AI_MARKS.deterministic.line)).toBeVisible();
+  await expect(log.getByText(AI_MARKS.model.line)).toHaveCount(0);
 });
 
 test('the old guided questions page opens the chat', async ({ page }) => {
@@ -379,6 +420,7 @@ test('an out-of-scope answer shows our text, never the model hint', async ({ pag
     grounds: [],
     related: [],
     out_of_scope_hint: hint,
+    explanation_source: 'deterministic',
   };
   await page.route(TRIAGE_URL, (route) => answerTriage(route, outOfScope));
   await openChat(page);
@@ -386,6 +428,7 @@ test('an out-of-scope answer shows our text, never the model hint', async ({ pag
   const log = page.getByRole('log');
   await expect(log.getByText(OUT_OF_SCOPE_TEXT)).toBeVisible();
   await expect(log.getByText(hint)).toHaveCount(0);
+  await expect(log.getByText(AI_MARKS.model.line)).toBeVisible();
   await expect(log.getByText(ANSWER.explanation)).toHaveCount(0);
   await expect(log.getByText(HELPED)).toHaveCount(0);
 });

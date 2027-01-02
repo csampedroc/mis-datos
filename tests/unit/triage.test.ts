@@ -12,6 +12,7 @@ const RIGHT = {
   kind: 'right',
   right_id: 'oposicion',
   explanation: 'Puedes oponerte.',
+  explanation_source: 'deterministic',
   grounds: [
     {
       chunk_id: 'lopdp-art-016',
@@ -43,6 +44,11 @@ const never: Fetcher = (_url, init) =>
 describe('requestTriage', () => {
   it.each([
     ['an answer', replying(OK, JSON.stringify(RIGHT)), RIGHT],
+    [
+      'an answer from an API that does not say who explains it',
+      replying(OK, JSON.stringify({ ...RIGHT, explanation_source: undefined })),
+      { ...RIGHT, explanation_source: 'model' },
+    ],
     [
       'a budget fallback',
       replying(TOO_MANY_REQUESTS, '{"kind":"fallback","reason":"budget"}'),

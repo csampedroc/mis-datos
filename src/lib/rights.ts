@@ -9,6 +9,15 @@ export const RIGHT_IDS = [
 
 export type RightId = (typeof RIGHT_IDS)[number];
 
+/** What the chat tells about a right, taken from its guide. */
+export interface RightInfo {
+  title: string;
+  summary: string;
+  article: string;
+  articleUrl: string;
+  deadline: string | null;
+}
+
 export const TODO_LEGAL = 'TODO-LEGAL';
 
 export function isPendingSource(url: string): boolean {

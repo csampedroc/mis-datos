@@ -4,16 +4,22 @@ import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { DEFAULT_API_URL } from '../lib/api-url';
 import { loadContent } from '../lib/content';
-import type { RightId } from '../lib/rights';
+import type { RightId, RightInfo } from '../lib/rights';
 
 const { tree, rights, deadlines } = await loadContent();
-const rightTitles = Object.fromEntries(rights.map((r) => [r.data.id, r.data.title])) as Record<
-  RightId,
-  string
->;
-const deadlineLabels = Object.fromEntries(
-  deadlines.flatMap((d) => (d.data.rights ?? []).map((right) => [right, d.data.label])),
-) as Partial<Record<RightId, string>>;
+const rightInfo = Object.fromEntries(
+  rights.map(({ data }) => {
+    const [articleSource] = data.sources;
+    const info: RightInfo = {
+      title: data.title,
+      summary: data.summary,
+      article: data.article,
+      articleUrl: articleSource!.url,
+      deadline: deadlines.find((d) => d.id === data.deadline_rule)?.data.label ?? null,
+    };
+    return [data.id, info];
+  }),
+) as Record<RightId, RightInfo>;
 const apiUrl = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
 ---
 
@@ -29,11 +35,5 @@ const apiUrl = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
       correos y teléfonos, y no lo guardamos.
     </p>
   </PageIntro>
-  <AssistantChat
-    client:load
-    apiUrl={apiUrl}
-    nodes={tree.map((n) => n.data)}
-    rightTitles={rightTitles}
-    deadlineLabels={deadlineLabels}
-  />
+  <AssistantChat client:load apiUrl={apiUrl} nodes={tree.map((n) => n.data)} rights={rightInfo} />
 </Base>
