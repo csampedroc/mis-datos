@@ -21,6 +21,7 @@ const ANSWER: Answer = {
   kind: 'right',
   right_id: 'oposicion',
   explanation: 'Puedes oponerte.',
+  explanation_source: 'model',
   grounds: [],
   related: [],
   suggested_request: null,

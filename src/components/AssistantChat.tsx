@@ -21,7 +21,7 @@ import {
 import type { TreeNode, TreeOption } from '../lib/decision-tree';
 import { savePrefill } from '../lib/prefill';
 import { redact } from '../lib/redact';
-import type { RightId } from '../lib/rights';
+import type { RightId, RightInfo } from '../lib/rights';
 import { requestTriage, type TriageResult } from '../lib/triage';
 import ChatMessage from './ChatMessage';
 import Icon from './Icon';
@@ -30,8 +30,7 @@ import RedactedText from './RedactedText';
 interface Props {
   apiUrl: string;
   nodes: TreeNode[];
-  rightTitles: Record<RightId, string>;
-  deadlineLabels: Partial<Record<RightId, string>>;
+  rights: Record<RightId, RightInfo>;
 }
 
 const EXAMPLES = [
@@ -56,13 +55,13 @@ const TEXT = {
   send: 'Consultar',
   example: 'Por ejemplo:',
   legend:
-    'Lo marcado con este ícono lo escribe una IA a partir de la ley (LOPDP). Es orientación, no asesoría legal.',
+    'Lo marcado con este ícono usa una IA y se apoya en la ley (LOPDP). Es orientación, no asesoría legal.',
   howItWorks: 'Cómo funciona',
   full: 'Ya no caben más detalles. Empieza de nuevo para contar tu caso de otra forma.',
 };
 
 /** One chat for the guided questions and the AI triage: options never need AI, free text does. */
-export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabels }: Props) {
+export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
   const [messages, setMessages] = useState<Message[]>(CHAT_START);
   const [texts, setTexts] = useState<string[]>([]);
   const [text, setText] = useState('');
@@ -192,8 +191,7 @@ export default function AssistantChat({ apiUrl, nodes, rightTitles, deadlineLabe
                 message={message}
                 latest={index === messages.length - 1}
                 nodes={nodes}
-                rightTitles={rightTitles}
-                deadlineLabels={deadlineLabels}
+                rights={rights}
                 thanked={thanked}
                 onPick={pick}
                 onToGenerator={toGenerator}

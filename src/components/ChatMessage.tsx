@@ -16,7 +16,7 @@ import {
 } from '../lib/chat';
 import { START_NODE, type TreeNode, type TreeOption } from '../lib/decision-tree';
 import { EXTERNAL_LINK } from '../lib/external-link';
-import { companyStepPath, type RightId } from '../lib/rights';
+import { companyStepPath, type RightId, type RightInfo } from '../lib/rights';
 import type { Citation } from '../lib/triage';
 import AssistantTurn from './AssistantTurn';
 import CaseList from './CaseList';
@@ -29,8 +29,7 @@ interface Props {
   /** Only the newest message offers options, feedback and focus. */
   latest: boolean;
   nodes: TreeNode[];
-  rightTitles: Record<RightId, string>;
-  deadlineLabels: Partial<Record<RightId, string>>;
+  rights: Record<RightId, RightInfo>;
   thanked: boolean;
   onPick: (option: TreeOption) => void;
   onToGenerator: (right: RightId, suggested: string | null) => void;
@@ -67,8 +66,7 @@ export default function ChatMessage({
   message,
   latest,
   nodes,
-  rightTitles,
-  deadlineLabels,
+  rights,
   thanked,
   onPick,
   onToGenerator,
@@ -85,6 +83,19 @@ export default function ChatMessage({
     </a>
   );
 
+  const heading = (right: RightId) => (
+    <h2>
+      {TEXT.yourRight} {rights[right].title}
+    </h2>
+  );
+
+  const deadline = (right: RightId) =>
+    rights[right].deadline && (
+      <p>
+        {TEXT.deadline} {rights[right].deadline}.
+      </p>
+    );
+
   if (message.kind === 'said') {
     return (
       <li class="turn turn-person">
@@ -96,7 +107,7 @@ export default function ChatMessage({
   }
   if (message.kind === 'searching') {
     return (
-      <AssistantTurn ai latest={latest}>
+      <AssistantTurn ai="model" latest={latest}>
         <p role="status" class="typing">
           <span class="visually-hidden">{SEARCHING}</span>
           <span class="typing-dot" aria-hidden="true" />
@@ -117,18 +128,28 @@ export default function ChatMessage({
     );
   }
   if (message.kind === 'right') {
+    const { summary, article, articleUrl } = rights[message.right];
     return (
       <AssistantTurn latest={latest}>
-        <h2>
-          {TEXT.yourRight} {rightTitles[message.right]}
-        </h2>
+        {heading(message.right)}
+        <p>{summary}</p>
+        <section aria-label={GROUNDS_TITLE}>
+          <h3>{GROUNDS_TITLE}</h3>
+          <p>
+            {article}.{' '}
+            <a href={articleUrl} {...EXTERNAL_LINK}>
+              {TEXT.official}
+            </a>
+          </p>
+        </section>
+        {deadline(message.right)}
         {writeLetter(message.right, () => track('assistant_result', { right: message.right }))}
       </AssistantTurn>
     );
   }
   if (message.kind === 'ask') {
     return (
-      <AssistantTurn ai latest={latest}>
+      <AssistantTurn ai="model" latest={latest}>
         <p class="msg-title">{message.question}</p>
         <p class="hint">{message.rights.length ? TEXT.pickOrTell : TEXT.answerBelow}</p>
         {latest && (
@@ -161,12 +182,10 @@ export default function ChatMessage({
   const { answer } = message;
   const right = answer.kind === 'right' ? answer.right_id : null;
   return (
-    <AssistantTurn ai latest={latest}>
+    <AssistantTurn ai={right ? answer.explanation_source : 'model'} latest={latest}>
       {right ? (
         <>
-          <h2>
-            {TEXT.yourRight} {rightTitles[right]}
-          </h2>
+          {heading(right)}
           <p>{answer.explanation}</p>
           <section aria-label={GROUNDS_TITLE}>
             <h3>{GROUNDS_TITLE}</h3>
@@ -178,11 +197,7 @@ export default function ChatMessage({
               {answer.related.map(cite)}
             </details>
           )}
-          {deadlineLabels[right] && (
-            <p>
-              {TEXT.deadline} {deadlineLabels[right]}.
-            </p>
-          )}
+          {deadline(right)}
           <div class="actions">
             {writeLetter(right, () => onToGenerator(right, answer.suggested_request))}
           </div>
