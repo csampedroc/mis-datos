@@ -46,7 +46,7 @@ The site runs on Cloudflare Workers as static assets. The API and `cloudflared` 
 
 ## GitHub
 
-`.github/workflows/deploy.yml` runs after the API workflow passes on `main`, or by hand. It pushes the `linux/amd64` and `linux/arm64` image to `ghcr.io/<owner>/misdatos-api`, copies the compose files to the VM and restarts the stack.
+`.github/workflows/deploy.yml` runs after the API workflow passes on `main`, or by hand. It pushes the `linux/amd64` and `linux/arm64` image to `ghcr.io/<owner>/misdatos-api`, copies the compose files to the VM, restarts the stack and removes the Docker images the VM no longer uses. Every published image stays in GHCR, tagged with its commit SHA.
 
 1. After the first push, make the `misdatos-api` package public, so the VM pulls it without credentials.
 2. Create the environment `production` with these secrets:
