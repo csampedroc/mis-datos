@@ -44,9 +44,6 @@ const fullTitle =
   path === '/' ? `${brand} — ${title}` : branded.length > SEARCH_TITLE_MAX ? title : branded;
 const canonical = new URL(path, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
-const umamiSrc = import.meta.env.PUBLIC_UMAMI_SRC;
-const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
-const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
 ---
 
 <!doctype html>
@@ -84,16 +81,6 @@ const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST_URL;
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    {umamiSrc && umamiId && (
-      <script
-        defer
-        src={umamiSrc}
-        data-website-id={umamiId}
-        data-host-url={umamiHost}
-        data-do-not-track="true"
-        data-exclude-search="true"
-      />
-    )}
   </head>
   <body>
     <a class="skip-link" href="#contenido">

@@ -1,4 +1,5 @@
 ---
+import { CONTACT_EMAIL } from '../lib/contact';
 import { EXTERNAL_LINK } from '../lib/external-link';
 import PageIntro from '../components/PageIntro.astro';
 import Base from '../layouts/Base.astro';
@@ -6,7 +7,7 @@ import Base from '../layouts/Base.astro';
 
 <Base
   title="Privacidad"
-  description="Qué datos procesa ¿Y mis datos?: los de tus cartas no salen de tu dispositivo; si nos cuentas tu caso, solo enviamos la descripción sin datos personales. Analítica sin cookies."
+  description="Qué datos procesa ¿Y mis datos?: los de tus cartas no salen de tu dispositivo; si nos cuentas tu caso, solo enviamos la descripción sin datos personales. Sin cookies ni analítica de visitas."
 >
   <PageIntro slot="intro" title="Privacidad" peep="calm">
     <p>
@@ -27,8 +28,8 @@ import Base from '../layouts/Base.astro';
   </p>
   <h2 id="tu-caso">Si nos cuentas tu caso</h2>
   <p>
-    Escribirle tu caso al asistente es la única parte del sitio que envía algo fuera de tu
-    dispositivo. Esto es lo que pasa:
+    Escribirle tu caso al asistente es la única parte del sitio que envía fuera de tu dispositivo
+    algo que escribes. Esto es lo que pasa:
   </p>
   <ul>
     <li>
@@ -58,8 +59,9 @@ import Base from '../layouts/Base.astro';
       en una base de datos, ni en registros, ni en caché. Un caso puede contar cosas sensibles de tu
       vida y no lo necesitamos para ayudarte. Nuestro servidor solo registra el tipo de resultado,
       el derecho sugerido, cuánto tardó y, si algo falla, el tipo de error, nunca el texto. Tu
-      dirección IP se usa solo en memoria para limitar cuántas consultas puede hacer cada persona, y
-      no se guarda.
+      dirección IP queda solo en la memoria del servidor, para limitar cuántas consultas puede hacer
+      cada persona en un día. Pasado ese día deja de contar y se borra con la siguiente consulta que
+      llegue, de cualquier persona, o al reiniciar el servidor. No la escribimos en ningún registro.
     </li>
     <li>
       <strong>En tu dispositivo:</strong> si te sugerimos una petición para tu carta, queda solo en
@@ -68,36 +70,37 @@ import Base from '../layouts/Base.astro';
   </ul>
   <h2>Sin cookies</h2>
   <p>Este sitio no usa cookies.</p>
-  <h2>Analítica</h2>
+  <h2>Sin analítica de visitas</h2>
   <p>
-    Usamos Umami Cloud, una analítica sin cookies, con sus datos en la Unión Europea, para saber qué
-    partes del sitio sirven. Umami recibe tu dirección IP solo de paso, para calcular un
-    identificador anónimo de visita y el país aproximado, y no la guarda en sus registros de
-    analítica, aunque puede quedar en sus registros técnicos de seguridad, según la{' '}
-    <a href="https://umami.is/privacy" {...EXTERNAL_LINK}>
-      política de privacidad de Umami
-    </a>
-    . También ve el navegador, el sistema operativo y la página desde la que llegas. Solo
-    registramos visitas a páginas y una lista cerrada de eventos, sin ningún texto que escribas:
+    El sitio no carga ningún servicio de analítica, y no registramos qué páginas visitas ni qué
+    haces en ellas.
   </p>
+  <p>
+    Antes usábamos Umami Cloud, una analítica sin cookies. Ya la quitamos. Los registros de esas
+    visitas siguen guardados en Umami: páginas vistas, página de origen, país, región y ciudad
+    aproximados, navegador, sistema operativo, tipo de dispositivo, tamaño de pantalla, idioma y
+    acciones de una lista cerrada, como «carta generada». Estaban unidos por un identificador de
+    sesión. Nunca incluyeron tu caso, tu carta ni ningún texto que escribieras.
+  </p>
+  <h2>Quién más interviene</h2>
   <ul>
-    <li>resultado del asistente (qué derecho);</li>
     <li>
-      carta generada (qué derecho y si fue PDF, texto, compartir o correo) y si nos dices que ya la
-      enviaste;
+      <strong>Cloudflare</strong> entrega las páginas del sitio y las consultas al asistente. Para
+      hacerlo recibe tu dirección IP y los datos técnicos que tu navegador envía al abrir cualquier
+      página. Puede mostrarnos totales de tráfico del sitio.
     </li>
-    <li>fechas revisadas y calendario descargado;</li>
-    <li>marca de agua aplicada;</li>
-    <li>visita a la guía para reclamar;</li>
     <li>
-      uso del asistente con IA: envío, tipo de resultado y derecho, motivo si no pudo responder,
-      paso al generador y si te sirvió.
+      <strong>Oracle Cloud</strong> aloja nuestro servidor, el que recibe la descripción de tu caso.
+    </li>
+    <li>
+      <strong>Grafana Cloud</strong> guarda los totales de nuestro servidor, como cuántas consultas
+      hubo por derecho o cuánto tardaron. Son sumas de todas las consultas: no incluyen tu dirección
+      IP ni tu caso.
     </li>
   </ul>
-  <h2>Sin terceros</h2>
+  <p>El sitio no carga fuentes, librerías ni programas de otros servidores.</p>
+  <h2>Preguntas sobre tus datos</h2>
   <p>
-    Todo el sitio se sirve desde nuestro dominio, sin fuentes ni librerías de otros servidores,
-    salvo la analítica. El asistente con IA habla con nuestro servidor y, a través de él, con
-    Cloudflare, como se explica arriba.
+    Escríbenos a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
   </p>
 </Base>

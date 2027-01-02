@@ -3,7 +3,7 @@ import { RIGHT_IDS, type RightId } from './rights';
 
 export const API_TIMEOUT_MS = 25_000;
 export const MAX_DESCRIPTION = 1500;
-export const FALLBACK_REASONS = [
+const FALLBACK_REASONS = [
   'timeout',
   'budget',
   'limit',
@@ -11,7 +11,7 @@ export const FALLBACK_REASONS = [
   'validation',
   'error',
 ] as const;
-export const ANSWER_KINDS = ['right', 'unclear', 'out_of_scope'] as const;
+const ANSWER_KINDS = ['right', 'unclear', 'out_of_scope'] as const;
 export const TRIAGE_PATH = '/v1/triage';
 export const ORIGINS = ['deterministic', 'model'] as const;
 const SAFE_LINK = /^https:\/\//;

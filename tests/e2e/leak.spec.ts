@@ -23,16 +23,17 @@ const SENTINELS = [
   '022345678',
 ];
 
-test('no personal data leaves the device', async ({ page, context, browserName }) => {
+test('no personal data leaves the device', async ({ page, context, browserName, baseURL }) => {
   test.setTimeout(60_000);
   const leaks: string[] = [];
   const triageBodies: string[] = [];
-  let analyticsCalls = 0;
+  const thirdParties: string[] = [];
   await context.route('**/*', async (route) => {
     const request = route.request();
     if (request.url() === TRIAGE_URL && request.method() === 'POST')
       triageBodies.push(request.postData() ?? '');
-    if (request.url().endsWith('/__analytics')) analyticsCalls++;
+    if (request.url() !== TRIAGE_URL && new URL(request.url()).origin !== baseURL)
+      thirdParties.push(request.url());
     const payload = [
       request.url(),
       JSON.stringify(await request.allHeaders()),
@@ -45,12 +46,6 @@ test('no personal data leaves the device', async ({ page, context, browserName }
     if (request.url() === TRIAGE_URL)
       return answerTriage(route, { kind: 'fallback', reason: 'error' });
     await route.continue();
-  });
-  await page.addInitScript(() => {
-    window.umami = {
-      track: (event, data) =>
-        void fetch('/__analytics', { method: 'POST', body: JSON.stringify({ event, data }) }),
-    };
   });
   if (browserName === 'chromium')
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -139,6 +134,6 @@ test('no personal data leaves the device', async ({ page, context, browserName }
   ]);
 
   await page.waitForLoadState('networkidle');
-  expect(analyticsCalls).toBeGreaterThan(0);
+  expect(thirdParties).toEqual([]);
   expect(leaks).toEqual([]);
 });

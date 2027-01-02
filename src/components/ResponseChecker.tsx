@@ -1,6 +1,5 @@
 import { useState } from 'preact/hooks';
 import calendarIcon from '../assets/icons/calendar-plus.svg?raw';
-import { track } from '../lib/analytics';
 import { formatLongDate, todayIso } from '../lib/dates';
 import { missingHolidayYears, type DeadlineRule } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
@@ -82,7 +81,6 @@ export default function ResponseChecker({
         today,
       ),
     );
-    track('response_checked');
   };
 
   const downloadIcs = () => {
@@ -95,7 +93,6 @@ export default function ResponseChecker({
       now: new Date(),
     });
     downloadBlob(new Blob([ics], { type: MIME.ics }), 'aclaracion.ics');
-    track('ics_downloaded');
   };
 
   const pendingYears = outcome

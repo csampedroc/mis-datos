@@ -1,10 +1,6 @@
 import retryIcon from '../assets/icons/rotate-ccw.svg?raw';
-import noIcon from '../assets/icons/thumbs-down.svg?raw';
-import yesIcon from '../assets/icons/thumbs-up.svg?raw';
-import { track } from '../lib/analytics';
 import {
   FALLBACK_TEXTS,
-  FEEDBACK,
   GROUNDS_TITLE,
   OUT_OF_SCOPE_TEXT,
   RELATED_SUMMARY,
@@ -26,14 +22,12 @@ import RedactedText from './RedactedText';
 
 interface Props {
   message: Message;
-  /** Only the newest message offers options, feedback and focus. */
+  /** Only the newest message offers options and focus. */
   latest: boolean;
   nodes: TreeNode[];
   rights: Record<RightId, RightInfo>;
-  thanked: boolean;
   onPick: (option: TreeOption) => void;
   onToGenerator: (right: RightId, suggested: string | null) => void;
-  onFeedback: (answer: 'yes' | 'no') => void;
   onRetry: () => void;
 }
 
@@ -45,8 +39,6 @@ const TEXT = {
   tellOrPick: 'Cuéntamelo abajo con tus palabras, o mira los casos más comunes.',
   deadline: 'Plazo de respuesta de la empresa:',
   official: 'Leer el texto oficial',
-  helped: '¿Te sirvió?',
-  thanks: 'Gracias por contarnos.',
 };
 
 function cite(citation: Citation) {
@@ -67,17 +59,15 @@ export default function ChatMessage({
   latest,
   nodes,
   rights,
-  thanked,
   onPick,
   onToGenerator,
-  onFeedback,
   onRetry,
 }: Props) {
   const nodeOf = (id: string) => nodes.find((node) => node.id === id)!;
   const casesOf = (id: string) =>
     latest && <CommonCases options={nodeOf(id).options} onPick={onPick} />;
 
-  const writeLetter = (right: RightId, onClick: () => void) => (
+  const writeLetter = (right: RightId, onClick?: () => void) => (
     <a class="button" href={companyStepPath(right)} onClick={onClick}>
       {WRITE_LETTER}
     </a>
@@ -143,7 +133,7 @@ export default function ChatMessage({
           </p>
         </section>
         {deadline(message.right)}
-        {writeLetter(message.right, () => track('assistant_result', { right: message.right }))}
+        {writeLetter(message.right)}
       </AssistantTurn>
     );
   }
@@ -209,31 +199,6 @@ export default function ChatMessage({
           {casesOf(START_NODE)}
         </>
       )}
-      {latest &&
-        right &&
-        (thanked ? (
-          <p role="status">{TEXT.thanks}</p>
-        ) : (
-          <div class="actions feedback">
-            <span>{TEXT.helped}</span>
-            <button
-              type="button"
-              class="secondary feedback-button"
-              aria-label={FEEDBACK.yes}
-              onClick={() => onFeedback('yes')}
-            >
-              <Icon svg={yesIcon} />
-            </button>
-            <button
-              type="button"
-              class="secondary feedback-button"
-              aria-label={FEEDBACK.no}
-              onClick={() => onFeedback('no')}
-            >
-              <Icon svg={noIcon} />
-            </button>
-          </div>
-        ))}
     </AssistantTurn>
   );
 }

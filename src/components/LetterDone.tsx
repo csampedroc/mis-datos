@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import calendarIcon from '../assets/icons/calendar-plus.svg?raw';
 import shareIcon from '../assets/icons/share-2.svg?raw';
-import { track } from '../lib/analytics';
 import { formatDayMonth } from '../lib/dates';
 import { computeDeadline, type DeadlineRule } from '../lib/deadlines';
 import { buildIcs } from '../lib/ics';
@@ -67,11 +66,6 @@ export default function LetterDone({
 
   useEffect(() => heading.current?.focus(), [sent]);
 
-  const confirmSent = () => {
-    track('letter_sent');
-    setSent(true);
-  };
-
   const shareSite = async () => {
     const url = new URL('/', location.origin).href;
     if (typeof navigator.share === 'function')
@@ -91,7 +85,6 @@ export default function LetterDone({
       now: new Date(),
     });
     downloadBlob(new Blob([ics], { type: MIME.ics }), ICS_NAME);
-    track('ics_downloaded');
   };
 
   return (
@@ -104,7 +97,7 @@ export default function LetterDone({
           {notice && <p class="success">{notice}</p>}
           <p>{DONE_TEXT.askLead}</p>
           <div class="actions">
-            <button type="button" onClick={confirmSent}>
+            <button type="button" onClick={() => setSent(true)}>
               {DONE_TEXT.yes}
             </button>
             <button type="button" class="secondary" onClick={onBack}>

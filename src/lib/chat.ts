@@ -41,7 +41,6 @@ const FALLBACK_BY_REASON: Record<FallbackReason, { title: string; next: Fallback
   validation: { title: FALLBACK_TITLES.unclear, next: 'rephrase' },
 };
 export const TRY_AGAIN = 'Intentar de nuevo';
-export const FEEDBACK = { yes: 'Sí, me sirvió', no: 'No me sirvió' } as const;
 export const GENERIC_QUESTION =
   'Cuéntanos un poco más: ¿qué hizo la empresa con tus datos y qué quieres que pase?';
 export const CHOICE_QUESTION = '¿Qué quieres que pase con tus datos?';
