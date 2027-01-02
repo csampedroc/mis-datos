@@ -35,6 +35,15 @@ The site runs on Cloudflare Workers as static assets. The API and `cloudflared` 
 
    Every service drops all Linux capabilities, cannot gain privileges, runs on a read-only filesystem with `tmpfs` where it writes, and has a memory and process limit. Alloy runs as its own `alloy` user (uid 473), so its `tmpfs` belongs to that uid. A service that fails with `Read-only file system` or `Permission denied` after an image upgrade needs that path added to its `tmpfs`.
 
+5. Ubuntu installs updates every day, but a new kernel waits for a reboot. Create `/etc/apt/apt.conf.d/52misdatos-auto-reboot`, so the VM reboots at 08:00 UTC (03:00 in Ecuador) only when an update requires it:
+
+   ```
+   Unattended-Upgrade::Automatic-Reboot "true";
+   Unattended-Upgrade::Automatic-Reboot-Time "08:00";
+   ```
+
+   The containers start again on their own; a reboot takes the API down for about a minute.
+
 ## CI
 
 `main` requires two checks, `ci` and `api`.
