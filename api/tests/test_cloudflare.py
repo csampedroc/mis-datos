@@ -8,7 +8,7 @@ import pytest
 from app.config import Settings
 from app.llm.base import AllowanceExhausted, MalformedReply, Usage
 from app.llm.cloudflare import CloudflareWorkersAIProvider
-from app.rag.schema import TriageResult
+from app.schema import Classification
 
 ACCOUNT = "account-id"
 BEARER = "fixture-bearer"
@@ -16,7 +16,7 @@ MODEL = "@cf/vendor/model"
 MISTRAL = Settings.model_fields["llm_model"].default
 GEMMA = Settings.GEMMA_4
 TIMEOUT_SECONDS = 8.0
-ANSWER = {"kind": "unclear", "explanation": "¿Qué pasó?", "grounds": [], "related": []}
+ANSWER = {"kind": "unclear", "options": ["acceso", "oposicion"]}
 PROMPT_TOKENS = 1200
 COMPLETION_TOKENS = 150
 NEURONS = 12.5
@@ -54,21 +54,21 @@ def provider(
 def test_the_reply_is_parsed_with_its_token_usage(result: dict[str, Any]) -> None:
     seen: list[httpx.Request] = []
 
-    data, usage = provider(result, seen).generate_structured("system", "user", TriageResult)
+    data, usage = provider(result, seen).generate_structured("system", "user", Classification)
 
     assert (data, usage) == (ANSWER, Usage(PROMPT_TOKENS, COMPLETION_TOKENS, NEURONS))
     sent = json.loads(seen[0].content)
     assert seen[0].url.path.endswith(f"/accounts/{ACCOUNT}/ai/run/{MODEL}")
     assert seen[0].headers["Authorization"] == f"Bearer {BEARER}"
     assert [m["content"] for m in sent["messages"]] == ["system", "user"]
-    assert sent["response_format"]["json_schema"] == TriageResult.model_json_schema()
+    assert sent["response_format"]["json_schema"] == Classification.model_json_schema()
 
 
 @pytest.mark.parametrize("content", ["Claro, aquí va:", "[1, 2]"], ids=["prose", "json-list"])
 def test_a_reply_that_is_not_a_json_object_raises_with_what_it_cost(content: str) -> None:
     with pytest.raises(MalformedReply) as raised:
         provider({"response": content, "usage": USAGE}, []).generate_structured(
-            "system", "user", TriageResult
+            "system", "user", Classification
         )
 
     assert raised.value.usage == Usage(PROMPT_TOKENS, COMPLETION_TOKENS, NEURONS)
@@ -115,7 +115,7 @@ def test_only_a_spent_daily_allowance_is_told_apart(
     refused = provider({}, [], HTTPStatus.TOO_MANY_REQUESTS, error_code)
 
     with pytest.raises(raised):
-        refused.generate_structured("system", "user", TriageResult)
+        refused.generate_structured("system", "user", Classification)
 
 
 @pytest.mark.parametrize(
@@ -127,7 +127,7 @@ def test_only_gemma_4_is_asked_not_to_think(model: str, extra: dict[str, Any]) -
     seen: list[httpx.Request] = []
 
     provider({"response": ANSWER, "usage": USAGE}, seen, model=model).generate_structured(
-        "system", "user", TriageResult
+        "system", "user", Classification
     )
 
     sent = json.loads(seen[0].content)

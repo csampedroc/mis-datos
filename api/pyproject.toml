@@ -1,15 +1,13 @@
 [project]
 name = "misdatos-api"
 version = "0.2.0"
-description = "Triage API for ¿Y mis datos?: cited answers over the Ecuadorian data protection law."
+description = "Triage API for ¿Y mis datos?: which data protection right fits a case in Ecuador."
 requires-python = ">=3.12,<3.13"
 license = "AGPL-3.0-only"
 dependencies = [
     "fastapi>=0.165.2",
-    "fastembed>=0.9.1",
     "httpx>=0.29.0",
     "prometheus-client>=0.26.0",
-    "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
     "uvicorn>=0.56.0",
@@ -21,7 +19,6 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
-    "testcontainers[postgres]>=4.15.0",
     "types-pyyaml>=6.0.12.20261206",
 ]
 
@@ -46,4 +43,3 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-markers = ["integration: needs Docker (testcontainers)"]

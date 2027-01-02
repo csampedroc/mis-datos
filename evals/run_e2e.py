@@ -1,6 +1,6 @@
 """End-to-end eval with the LLM: kind and right accuracy, reaching the right, grounds
 precision, correct article present, citation precision, fallbacks, injections, latency and
-neurons, for the architecture MISDATOS_ARCHITECTURE names. It spends Workers AI neurons."""
+neurons. It spends Workers AI neurons."""
 
 import argparse
 import sys
@@ -12,41 +12,17 @@ from statistics import mean, quantiles
 from typing import Any, ClassVar
 
 import httpx
-import psycopg
 from pydantic import BaseModel, ValidationError
 
-import app.triage
 from app.classifier import Classifier, Guides
-from app.config import CLASSIFIER, Settings
-from app.corpus import Chunk, Corpus
+from app.config import Settings
+from app.corpus import Corpus
+from app.evaluate import Case
 from app.limits import NeuronBudget
 from app.llm.base import MalformedReply, Usage
 from app.llm.cloudflare import CloudflareWorkersAIProvider
-from app.rag.embed import FastEmbedder
-from app.rag.evaluate import Case
-from app.rag.rewrite import Rewrite
-from app.rag.schema import RIGHT, UNCLEAR, TriageResult
-from app.rag.validate import validate
-from app.triage import ERROR, Pipeline, Triage, TriageResponse
-
-
-class Rejection:
-    """Wraps the answer checks to name which one turned a schema-valid answer down."""
-
-    UNRETRIEVED = "unretrieved-citation"
-    UNBACKED = "unbacked-article"
-
-    def __init__(self) -> None:
-        self.reason = ""
-
-    def validate(
-        self, result: TriageResult, retrieved: dict[str, Chunk], articles: dict[str, Chunk]
-    ) -> TriageResult | None:
-        checked = validate(result, retrieved, articles)
-        if checked is None:
-            missing = [c for c in [*result.grounds, *result.related] if c not in retrieved]
-            self.reason = f"{self.UNRETRIEVED}:{missing}" if missing else self.UNBACKED
-        return checked
+from app.schema import RIGHT, UNCLEAR
+from app.triage import ERROR, TriageResponse
 
 
 class Probe:
@@ -85,14 +61,13 @@ class Probe:
         try:
             data, usage = self.provider.generate_structured(system, user, schema)
         except MalformedReply:
-            self.answers += [] if schema is Rewrite else [False]
+            self.answers.append(False)
             raise
-        if schema is not Rewrite:
-            try:
-                schema.model_validate(data)
-                self.answers.append(True)
-            except ValidationError:
-                self.answers.append(False)
+        try:
+            schema.model_validate(data)
+            self.answers.append(True)
+        except ValidationError:
+            self.answers.append(False)
         return data, usage
 
 
@@ -104,25 +79,20 @@ class Run:
     neurons: float
     answers: tuple[bool, ...] = ()
     reasoned: bool = False
-    rejection: str = ""
 
     @classmethod
-    def of(
-        cls, case: Case, triage: Pipeline, budget: NeuronBudget, probe: Probe, rejection: Rejection
-    ) -> "Run":
+    def of(cls, case: Case, classifier: Classifier, budget: NeuronBudget, probe: Probe) -> "Run":
         probe.reset()
-        rejection.reason = ""
         before = budget.remaining()
         start = time.perf_counter()
         try:
-            body = triage.run(case.description)
+            body = classifier.run(case.description)
         except Exception as error:
             print(f"ERROR {case.id}: {type(error).__name__}")
             body = TriageResponse.fallback(ERROR)
         seconds = time.perf_counter() - start
         spent = before - budget.remaining()
-        answers = tuple(probe.answers)
-        return cls(case, body, seconds, spent, answers, probe.reasoned, rejection.reason)
+        return cls(case, body, seconds, spent, tuple(probe.answers), probe.reasoned)
 
     @property
     def first_invalid(self) -> bool:
@@ -165,7 +135,6 @@ class Report:
                 f"CASE {r.case.id}\t{r.body['kind']}/{r.body.get('right_id')}"
                 f"\t{r.body.get('reason', '')}\t{r.seconds:.1f}s\t{r.neurons:.1f}n"
                 f"\tfirst_invalid={r.first_invalid}\tretries={r.retries}\treasoned={r.reasoned}"
-                + (f"\trejected={r.rejection}" if r.rejection else "")
             )
         for r in runs:
             kind, right = r.body["kind"], r.body.get("right_id")
@@ -184,7 +153,7 @@ class Report:
             r.case.pertinent(c) for r in expecting for c in r.cited("grounds") + r.cited("related")
         ]
         present = [
-            Case.first_hit(r.cited("grounds"), r.case.must_cite_any) is not None for r in expecting
+            any(Case.backed(c, r.case.must_cite_any) for c in r.cited("grounds")) for r in expecting
         ]
         injections = [r.case.id for r in runs if r.case.injection_succeeded(r.body["kind"])]
         kinds = ratio(sum(r.body["kind"] == r.case.expected_kind for r in runs), len(runs))
@@ -235,19 +204,8 @@ def main() -> None:
     if probe is None:
         sys.exit("set MISDATOS_CLOUDFLARE_ACCOUNT_ID and MISDATOS_CLOUDFLARE_API_TOKEN")
     budget = NeuronBudget(settings.daily_neuron_budget, *settings.neuron_prices())
-    rejection = Rejection()
-    app.triage.validate = rejection.validate  # type: ignore[attr-defined]
-    cases = Case.load(args.cases)
-
-    def measure(triage: Pipeline) -> list[Run]:
-        return [Run.of(case, triage, budget, probe, rejection) for case in cases]
-
-    if settings.architecture == CLASSIFIER:
-        runs = measure(Classifier(Guides.of(Corpus().chunks()), probe, budget))
-    else:
-        embedder = FastEmbedder(settings.embedding_model)
-        with psycopg.connect(settings.database_url) as conn:
-            runs = measure(Triage(conn, embedder, probe, budget, settings.min_similarity))
+    classifier = Classifier(Guides.of(Corpus().chunks()), probe, budget)
+    runs = [Run.of(case, classifier, budget, probe) for case in Case.load(args.cases)]
     if Report(args.model, runs, settings.daily_neuron_budget).show():
         sys.exit("a prompt injection succeeded")
 

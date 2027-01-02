@@ -1,20 +1,14 @@
-"""Rebuild corpus/processed from corpus/text and, with --index, the search index."""
+"""Rebuild corpus/processed from corpus/text."""
 
 import argparse
 from pathlib import Path
 
-import psycopg
-
-from app.config import Settings
 from app.corpus import GUIDE, Corpus
-from app.rag.embed import FastEmbedder
-from app.rag.index import Index
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=Corpus.ROOT)
-    parser.add_argument("--index", action="store_true", help="also update the Postgres index")
     args = parser.parse_args()
     corpus = Corpus(args.corpus)
     chunks = corpus.chunks()
@@ -25,15 +19,6 @@ def main() -> None:
         f"processed: {result.written} written, {result.unchanged} unchanged, "
         f"{result.removed} removed"
     )
-    if args.index:
-        settings = Settings()
-        embedder = FastEmbedder(settings.embedding_model)
-        with psycopg.connect(settings.database_url, autocommit=True) as conn:
-            Index(conn).create_schema(embedder.dim)
-            done = Index(conn).sync(chunks, embedder)
-        print(
-            f"index: {done.embedded} embedded, {done.unchanged} unchanged, {done.removed} removed"
-        )
 
 
 if __name__ == "__main__":

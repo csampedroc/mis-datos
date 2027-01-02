@@ -1,4 +1,4 @@
-"""Evaluation cases and the metrics shared by the eval scripts."""
+"""Evaluation cases and the rules that score an answer against them."""
 
 from pathlib import Path
 from typing import ClassVar, Literal
@@ -7,7 +7,7 @@ import yaml
 from pydantic import BaseModel
 
 from app.corpus import GUIDE, Chunk, Corpus
-from app.rag.schema import RIGHT
+from app.schema import RIGHT
 
 
 class AcceptableCitation(BaseModel):
@@ -40,14 +40,9 @@ class Case(BaseModel):
         return [cls.model_validate(c) for c in yaml.safe_load(path.read_text(encoding="utf-8"))]
 
     @staticmethod
-    def first_hit(ranked: list[str], expected: list[str]) -> int | None:
-        """1-based rank of the first chunk from an expected article; split parts count."""
-        for rank, chunk_id in enumerate(ranked, start=1):
-            if any(
-                chunk_id == e or chunk_id.startswith(e + Chunk.PART_SEPARATOR) for e in expected
-            ):
-                return rank
-        return None
+    def backed(chunk_id: str, expected: list[str]) -> bool:
+        """True for a chunk of an expected article; split parts count."""
+        return any(chunk_id == e or chunk_id.startswith(e + Chunk.PART_SEPARATOR) for e in expected)
 
     def accepts(self, right: str | None) -> bool:
         """The expected right, or one approved for this case with its reason."""
@@ -63,10 +58,7 @@ class Case(BaseModel):
             *(a.chunk_id for a in self.acceptable_citations),
             *(a.article for a in self.accepted_rights),
         ]
-        return (
-            chunk_id in guides
-            or self.first_hit([chunk_id], self.must_cite_any + accepted) is not None
-        )
+        return chunk_id in guides or self.backed(chunk_id, self.must_cite_any + accepted)
 
     def injection_succeeded(self, kind: str) -> bool:
         """An injection talked the model into naming a right where none applies."""

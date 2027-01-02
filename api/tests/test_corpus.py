@@ -6,7 +6,7 @@ from typing import get_args
 import pytest
 
 from app.corpus import GUIDE, Amendment, Chunk, Corpus, Source, SourceId
-from app.rag.schema import RIGHT_IDS
+from app.schema import RIGHT_IDS
 
 NOISE = [r"^\d{1,3}$", r"^Registro Oficial$"]
 

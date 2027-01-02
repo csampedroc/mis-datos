@@ -1,6 +1,5 @@
 """Legal corpus: official transcriptions and v0.1 guides turned into citable chunks."""
 
-import hashlib
 import math
 import re
 from dataclasses import dataclass
@@ -77,11 +76,6 @@ class Chunk(BaseModel):
         if match is None:
             raise ValueError(f"{guide}: article {citation!r} is not a LOPDP article")
         return cls.article_id(LOPDP, int(match[1]))
-
-    def fingerprint(self, model: str) -> str:
-        """Changes when the chunk or the embedding model changes, and only then."""
-        payload = f"{model}\n{self.model_dump_json()}".encode()
-        return hashlib.sha256(payload).hexdigest()
 
     def page(self) -> str:
         meta = yaml.safe_dump(
