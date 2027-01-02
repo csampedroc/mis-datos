@@ -32,14 +32,14 @@ flowchart LR
   E <--> W["Cloudflare Workers AI"]
 ```
 
-`MISDATOS_ARCHITECTURE=rag` brings back the previous pipeline while it is still installed: hybrid search over the corpus (pgvector and full text, fused with RRF), an answer written by the model, and citation checks.
+Until January 2027 the API was a RAG: hybrid search over the corpus (pgvector and full text, fused with RRF), an answer written by the model, and citation checks. The classifier replaced it because, on this project's own cases, it reached the right at least as often, in 0.7 s instead of 4.4 s and for a fifth of the cost, with no database, no embedding model and no explanation written by the model. Those cases are few and were known while the prompts were written, so they do not prove it is better in general. The RAG and the experiment stay in the tag [`experiment-rag-vs-classifier`](https://github.com/csampedroc/mis-datos/tree/experiment-rag-vs-classifier); the figures and their limits are in [evals/RESULTS.md](evals/RESULTS.md#classifier-against-the-rag).
 
 Nothing from a case is stored: no database rows, logs or caches with its text. If the API is down, over budget or unsure, the site falls back to the question tree and keeps what the person wrote.
 
 ## Stack
 
 - Site: Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Workers static assets.
-- API: Python 3.12 · FastAPI · PostgreSQL with pgvector · fastembed (`multilingual-e5-large`, run on the server) · httpx to Cloudflare Workers AI · pytest with hypothesis and testcontainers · uv · ruff · mypy · Docker Compose.
+- API: Python 3.12 · FastAPI · httpx to Cloudflare Workers AI · pytest with hypothesis · uv · ruff · mypy · Docker Compose.
 
 ## Getting started
 
@@ -71,39 +71,33 @@ pnpm dev          # http://localhost:4321
 | `src/content/escalation.md`      | How to escalate to the SPDP                                                      |
 | `src/lib/`                       | Pure logic: ID validation, deadlines, .ics, templates, PDF, watermark            |
 | `src/components/`                | Preact islands                                                                   |
-| `api/`                           | Triage API: ingest, retrieval, generation, validation, redaction                 |
+| `api/`                           | Triage API: legal corpus, classifier, redaction, limits, metrics                 |
 | `corpus/`                        | Official legal texts (reviewed transcriptions), sources and generated fragments  |
 | `evals/`                         | Evaluation cases, scripts and [results](evals/RESULTS.md)                        |
-| `ops/`                           | Docker Compose for Postgres and the API                                          |
+| `ops/`                           | Docker Compose for the API, deploy guide and Grafana dashboard                   |
 
 Cross-file content rules (one guide and template per right, every assistant path ends in a result within 4 questions, deadline rules exist) are checked in `src/lib/content-checks.ts` and enforced at build time: broken content fails the build.
 
 ## Running the API
 
-From `api/` (Python 3.12, uv, Docker running):
+From `api/` (Python 3.12, uv):
 
 ```sh
 uv sync
-uv run pytest                                 # unit tests, plus integration tests on a throwaway pgvector container
-uv run python -m scripts.ingest               # rebuild corpus/processed/
-MISDATOS_DATABASE_URL=postgresql://… uv run python -m scripts.ingest --index   # also update a pgvector database
-PYTHONPATH=. uv run python ../evals/run_retrieval.py                            # retrieval eval on that database
+uv run pytest
+uv run python -m scripts.ingest   # rebuild corpus/processed/
 ```
 
-The whole stack (Postgres and the API on `127.0.0.1:8010`) runs with `POSTGRES_PASSWORD=… docker compose -f ops/docker-compose.yml up -d` from the repository root.
+The API runs in Docker on `127.0.0.1:8010` with `docker compose -f ops/docker-compose.yml up -d` from the repository root.
 
 `/v1/triage` calls the LLM only when `MISDATOS_CLOUDFLARE_ACCOUNT_ID`, `MISDATOS_CLOUDFLARE_API_TOKEN` (Workers AI scope only) are set; otherwise it answers `fallback`. The model is `@cf/mistralai/mistral-small-3.1-24b-instruct` unless `MISDATOS_LLM_MODEL` says otherwise. The site posts to `PUBLIC_API_URL` (default `https://api.misdatos.ec`).
 
 ## Evaluation
 
-| Metric                                                         | Result | Target |
-| -------------------------------------------------------------- | ------ | ------ |
-| Retrieval recall@6 (37 cited cases)                            | 0.892  | ≥ 0.9  |
-| Retrieval MRR                                                  | 0.714  | —      |
-| Right accuracy, `classifier` (mistral-small, 51 cases, 3 runs) | 0.95   | ≥ 85 % |
-| Right accuracy, `rag` (mistral-small, 50 cases)                | 0.89   | ≥ 85 % |
-| Citation precision, `rag`                                      | 0.88   | ≥ 95 % |
-| Successful prompt injections                                   | 0      | 0      |
+| Metric (mistral-small, 51 cases, 3 runs) | Result | Target |
+| ---------------------------------------- | ------ | ------ |
+| Right accuracy                           | 0.95   | ≥ 85 % |
+| Successful prompt injections             | 0      | 0      |
 
 Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 
@@ -115,7 +109,7 @@ Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and Playwright on every PR and on `main`, and Lighthouse CI (three parallel jobs of two pages each) only on PRs, before merging; a PR that only changes `api/`, `corpus/`, `evals/` or `ops/` skips them all, and the `ci` job reports the result either way (skipped jobs pass, a failed or cancelled one fails it). `.github/workflows/api.yml` runs the API checks (job `api`) on every PR; the retrieval eval runs on a PR only when it changes `api/`, `corpus/`, `evals/`, the rights guides or `api.yml` itself (job `scope` decides, and fails the workflow if it cannot tell). On `main` the workflow runs only when `api/`, `corpus/`, `evals/`, `ops/`, the rights guides or `api.yml` change, always with the retrieval eval, and a pass triggers the API deploy; `main` requires both `ci` and `api`. Dependabot opens its update PRs monthly. The `site` job runs inside the `mcr.microsoft.com/playwright` image, whose tag must match `@playwright/test` in `package.json`; bump both together. Then it deploys to Cloudflare Workers with `wrangler.jsonc` (a preview version per PR, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; `ops/DEPLOY.md` has the setup, including the redirect from `www.misdatos.ec` to `misdatos.ec`.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and Playwright on every PR and on `main`, and Lighthouse CI (three parallel jobs of two pages each) only on PRs, before merging; a PR that only changes `api/`, `corpus/`, `evals/` or `ops/` skips them all, and the `ci` job reports the result either way (skipped jobs pass, a failed or cancelled one fails it). `.github/workflows/api.yml` runs the API checks (job `api`) on every PR. On `main` the workflow runs only when `api/`, `corpus/`, `evals/`, `ops/`, the rights guides or `api.yml` change, and a pass triggers the API deploy; `main` requires both `ci` and `api`. Dependabot opens its update PRs monthly. The `site` job runs inside the `mcr.microsoft.com/playwright` image, whose tag must match `@playwright/test` in `package.json`; bump both together. Then it deploys to Cloudflare Workers with `wrangler.jsonc` (a preview version per PR, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; `ops/DEPLOY.md` has the setup, including the redirect from `www.misdatos.ec` to `misdatos.ec`.
 
 ## Licenses
 
