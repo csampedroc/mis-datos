@@ -1,18 +1,23 @@
 # ¿Y mis datos?
 
-Static, installable website (PWA) that helps people in Ecuador exercise their rights under the Ley Orgánica de Protección de Datos Personales (LOPDP) with a company: understand what they can ask for, generate the request, compute the response deadline, and escalate to the SPDP. Since v0.2, people can also describe their case in their own words: an assistant suggests which right to exercise and shows its article.
+A free website that helps people in Ecuador use their rights under the personal data protection law (LOPDP) with a company: find out what to ask for, write the request, know when the answer is due, and complain to the authority (SPDP) if it does not come.
 
-Production: <https://misdatos.ec> · Previews: `https://pr-<number>-misdatos.misdatosec.workers.dev`
+**<https://misdatos.ec>** (in Spanish)
 
-> This tool is not legal advice. Pages marked `draft` are pending legal review.
+<p>
+  <img src="docs/images/home.png" width="270" alt="Home page on a phone: «Las empresas tienen tus datos. Tú decides qué hacen con ellos», with buttons to stop unwanted calls and to ask the assistant." />
+  <img src="docs/images/assistant.png" width="270" alt="The assistant answers a case about advertising calls with the right to object, its article and its deadline, and a button to write the letter." />
+</p>
+
+> This tool is not legal advice. No lawyer has reviewed the guides yet.
 
 ## Principles
 
-1. **No personal data leaves the device.** Letters, PDFs, deadlines and watermarks are made in the browser. The AI assistant sends only the case description, after replacing cédulas, RUCs, e-mails, phones and long numbers, and the API stores and logs nothing from a case.
-2. **Legal content is data, not code.** It lives in `src/content/` and can be reviewed without touching components.
-3. **No invented law.** Anything not verified carries a `TODO-LEGAL` marker and the page shows a draft notice.
-4. **No third-party code or analytics.** Cloudflare serves the site and, for the AI assistant, runs the LLM (Workers AI); Oracle Cloud hosts the API; Grafana Cloud stores the API's aggregate metrics.
-5. **The AI does not write law.** The model only picks one of the six rights, asks for more or says the case is out of scope. Code adds the explanation, from the right's guide, and its article, from the official text.
+1. **Letters never leave the device.** They are made in the browser, with their PDFs and reminders.
+2. **The assistant sends only the case.** The browser removes ID numbers, e-mails and phones first and shows the exact text. The API stores and logs nothing from it.
+3. **The AI does not write law.** It picks one of six rights; the explanation and the article come from texts in this repository.
+4. **No invented law.** Anything not verified carries a `TODO-LEGAL` marker, and the page shows a draft notice.
+5. **No cookies and no visit analytics.**
 
 ## Architecture
 
@@ -32,9 +37,11 @@ flowchart LR
   E <--> W["Cloudflare Workers AI"]
 ```
 
-Until January 2027 the API was a RAG: hybrid search over the corpus (pgvector and full text, fused with RRF), an answer written by the model, and citation checks. The classifier replaced it because, on this project's own cases, it reached the right at least as often, in 0.7 s instead of 4.4 s and for a fifth of the cost, with no database, no embedding model and no explanation written by the model. Those cases are few and were known while the prompts were written, so they do not prove it is better in general. The RAG and the experiment stay in the tag [`experiment-rag-vs-classifier`](https://github.com/csampedroc/mis-datos/tree/experiment-rag-vs-classifier); the figures and their limits are in [evals/RESULTS.md](evals/RESULTS.md#classifier-against-the-rag).
+If the API is down, over budget or unsure, the site offers its question tree and keeps what the person wrote.
 
-Nothing from a case is stored: no database rows, logs or caches with its text. If the API is down, over budget or unsure, the site falls back to the question tree and keeps what the person wrote.
+- **Site:** Astro, Preact islands, TypeScript, pdf-lib; installable, served by Cloudflare Workers.
+- **API:** Python, FastAPI and Cloudflare Workers AI (Mistral Small 3.1), in Docker on a free Oracle Cloud VM behind a Cloudflare Tunnel.
+- **Checks:** Vitest, Playwright, Lighthouse, pytest with hypothesis, mypy and CodeQL. Every merge to `main` that passes is deployed.
 
 ## Decisions
 
@@ -45,86 +52,51 @@ Why the project is the way it is, one page each:
 3. [The model picks the right, the code writes the answer](docs/adr/0003-the-model-picks-the-code-writes.md)
 4. [No visit analytics](docs/adr/0004-no-visit-analytics.md)
 
-## Stack
+## Evaluation
 
-- Site: Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Workers static assets.
-- API: Python 3.12 · FastAPI · httpx to Cloudflare Workers AI · pytest with hypothesis · uv · ruff · mypy · Docker Compose.
+On 51 cases, three runs each, the assistant picked the expected right in 108 of 114 answers, and obeyed none of the 18 prompt injections. The cases are few and were written for this project, so they do not show how it does with everyone's. Method, failures and model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 
-## Getting started
+## Run it
 
-Requires Node 24 (see `.nvmrc`) and pnpm.
+Site (Node 24 and pnpm):
 
 ```sh
 pnpm install
-pnpm dev          # http://localhost:4321
+pnpm dev                                          # http://localhost:4321
+pnpm lint && pnpm check && pnpm test
+pnpm build && pnpm test:e2e
 ```
 
-| Command                                                                | What it does                                                                                            |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm build`                                                           | Builds to `dist/` and writes the CSP into `dist/_headers`                                               |
-| `pnpm check`                                                           | Type-checks Astro and TypeScript files                                                                  |
-| `pnpm lint`                                                            | ESLint                                                                                                  |
-| `pnpm test` / `pnpm test:coverage`                                     | Unit tests (coverage of `src/lib/` must stay ≥ 85 %)                                                    |
-| `pnpm test:e2e`                                                        | Playwright on mobile and desktop, against `dist/` served with the real headers (run `pnpm build` first) |
-| `pnpm exec lhci autorun --collect.url=http://localhost:4330/respuesta` | Lighthouse CI on mobile for the given pages (run `pnpm build` first; repeat `--collect.url` per page)   |
-
-## Where things live
-
-| Path                             | Content                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `src/content/rights/`            | One guide per right (frontmatter validated with Zod in `src/content.config.ts`)  |
-| `src/content/templates/`         | Letter templates with `{{placeholders}}`; `spdp.md` is the complaint to the SPDP |
-| `src/content/decision-tree.yaml` | Assistant questions and results                                                  |
-| `src/content/deadlines.yaml`     | Response deadline rules                                                          |
-| `src/content/holidays-ec.yaml`   | National holidays used for business days                                         |
-| `src/content/escalation.md`      | How to escalate to the SPDP                                                      |
-| `src/lib/`                       | Pure logic: ID validation, deadlines, .ics, templates, PDF, watermark            |
-| `src/components/`                | Preact islands                                                                   |
-| `api/`                           | Triage API: legal corpus, classifier, redaction, limits, metrics                 |
-| `corpus/`                        | Official legal texts (reviewed transcriptions), sources and generated fragments  |
-| `evals/`                         | Evaluation cases, scripts and [results](evals/RESULTS.md)                        |
-| `ops/`                           | Docker Compose for the API, deploy guide and Grafana dashboard                   |
-
-Cross-file content rules (one guide and template per right, every assistant path ends in a result within 4 questions, deadline rules exist) are checked in `src/lib/content-checks.ts` and enforced at build time: broken content fails the build.
-
-## Running the API
-
-From `api/` (Python 3.12, uv):
+API (Python 3.12 and uv), from `api/`:
 
 ```sh
 uv sync
 uv run pytest
-uv run python -m scripts.ingest   # rebuild corpus/processed/
+docker compose -f ../ops/docker-compose.yml up -d   # http://127.0.0.1:8010
 ```
 
-The API runs in Docker on `127.0.0.1:8010` with `docker compose -f ops/docker-compose.yml up -d` from the repository root.
+Without the Cloudflare credentials the API answers `fallback` and the site shows its question tree. CI, deployment and credentials are in [ops/DEPLOY.md](ops/DEPLOY.md).
 
-`/v1/triage` calls the LLM only when `MISDATOS_CLOUDFLARE_ACCOUNT_ID`, `MISDATOS_CLOUDFLARE_API_TOKEN` (Workers AI scope only) are set; otherwise it answers `fallback`. The model is `@cf/mistralai/mistral-small-3.1-24b-instruct` unless `MISDATOS_LLM_MODEL` says otherwise. The site posts to `PUBLIC_API_URL` (default `https://api.misdatos.ec`).
+## Where things live
 
-## Evaluation
+| Path           | Content                                                     |
+| -------------- | ----------------------------------------------------------- |
+| `src/content/` | Guides, letter templates, deadlines, holidays and companies |
+| `src/lib/`     | Pure logic: deadlines, letters, PDF, redaction              |
+| `api/`         | The assistant's API                                         |
+| `corpus/`      | Official legal texts, transcribed from the Registro Oficial |
+| `evals/`       | Evaluation cases, scripts and results                       |
+| `ops/`         | Docker Compose, deploy guide and Grafana dashboard          |
 
-| Metric (mistral-small, 51 cases, 3 runs) | Result | Target |
-| ---------------------------------------- | ------ | ------ |
-| Right accuracy                           | 0.95   | ≥ 85 % |
-| Successful prompt injections             | 0      | 0      |
+Broken content, such as a guide without its template, fails the build (`src/lib/content-checks.ts`).
 
-Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
+## Contributing
 
-## Reviewing legal content
+Lawyers who can review the guides are especially welcome. To review one, resolve its `TODO-LEGAL` markers with an official source and set `status: reviewed`, `reviewed_by` and `reviewed_at` in its frontmatter; the draft notice then disappears. Each year, add the official holidays to `src/content/holidays-ec.yaml`.
 
-1. Search for `TODO-LEGAL` and resolve each marker with an official source.
-2. When a guide is reviewed, set `status: reviewed`, `reviewed_by` and `reviewed_at` in its frontmatter; the draft notice disappears.
-3. Add each new year's official holiday dates to `holidays-ec.yaml` (2026 and 2027 are loaded). When a deadline reaches a year that is not loaded, the calculator warns that business days only skip weekends.
-
-## Deployment
-
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and Playwright on every PR and on `main`, and Lighthouse CI (three parallel jobs of two pages each) only on PRs, before merging; a PR that only changes `api/`, `corpus/`, `evals/` or `ops/` skips them all, and the `ci` job reports the result either way (skipped jobs pass, a failed or cancelled one fails it). `.github/workflows/api.yml` runs the API checks (job `api`) on every PR. On `main` the workflow runs only when `api/`, `corpus/`, `evals/`, `ops/`, the rights guides or `api.yml` change, and a pass triggers the API deploy; `main` requires both `ci` and `api`. Dependabot opens its update PRs monthly. The `site` job runs inside the `mcr.microsoft.com/playwright` image, whose tag must match `@playwright/test` in `package.json`; bump both together. Then it deploys to Cloudflare Workers with `wrangler.jsonc` (a preview version per PR, production for `main`). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets; `ops/DEPLOY.md` has the setup, including the redirect from `www.misdatos.ec` to `misdatos.ec`.
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Licenses
 
 - Guide content (`src/content/`): CC BY 4.0, see `LICENSE-CONTENT`.
 - Code: AGPL-3.0-only, see `LICENSE`. If you publish a modified version of this site, you must share its source under the same license.
-
-## Contributing
-
-See [SECURITY.md](SECURITY.md) for vulnerability reports. Lawyers reviewing the guides are especially welcome.
