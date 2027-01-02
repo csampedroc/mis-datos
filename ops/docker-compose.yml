@@ -15,6 +15,7 @@ x-api: &api
       rights: ../src/content/rights
   environment:
     MISDATOS_DATABASE_URL: postgresql://misdatos:${POSTGRES_PASSWORD}@postgres:5432/misdatos
+    MISDATOS_ARCHITECTURE: ${MISDATOS_ARCHITECTURE:-classifier}
     MISDATOS_CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
     MISDATOS_CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
   volumes:

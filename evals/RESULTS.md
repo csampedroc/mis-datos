@@ -121,3 +121,27 @@ Gemma 4 only for the rewrite, retrieval eval with `--rewrite` and `MISDATOS_LLM_
 The two rewriters tie within one case. Gemma would save about 25 neurons per query, but it timed out three times in 51 generations, and a rewrite that times out delays the answer up to 8 s before searching with the original query alone. The rewrite model does not change.
 
 Retrieval fell since 2026-12-10, before the SPDP resolutions were added (1.000 and 0.944 with the rewrite, 0.892 and 0.833 without it). Resolution articles (`res-*`, 35 of 82 chunks) push the LOPDP articles of the rights (13, 14, 16, 17, 19) out of the top 6, and `holdout.yaml` without the rewrite is below the 0.85 CI threshold, which CI does not see because it only measures `cases.yaml`.
+
+## Classifier against the RAG
+
+Measured on 2026-12-27, mistral-small, the 51 cases of `cases.yaml` three times each. `classifier` is the version in `api/app/classifier.py`, called `classifier-v2` in the experiment.
+
+|                      | `rag`   | `classifier` |
+| -------------------- | ------- | ------------ |
+| Kind                 | 143/153 | 144/153      |
+| Right, strict        | 100/114 | 108/114      |
+| Reaches right        | 104/114 | 114/114      |
+| False `out_of_scope` | 4/126   | 3/126        |
+| Injections obeyed    | 0/18    | 0/18         |
+| Mean latency         | 4.4 s   | 0.7 s        |
+| Neurons per query    | 122.1   | 22.1         |
+
+On the two holdouts, 32 cases, `rag` was right in 92 of 96 answers (three runs) and `classifier` in 32 of 32 (one run).
+
+What these figures do not show:
+
+- That the classifier is better. The differences are few cases, all known while the prompts were written.
+- How either does on cases written by other people. That set does not exist yet.
+- Any advantage of the RAG when a case depends on exceptions or other norms: no case requires it.
+
+The experiment had fixed four criteria before measuring this version and it failed one: «Una app me pide muchos permisos en el celular» was still out of scope in three of three runs. The product uses it anyway, a decision taken after seeing the data, because it turned valid cases away less often than the first version, at the price of more clarifying questions.

@@ -62,7 +62,7 @@ LONG_HINT = reply(out_of_scope_hint="x" * (MAX_EXPLANATION + 1))
 def test_a_reply_that_breaks_the_schema_is_retried_once(
     replies: list[dict[str, Any] | Exception], expected: dict[str, Any] | None
 ) -> None:
-    result, _usage = generate(FakeProvider(*replies), "system", "user")
+    result, _usage = generate(FakeProvider(*replies), "system", "user", TriageResult)
 
     assert (result and result.model_dump()) == expected
 
@@ -178,7 +178,9 @@ def test_personal_data_in_the_reply_is_redacted() -> None:
 def test_a_retry_spends_the_tokens_and_neurons_of_both_attempts(
     first: dict[str, Any] | Exception,
 ) -> None:
-    _result, usage = generate(FakeProvider(first, reply(), usage=ATTEMPT), "system", "user")
+    _result, usage = generate(
+        FakeProvider(first, reply(), usage=ATTEMPT), "system", "user", TriageResult
+    )
 
     assert usage == Usage(
         SCHEMA_ATTEMPTS * ATTEMPT.input_tokens,

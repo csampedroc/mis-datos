@@ -12,7 +12,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from app.config import Settings
+from app.classifier import Classifier, Guides
+from app.config import CLASSIFIER, Settings
+from app.corpus import Corpus
 from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
 from app.llm.cloudflare import CloudflareWorkersAIProvider
@@ -82,10 +84,11 @@ def create_app(
 ) -> FastAPI:
     config = settings or Settings()
     llm = provider or CloudflareWorkersAIProvider.from_settings(config)
+    guides = Guides.of(Corpus().chunks()) if config.architecture == CLASSIFIER else None
 
     @asynccontextmanager
     async def load_model(app: FastAPI) -> AsyncIterator[None]:
-        if app.state.embedder is None:
+        if guides is None and app.state.embedder is None:
             app.state.embedder = FastEmbedder(config.embedding_model)
         yield
 
@@ -124,7 +127,7 @@ def create_app(
 
     @app.get("/v1/ready")
     def ready() -> JSONResponse:
-        if app.state.embedder is not None and database_ready(config.database_url):
+        if guides or (app.state.embedder is not None and database_ready(config.database_url)):
             return JSONResponse({"status": "ready"})
         return JSONResponse({"status": "unavailable"}, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
 
@@ -148,7 +151,9 @@ def create_app(
         started = time.perf_counter()
         body = TriageResponse.fallback(ERROR)
         try:
-            if llm is not None and app.state.embedder is not None:
+            if llm is not None and guides:
+                body = Classifier(guides, llm, budget).run(description)
+            elif llm is not None and app.state.embedder is not None:
                 with psycopg.connect(
                     config.database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS
                 ) as conn:
