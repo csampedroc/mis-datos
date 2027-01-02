@@ -1,5 +1,10 @@
+import type { CollectionEntry } from 'astro:content';
+
 /** Template value that keeps the optional access paragraph in the letter. */
 export const ACCESS_ON = 'yes';
+
+/** A ground the law sets for a right, with the request it puts in the letter. */
+export type RequestOption = CollectionEntry<'templates'>['data']['request_options'][number];
 
 /** Line in the letter text where the signature image goes. */
 export const SIGNATURE_MARK = '[[signature]]';

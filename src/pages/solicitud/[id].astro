@@ -53,7 +53,8 @@ const companies = (await getCollection('companies')).map(({ data }) => toDirecto
         ? { subject: template.data.access_subject, option: template.data.access_option }
         : undefined
     }
-    defaultRequest={template.data.default_request}
+    defaultRequest={template.data.request_options.length > 0 ? '' : template.data.default_request}
+    requestOptions={template.data.request_options}
     clarificationNotice={clarificationNotice}
     companies={companies}
     rule={rule}

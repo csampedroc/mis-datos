@@ -15,8 +15,9 @@ test('each right card asks which company before its letter', async ({ page }) =>
 });
 
 test('each right shows the sentence its request will say', async ({ page }) => {
+  await expect(page.getByText('Solicito acceso a todos mis datos personales')).toBeVisible();
   await expect(
-    page.getByText('Solicito que me informen qué datos personales míos tienen.'),
+    page.getByText('Solicito que suspendan el tratamiento de mis datos personales.'),
   ).toBeVisible();
 });
 

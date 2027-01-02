@@ -16,6 +16,7 @@ import {
   hasGap,
   RECIPIENT_TEXT,
   SIGNATURE_MARK,
+  type RequestOption,
 } from '../lib/letter';
 import { takePrefill } from '../lib/prefill';
 import type { RightId } from '../lib/rights';
@@ -38,6 +39,8 @@ interface Props {
   /** Optional access paragraph the template offers, with its subject and checkbox label. */
   access?: { subject: string; option: string } | undefined;
   defaultRequest: string;
+  /** Grounds to pick from when the law only grants the right in some cases. */
+  requestOptions: RequestOption[];
   /** Reglamento art. 14 notice shown after generating the letter. */
   clarificationNotice: string;
   companies: DirectoryEntry[];
@@ -95,7 +98,7 @@ const emptyForm = (defaultRequest: string, access = '') => ({
 export type FormState = ReturnType<typeof emptyForm>;
 export type Errors = Partial<Record<keyof FormState, string>>;
 
-function validate(form: FormState, correcting: boolean): Errors {
+function validate(form: FormState, correcting: boolean, picksGround: boolean): Errors {
   const errors: Errors = {};
   const required = (key: keyof FormState, message: string) => {
     if (!String(form[key]).trim()) errors[key] = message;
@@ -113,7 +116,7 @@ function validate(form: FormState, correcting: boolean): Errors {
     required('wrong_data', 'Escribe qué dato está mal.');
     required('correct_data', 'Escribe cómo debería decir.');
   } else {
-    required('request', 'Escribe qué pides.');
+    required('request', picksGround ? 'Elige por qué lo pides.' : 'Escribe qué pides.');
     if (hasGap(form.request))
       errors.request = 'Completa lo que pides: cambia el texto entre corchetes.';
   }
@@ -134,6 +137,7 @@ export default function LetterForm({
   subject,
   access,
   defaultRequest,
+  requestOptions,
   clarificationNotice,
   companies,
   rule,
@@ -217,7 +221,7 @@ export default function LetterForm({
     return true;
   };
 
-  const ready = () => check(validate(form, correcting));
+  const ready = () => check(validate(form, correcting, requestOptions.length > 0));
 
   const orAnnounce = async (action: () => Promise<void>, failure: string) => {
     try {
@@ -357,6 +361,7 @@ export default function LetterForm({
           onChangeCompany={forgetCompany}
           companyNames={companies.map((entry) => entry.name)}
           correcting={correcting}
+          requestOptions={requestOptions}
           accessOption={access?.option}
           signaturePad={<SignaturePad key={resetKey} onChange={setSignature} />}
         />

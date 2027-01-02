@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import cityData from '../data/cities.json' with { type: 'json' };
 import { CEDULA_LENGTH } from '../lib/cedula';
-import { ACCESS_ON } from '../lib/letter';
+import { ACCESS_ON, type RequestOption } from '../lib/letter';
 import type { Errors, FormState } from './LetterForm';
 
 interface Props {
@@ -15,6 +15,8 @@ interface Props {
   companyNames: string[];
   /** Rectification asks for the wrong data and its correct value instead of a free request. */
   correcting: boolean;
+  /** Grounds to pick from; each writes its own request. */
+  requestOptions: RequestOption[];
   /** Label of the optional access request; without one the letter asks only its right. */
   accessOption?: string | undefined;
   signaturePad: ComponentChildren;
@@ -25,6 +27,7 @@ const TEXT = {
   changeCompany: 'Cambiar empresa',
   company: 'Nombre de la empresa',
   request: 'Qué pides',
+  ground: '¿Por qué lo pides?',
   changeRequest: 'Cambiar lo que pides',
   describe: 'Decir qué datos son (ayuda a encontrarlos)',
   description: 'Descripción de los datos (opcional)',
@@ -65,6 +68,7 @@ export default function LetterFields({
   onChangeCompany,
   companyNames,
   correcting,
+  requestOptions,
   accessOption,
   signaturePad,
 }: Props) {
@@ -72,6 +76,9 @@ export default function LetterFields({
   const [editingRequest, setEditingRequest] = useState(false);
   const [addingCity, setAddingCity] = useState(false);
   const [signing, setSigning] = useState(false);
+  const picksGround = requestOptions.length > 0;
+  const choseGround = requestOptions.some(({ request }) => request === form.request);
+  const missingGround = picksGround && !form.request && !editingRequest;
   const isCedula = form.id_type === 'cedula';
 
   const field = (
@@ -142,13 +149,39 @@ export default function LetterFields({
           </>
         )}
         <h2 id="request-title">{TEXT.request}</h2>
+        {picksGround && (
+          <fieldset
+            role="radiogroup"
+            tabIndex={-1}
+            aria-invalid={missingGround && errors.request ? 'true' : undefined}
+            aria-describedby={missingGround && errors.request ? 'e-ground' : undefined}
+          >
+            <legend>{TEXT.ground}</legend>
+            {requestOptions.map(({ label, request }) => (
+              <label class="choice" key={label}>
+                <input
+                  type="radio"
+                  name="ground"
+                  checked={form.request === request}
+                  onChange={() => onChange({ request })}
+                />
+                {label}
+              </label>
+            ))}
+            {missingGround && errors.request && (
+              <p class="error" id="e-ground">
+                {errors.request}
+              </p>
+            )}
+          </fieldset>
+        )}
         {correcting ? (
           <>
             {field('wrong_data', TEXT.wrong, { hint: TEXT.wrongHint })}
             {field('correct_data', TEXT.correct)}
             <p class="hint">{TEXT.proof}</p>
           </>
-        ) : editingRequest || errors.request ? (
+        ) : missingGround ? null : editingRequest || (errors.request && !choseGround) ? (
           <div class="field">
             <label for="f-request">{TEXT.request}</label>
             <textarea

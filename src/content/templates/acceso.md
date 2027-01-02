@@ -1,7 +1,7 @@
 ---
 id: acceso
 subject: 'Solicitud de acceso a mis datos personales'
-default_request: 'Solicito que me informen qué datos personales míos tienen.'
+default_request: 'Solicito acceso a todos mis datos personales y a la información del artículo 12 de la LOPDP, en especial: de dónde los obtuvieron, para qué los usan, cuánto tiempo los conservan y a quién los comunican.'
 status: draft
 reviewed_by: null
 reviewed_at: null
