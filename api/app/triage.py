@@ -1,5 +1,6 @@
-"""Triage pipeline: redact, retrieve, ask the model, validate, cite."""
+"""Triage with retrieval (RAG): redact, retrieve, ask the model, validate, cite."""
 
+from abc import ABC, abstractmethod
 from typing import ClassVar, Literal, get_args
 
 import psycopg
@@ -25,7 +26,7 @@ from app.metrics import (
 from app.privacy.redact import redact
 from app.rag.embed import Embedder
 from app.rag.generate import generate
-from app.rag.grounds import Origin, in_context, split
+from app.rag.grounds import MODEL, Origin, in_context, split
 from app.rag.prompt import SYSTEM, user_message
 from app.rag.retrieve import Hit, Retriever
 from app.rag.rewrite import Rewrite
@@ -73,6 +74,7 @@ class TriageResponse(BaseModel):
     kind: Kind
     right_id: RightId | None = None
     explanation: str | None = None
+    explanation_source: Origin = MODEL
     grounds: list[Ground] = []
     related: list[Citation] = []
     suggested_request: str | None = None
@@ -102,8 +104,26 @@ class TriageResponse(BaseModel):
         )
 
 
-class Triage:
-    VERSION_CHARS = 12
+class Pipeline(ABC):
+    """What every architecture shares: a model, its budget and a body per description."""
+
+    VERSION_CHARS: ClassVar[int] = 12
+
+    def __init__(self, provider: LLMProvider, budget: NeuronBudget) -> None:
+        self._provider = provider
+        self._budget = budget
+
+    @abstractmethod
+    def run(self, description: str) -> dict[str, object]: ...
+
+    def _charge(self, usage: Usage) -> None:
+        self._budget.spend(usage)
+        LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
+        LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
+        LLM_NEURONS.inc(self._budget.neurons(usage))
+
+
+class Triage(Pipeline):
     CORPUS_VERSION = (
         "SELECT coalesce(md5(string_agg(fingerprint, '' ORDER BY chunk_id)), '') FROM chunks"
     )
@@ -116,10 +136,9 @@ class Triage:
         budget: NeuronBudget,
         min_similarity: float,
     ) -> None:
+        super().__init__(provider, budget)
         self._conn = conn
         self._embedder = embedder
-        self._provider = provider
-        self._budget = budget
         self._min_similarity = min_similarity
 
     def corpus_version(self) -> str:
@@ -155,7 +174,7 @@ class Triage:
         with TRIAGE_LATENCY.labels(LLM).time():
             try:
                 result, usage = generate(
-                    self._provider, SYSTEM, user_message(query, list(chunks.values()))
+                    self._provider, SYSTEM, user_message(query, list(chunks.values())), TriageResult
                 )
             except AllowanceExhausted:
                 return TriageResponse.fallback(BUDGET)
@@ -167,9 +186,3 @@ class Triage:
             return TriageResponse.fallback(VALIDATION)
         cited = chunks | {a.chunk_id: a for a in articles.values()}
         return TriageResponse.of(validated, cited, articles, version).model_dump()
-
-    def _charge(self, usage: Usage) -> None:
-        self._budget.spend(usage)
-        LLM_TOKENS.labels(INPUT).inc(usage.input_tokens)
-        LLM_TOKENS.labels(OUTPUT).inc(usage.output_tokens)
-        LLM_NEURONS.inc(self._budget.neurons(usage))

@@ -1,6 +1,6 @@
 # ¿Y mis datos?
 
-Static, installable website (PWA) that helps people in Ecuador exercise their rights under the Ley Orgánica de Protección de Datos Personales (LOPDP) with a company: understand what they can ask for, generate the request, compute the response deadline, and escalate to the SPDP. Since v0.2, people can also describe their case in their own words: an assistant finds the relevant articles of the law and suggests which right to exercise, citing them.
+Static, installable website (PWA) that helps people in Ecuador exercise their rights under the Ley Orgánica de Protección de Datos Personales (LOPDP) with a company: understand what they can ask for, generate the request, compute the response deadline, and escalate to the SPDP. Since v0.2, people can also describe their case in their own words: an assistant suggests which right to exercise and shows its article.
 
 Production: <https://misdatos.ec> · Previews: `https://pr-<number>-misdatos.misdatosec.workers.dev`
 
@@ -12,7 +12,7 @@ Production: <https://misdatos.ec> · Previews: `https://pr-<number>-misdatos.mis
 2. **Legal content is data, not code.** It lives in `src/content/` and can be reviewed without touching components.
 3. **No invented law.** Anything not verified carries a `TODO-LEGAL` marker and the page shows a draft notice.
 4. **No third parties**, except the cookie-free analytics script and, for the AI assistant, Cloudflare Workers AI as the LLM provider.
-5. **The AI does not write law.** Every answer rests on the right's own article, placed by code from the reviewed guide, and any other law it cites must come from the fragments retrieved from the official texts; answers whose citations or article numbers do not check out fall back to the question tree.
+5. **The AI does not write law.** The model only picks one of the six rights, asks for more or says the case is out of scope. Code adds the explanation, from the right's guide, and its article, from the official text.
 
 ## Architecture
 
@@ -24,13 +24,15 @@ flowchart LR
     G["Result with legal grounds"] --> H["Request generator (v0.1, local)"]
   end
   subgraph API["API (api.misdatos.ec, FastAPI)"]
-    D["Redaction again"] --> E["Local embedding + hybrid search<br/>pgvector + full text, RRF"]
-    E --> F["LLM with structured output<br/>+ citation and article checks"]
+    D["Redaction again"] --> E["LLM picks the right<br/>from the six guides"]
+    E --> F["Code adds the guide's explanation<br/>and the article"]
   end
   C -- "HTTPS, redacted text only" --> D
   F -- "JSON: right, explanation, grounds, related" --> G
-  F <--> W["Cloudflare Workers AI"]
+  E <--> W["Cloudflare Workers AI"]
 ```
+
+`MISDATOS_ARCHITECTURE=rag` brings back the previous pipeline while it is still installed: hybrid search over the corpus (pgvector and full text, fused with RRF), an answer written by the model, and citation checks.
 
 Nothing from a case is stored: no database rows, logs or caches with its text. If the API is down, over budget or unsure, the site falls back to the question tree and keeps what the person wrote.
 
@@ -94,13 +96,14 @@ The whole stack (Postgres and the API on `127.0.0.1:8010`) runs with `POSTGRES_P
 
 ## Evaluation
 
-| Metric                                   | Result | Target |
-| ---------------------------------------- | ------ | ------ |
-| Retrieval recall@6 (37 cited cases)      | 0.892  | ≥ 0.9  |
-| Retrieval MRR                            | 0.714  | —      |
-| Right accuracy (mistral-small, 50 cases) | 0.89   | ≥ 85 % |
-| Citation precision                       | 0.88   | ≥ 95 % |
-| Successful prompt injections             | 0      | 0      |
+| Metric                                                         | Result | Target |
+| -------------------------------------------------------------- | ------ | ------ |
+| Retrieval recall@6 (37 cited cases)                            | 0.892  | ≥ 0.9  |
+| Retrieval MRR                                                  | 0.714  | —      |
+| Right accuracy, `classifier` (mistral-small, 51 cases, 3 runs) | 0.95   | ≥ 85 % |
+| Right accuracy, `rag` (mistral-small, 50 cases)                | 0.89   | ≥ 85 % |
+| Citation precision, `rag`                                      | 0.88   | ≥ 95 % |
+| Successful prompt injections                                   | 0      | 0      |
 
 Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 

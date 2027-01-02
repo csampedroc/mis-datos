@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.config import RAG, Settings
 from app.corpus import GUIDE
 from app.limits import RateLimiter
 from app.llm.base import AllowanceExhausted, Usage
@@ -77,7 +77,7 @@ def database_url(blank_db_url: str) -> str:
 
 def client(database_url: str, provider: FakeProvider, **overrides: Any) -> TestClient:
     options: dict[str, Any] = {"min_similarity": EVERYTHING_RELEVANT} | overrides
-    settings = Settings(database_url=database_url, **options)
+    settings = Settings(database_url=database_url, architecture=RAG, **options)
     return TestClient(create_app(settings, provider=provider, embedder=HashEmbedder()))
 
 

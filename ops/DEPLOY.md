@@ -69,6 +69,17 @@ Grafana Alloy (the `alloy` service, profile `metrics`) scrapes `api:8000/metrics
 
 A VM without `COMPOSE_PROFILES=metrics` never starts Alloy. Removing the variable later does not stop a running Alloy, because `--remove-orphans` keeps services that are still defined; stop it with `docker compose -f docker-compose.yml -f docker-compose.prod.yml rm -sf alloy`. The counters live in the API process, so they restart from zero on every deploy.
 
+## Going back to the RAG
+
+Postgres and the index stay in the stack, so the previous pipeline is one variable away. In `~/misdatos/.env` set `MISDATOS_ARCHITECTURE=rag` and recreate the API:
+
+```
+cd ~/misdatos
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d api
+```
+
+Loading the embedding model takes a few seconds; `/v1/ready` answers `ready` when it is done. Remove the variable and repeat to return to the classifier.
+
 ## Check
 
 - `curl https://api.misdatos.ec/v1/ready` answers `{"status":"ready"}`.

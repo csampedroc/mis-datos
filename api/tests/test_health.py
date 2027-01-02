@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 
-from app.config import Settings
+from app.config import RAG, Settings
 from app.main import CLIENT_IP_HEADER, METRICS_PATH, create_app
 from app.metrics import INPUT, NO_RIGHT, OUTPUT, STAGES
 from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
@@ -18,7 +18,7 @@ TUNNELED_CLIENT = "198.51.100.7"
 
 
 def client(database_url: str) -> TestClient:
-    return TestClient(create_app(Settings(database_url=database_url)))
+    return TestClient(create_app(Settings(database_url=database_url, architecture=RAG)))
 
 
 def test_health_needs_no_dependencies() -> None:
@@ -43,7 +43,7 @@ def test_ready_needs_the_database_and_the_loaded_model(
     postgres_url: str, monkeypatch: pytest.MonkeyPatch, started: bool, expected: HTTPStatus
 ) -> None:
     monkeypatch.setattr("app.main.FastEmbedder", lambda _model: HashEmbedder())
-    app = create_app(Settings(database_url=postgres_url))
+    app = create_app(Settings(database_url=postgres_url, architecture=RAG))
 
     if started:
         with TestClient(app) as api:

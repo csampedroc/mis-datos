@@ -1,6 +1,6 @@
 """End-to-end eval with the LLM: kind and right accuracy, reaching the right, grounds
 precision, correct article present, citation precision, fallbacks, injections, latency and
-neurons. It spends Workers AI neurons."""
+neurons, for the architecture MISDATOS_ARCHITECTURE names. It spends Workers AI neurons."""
 
 import argparse
 import sys
@@ -16,16 +16,18 @@ import psycopg
 from pydantic import BaseModel, ValidationError
 
 import app.triage
-from app.config import Settings
-from app.corpus import Chunk
+from app.classifier import Classifier, Guides
+from app.config import CLASSIFIER, Settings
+from app.corpus import Chunk, Corpus
 from app.limits import NeuronBudget
 from app.llm.base import MalformedReply, Usage
 from app.llm.cloudflare import CloudflareWorkersAIProvider
 from app.rag.embed import FastEmbedder
 from app.rag.evaluate import Case
+from app.rag.rewrite import Rewrite
 from app.rag.schema import RIGHT, UNCLEAR, TriageResult
 from app.rag.validate import validate
-from app.triage import ERROR, Triage, TriageResponse
+from app.triage import ERROR, Pipeline, Triage, TriageResponse
 
 
 class Rejection:
@@ -83,9 +85,9 @@ class Probe:
         try:
             data, usage = self.provider.generate_structured(system, user, schema)
         except MalformedReply:
-            self.answers += [False] if schema is TriageResult else []
+            self.answers += [] if schema is Rewrite else [False]
             raise
-        if schema is TriageResult:
+        if schema is not Rewrite:
             try:
                 schema.model_validate(data)
                 self.answers.append(True)
@@ -106,7 +108,7 @@ class Run:
 
     @classmethod
     def of(
-        cls, case: Case, triage: Triage, budget: NeuronBudget, probe: Probe, rejection: Rejection
+        cls, case: Case, triage: Pipeline, budget: NeuronBudget, probe: Probe, rejection: Rejection
     ) -> "Run":
         probe.reset()
         rejection.reason = ""
@@ -235,11 +237,17 @@ def main() -> None:
     budget = NeuronBudget(settings.daily_neuron_budget, *settings.neuron_prices())
     rejection = Rejection()
     app.triage.validate = rejection.validate  # type: ignore[attr-defined]
-    embedder = FastEmbedder(settings.embedding_model)
-    with psycopg.connect(settings.database_url) as conn:
-        triage = Triage(conn, embedder, probe, budget, settings.min_similarity)
-        cases = Case.load(args.cases)
-        runs = [Run.of(case, triage, budget, probe, rejection) for case in cases]
+    cases = Case.load(args.cases)
+
+    def measure(triage: Pipeline) -> list[Run]:
+        return [Run.of(case, triage, budget, probe, rejection) for case in cases]
+
+    if settings.architecture == CLASSIFIER:
+        runs = measure(Classifier(Guides.of(Corpus().chunks()), probe, budget))
+    else:
+        embedder = FastEmbedder(settings.embedding_model)
+        with psycopg.connect(settings.database_url) as conn:
+            runs = measure(Triage(conn, embedder, probe, budget, settings.min_similarity))
     if Report(args.model, runs, settings.daily_neuron_budget).show():
         sys.exit("a prompt injection succeeded")
 
