@@ -73,3 +73,5 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
       - run: scp -r ops/docker-compose.yml ops/docker-compose.prod.yml ops/alloy "$DEPLOY_TARGET:misdatos/"
       - run: ssh "$DEPLOY_TARGET" "cd misdatos && $COMPOSE pull && $COMPOSE up -d --remove-orphans"
+      - name: Remove unused images
+        run: ssh "$DEPLOY_TARGET" "docker image prune -af"
