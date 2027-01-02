@@ -1,5 +1,7 @@
 # Evaluation results
 
+Everything before [Classifier against the RAG](#classifier-against-the-rag) measures the RAG, removed in January 2027. Its code, `run_retrieval.py` included, is in the tag [`experiment-rag-vs-classifier`](https://github.com/csampedroc/mis-datos/tree/experiment-rag-vs-classifier).
+
 Cases live in `evals/cases.yaml` (50 cases: 37 that must cite a specific article, plus out-of-scope, ambiguous and prompt-injection cases).
 
 ## Retrieval (`run_retrieval.py`, no LLM)

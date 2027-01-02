@@ -1,13 +1,13 @@
 # Evals
 
-`cases.yaml` holds the development cases and `holdout.yaml` the cases kept apart to check a change against cases it was not tuned on. `holdout.yaml` was seen while the grounds/related split was designed, so `holdout-2.yaml` (14 cases, written by hand without looking at the other sets) checks that change. `run_retrieval.py` measures retrieval without the LLM; `run_e2e.py` asks the LLM, through the architecture `MISDATOS_ARCHITECTURE` names, and spends Workers AI neurons. With `classifier` the citation metrics say little, because code places the article. Results and their dates are in `RESULTS.md`.
+`cases.yaml` holds the development cases and `holdout.yaml` the cases kept apart to check a change against cases it was not tuned on. `holdout.yaml` was seen while the grounds/related split was designed, so `holdout-2.yaml` (14 cases, written by hand without looking at the other sets) checks that change. `run_e2e.py` asks the LLM and spends Workers AI neurons. The citation metrics come from the RAG, where the model cited; now they say little, because code places the article. Results and their dates are in `RESULTS.md`.
 
 ## Grounds and related citations
 
 An answer for a right carries two lists of citations:
 
-- `grounds`: the legal basis of the right. It always starts with the right's own article, placed by code from the reviewed guide of that right (`source: deterministic`); the model may add other parts of that same article (`source: model`).
-- `related`: every other fragment the model cites, such as exceptions or principles. They come from the retrieved fragments too.
+- `grounds`: the legal basis of the right. It is the right's own article, placed by code from the guide of that right (`source: deterministic`).
+- `related`: always empty since the RAG was removed; the site still reads it.
 
 ## What counts as a pertinent citation
 

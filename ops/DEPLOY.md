@@ -1,6 +1,6 @@
 # Deploy
 
-The site runs on Cloudflare Workers as static assets. The API, Postgres and `cloudflared` run with Docker Compose on an Oracle Cloud Always Free ARM64 VM. The VM opens no inbound ports: the tunnel connects out to Cloudflare.
+The site runs on Cloudflare Workers as static assets. The API and `cloudflared` run with Docker Compose on an Oracle Cloud Always Free ARM64 VM. The VM opens no inbound ports: the tunnel connects out to Cloudflare.
 
 ## Cloudflare
 
@@ -20,7 +20,6 @@ The site runs on Cloudflare Workers as static assets. The API, Postgres and `clo
 3. Copy `ops/docker-compose.yml`, `ops/docker-compose.prod.yml` and the `ops/alloy/` folder to `~/misdatos/`, and write `~/misdatos/.env` (mode 600):
 
    ```
-   POSTGRES_PASSWORD=...
    CLOUDFLARE_ACCOUNT_ID=...
    CLOUDFLARE_API_TOKEN=...
    TUNNEL_TOKEN=...
@@ -34,9 +33,7 @@ The site runs on Cloudflare Workers as static assets. The API, Postgres and `clo
    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
    ```
 
-   The `index` service runs the ingest before `api` starts. The first run downloads the embedding model into the `models` volume. Later runs embed only changed chunks.
-
-   Every service drops all Linux capabilities (Postgres keeps the five its entrypoint needs to own its data directory), cannot gain privileges, runs on a read-only filesystem with `tmpfs` where it writes, and has a memory and process limit. Alloy runs as its own `alloy` user (uid 473), so its `tmpfs` belongs to that uid. A service that fails with `Read-only file system` or `Permission denied` after an image upgrade needs that path added to its `tmpfs`.
+   Every service drops all Linux capabilities, cannot gain privileges, runs on a read-only filesystem with `tmpfs` where it writes, and has a memory and process limit. Alloy runs as its own `alloy` user (uid 473), so its `tmpfs` belongs to that uid. A service that fails with `Read-only file system` or `Permission denied` after an image upgrade needs that path added to its `tmpfs`.
 
 ## GitHub
 
@@ -69,16 +66,9 @@ Grafana Alloy (the `alloy` service, profile `metrics`) scrapes `api:8000/metrics
 
 A VM without `COMPOSE_PROFILES=metrics` never starts Alloy. Removing the variable later does not stop a running Alloy, because `--remove-orphans` keeps services that are still defined; stop it with `docker compose -f docker-compose.yml -f docker-compose.prod.yml rm -sf alloy`. The counters live in the API process, so they restart from zero on every deploy.
 
-## Going back to the RAG
+## Left over from the RAG
 
-Postgres and the index stay in the stack, so the previous pipeline is one variable away. In `~/misdatos/.env` set `MISDATOS_ARCHITECTURE=rag` and recreate the API:
-
-```
-cd ~/misdatos
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d api
-```
-
-Loading the embedding model takes a few seconds; `/v1/ready` answers `ready` when it is done. Remove the variable and repeat to return to the classifier.
+On a VM that ran the RAG, the first deploy without it removes the `postgres` and `index` containers (`--remove-orphans`) but keeps the volumes `misdatos_pgdata` and `misdatos_models`, and `POSTGRES_PASSWORD` in `.env`. Nothing uses them.
 
 ## Check
 
