@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import downloadIcon from '../assets/icons/download.svg?raw';
-import { track } from '../lib/analytics';
 import { todayIso } from '../lib/dates';
 import {
   defaultWatermarkText,
@@ -123,14 +122,7 @@ export default function Watermark({ letterCompany, companyNames = [], onCedula }
   };
 
   const saveJpg = () =>
-    canvasRef.current!.toBlob(
-      (blob) => {
-        downloadBlob(blob!, CEDULA_JPG);
-        track('watermark_applied');
-      },
-      MIME.jpeg,
-      JPEG_QUALITY,
-    );
+    canvasRef.current!.toBlob((blob) => downloadBlob(blob!, CEDULA_JPG), MIME.jpeg, JPEG_QUALITY);
 
   const cedulaPdf = async (): Promise<File> => {
     const { jpegToPdf, watermarkPdf } = await loadPdf();
@@ -153,7 +145,6 @@ export default function Watermark({ letterCompany, companyNames = [], onCedula }
   const savePdf = async () => {
     const file = await cedulaPdf();
     downloadBlob(file, file.name);
-    track('watermark_applied');
   };
 
   return (

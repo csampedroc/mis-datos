@@ -6,7 +6,6 @@ import {
   COMMON_CASES,
   FALLBACK_TEXTS,
   FALLBACK_TITLES,
-  FEEDBACK,
   type FallbackNext,
   GENERIC_QUESTION,
   GROUNDS_TITLE,
@@ -64,7 +63,6 @@ const ANSWER = {
 const CASE = 'Un banco me llama a diario con publicidad. Mi cédula es 1710034065.';
 
 const REDACTED_CASE = `Un banco me llama a diario con publicidad. Mi cédula es ${LABELS.cedula}.`;
-const HELPED = '¿Te sirvió?';
 const PREVIEW_NOTE = 'Esto es lo que se enviará.';
 const PLAIN_CASE = 'Un banco me llama a diario con publicidad.';
 const ATTEMPTS = ['Primer intento.', 'Segundo intento.', 'Tercer intento.'];
@@ -116,10 +114,6 @@ test('a described case leads to its right and a prefilled request', async ({ pag
   await expect(
     log.getByRole('heading', { name: 'Te corresponde: Derecho de oposición' }),
   ).toBeVisible();
-  await expect(log.getByText(HELPED)).toBeVisible();
-  for (const name of Object.values(FEEDBACK)) {
-    await expect(log.getByRole('button', { name })).toBeVisible();
-  }
   await expect(log.getByRole('img', { name: AI_MARKS.model.icon })).toBeVisible();
   await expect(page.getByLabel(CASE_LABEL)).toHaveCount(0);
   await page.getByText('Art. 16').click();
@@ -430,7 +424,6 @@ test('an out-of-scope answer shows our text, never the model hint', async ({ pag
   await expect(log.getByText(hint)).toHaveCount(0);
   await expect(log.getByText(AI_MARKS.model.line)).toBeVisible();
   await expect(log.getByText(ANSWER.explanation)).toHaveCount(0);
-  await expect(log.getByText(HELPED)).toHaveCount(0);
 });
 
 test('the first question and its common cases show on load, not under the case box', async ({

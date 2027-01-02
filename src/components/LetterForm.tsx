@@ -4,7 +4,6 @@ import downloadIcon from '../assets/icons/download.svg?raw';
 import copyIcon from '../assets/icons/copy.svg?raw';
 import mailIcon from '../assets/icons/mail.svg?raw';
 import shareIcon from '../assets/icons/share-2.svg?raw';
-import { COMBINED_LETTER, track } from '../lib/analytics';
 import { COMPANY_PARAM, type DirectoryEntry } from '../lib/companies';
 import { isValidId, type IdType } from '../lib/cedula';
 import { formatLongDate, todayIso } from '../lib/dates';
@@ -231,8 +230,7 @@ export default function LetterForm({
     }
   };
 
-  const finish = (output: 'pdf' | 'text' | 'share' | 'mailto', message: string) => {
-    track('letter_generated', { right: form.access ? COMBINED_LETTER : rightId, output });
+  const finish = (message: string) => {
     announce(message);
     setDone(true);
   };
@@ -256,7 +254,7 @@ export default function LetterForm({
     await orAnnounce(async () => {
       const file = await pdfFile();
       downloadBlob(file, file.name);
-      finish('pdf', SEND_TEXT.downloaded);
+      finish(SEND_TEXT.downloaded);
     }, SEND_TEXT.notDownloaded);
   };
 
@@ -264,7 +262,7 @@ export default function LetterForm({
     if (!ready()) return;
     await orAnnounce(async () => {
       await navigator.clipboard.writeText(letter);
-      finish('text', SEND_TEXT.textCopied);
+      finish(SEND_TEXT.textCopied);
     }, SEND_TEXT.notCopied);
   };
 
@@ -297,13 +295,13 @@ export default function LetterForm({
         title: letterSubject,
         text: letter,
       });
-      finish('share', SEND_TEXT.shared);
+      finish(SEND_TEXT.shared);
     }, SEND_TEXT.notShared);
   };
 
   const openMail = (event: Event) => {
     if (!ready()) return event.preventDefault();
-    finish('mailto', SEND_TEXT.mailOpened);
+    finish(SEND_TEXT.mailOpened);
   };
 
   const forgetCompany = () => {

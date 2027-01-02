@@ -3,7 +3,6 @@ import restartIcon from '../assets/icons/rotate-ccw.svg?raw';
 import sendIcon from '../assets/icons/send.svg?raw';
 import exampleIcon from '../assets/icons/shuffle.svg?raw';
 import sparklesIcon from '../assets/icons/sparkles.svg?raw';
-import { NO_RIGHT, track } from '../lib/analytics';
 import {
   CHAT_START,
   HOW_IT_WORKS_HREF,
@@ -22,7 +21,7 @@ import type { TreeNode, TreeOption } from '../lib/decision-tree';
 import { savePrefill } from '../lib/prefill';
 import { redact } from '../lib/redact';
 import type { RightId, RightInfo } from '../lib/rights';
-import { requestTriage, type TriageResult } from '../lib/triage';
+import { requestTriage } from '../lib/triage';
 import ChatMessage from './ChatMessage';
 import Icon from './Icon';
 import RedactedText from './RedactedText';
@@ -66,7 +65,6 @@ export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
   const [texts, setTexts] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [example, setExample] = useState(0);
-  const [thanked, setThanked] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
   const chat = useRef(0);
   const windowRef = useRef<HTMLElement>(null);
@@ -99,18 +97,11 @@ export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
     setMessages((current) => [...current, ...next]);
   };
 
-  const record = (result: TriageResult) => {
-    if (result.kind === 'fallback') return track('ai_fallback', { reason: result.reason });
-    track('ai_result', { kind: result.kind, right_id: result.right_id ?? NO_RIGHT });
-  };
-
   const send = async () => {
     const said = text.trim();
     const sent = [...texts, asking === null ? said : answerTo(asking, said)];
     setTexts(sent);
     setText('');
-    setThanked(false);
-    track('ai_submitted');
     add([{ kind: 'said', text: redact(said) }, { kind: 'searching' }]);
     await consult(sent);
   };
@@ -119,7 +110,6 @@ export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
     const asked = chat.current;
     const result = await requestTriage(joinCase(sent), { apiUrl });
     if (asked !== chat.current) return;
-    record(result);
     setMessages((current) => {
       const settled = current.filter((message) => message.kind !== 'searching');
       return [...settled, ...replies(result, settled)];
@@ -127,7 +117,6 @@ export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
   };
 
   const retry = async () => {
-    track('ai_retry');
     setFocusId(LATEST_MESSAGE);
     setMessages((current) => [...current.slice(0, -1), { kind: 'searching' }]);
     await consult(texts);
@@ -137,12 +126,6 @@ export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
 
   const toGenerator = (right: RightId, suggested: string | null) => {
     if (suggested) savePrefill(right, suggested);
-    track('ai_to_generator', { right_id: right });
-  };
-
-  const feedback = (answer: 'yes' | 'no') => {
-    track('ai_feedback', { answer });
-    setThanked(true);
   };
 
   const restart = () => {
@@ -192,10 +175,8 @@ export default function AssistantChat({ apiUrl, nodes, rights }: Props) {
                 latest={index === messages.length - 1}
                 nodes={nodes}
                 rights={rights}
-                thanked={thanked}
                 onPick={pick}
                 onToGenerator={toGenerator}
-                onFeedback={feedback}
                 onRetry={retry}
               />
             ))}

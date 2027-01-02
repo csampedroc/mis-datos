@@ -11,7 +11,7 @@ Production: <https://misdatos.ec> · Previews: `https://pr-<number>-misdatos.mis
 1. **No personal data leaves the device.** Letters, PDFs, deadlines and watermarks are made in the browser. The AI assistant sends only the case description, after replacing cédulas, RUCs, e-mails, phones and long numbers, and the API stores and logs nothing from a case.
 2. **Legal content is data, not code.** It lives in `src/content/` and can be reviewed without touching components.
 3. **No invented law.** Anything not verified carries a `TODO-LEGAL` marker and the page shows a draft notice.
-4. **No third parties**, except the cookie-free analytics script and, for the AI assistant, Cloudflare Workers AI as the LLM provider.
+4. **No third-party code or analytics.** Cloudflare serves the site and, for the AI assistant, runs the LLM (Workers AI); Oracle Cloud hosts the API; Grafana Cloud stores the API's aggregate metrics.
 5. **The AI does not write law.** The model only picks one of the six rights, asks for more or says the case is out of scope. Code adds the explanation, from the right's guide, and its article, from the official text.
 
 ## Architecture
@@ -69,7 +69,7 @@ pnpm dev          # http://localhost:4321
 | `src/content/deadlines.yaml`     | Response deadline rules                                                          |
 | `src/content/holidays-ec.yaml`   | National holidays used for business days                                         |
 | `src/content/escalation.md`      | How to escalate to the SPDP                                                      |
-| `src/lib/`                       | Pure logic: ID validation, deadlines, .ics, templates, PDF, watermark, analytics |
+| `src/lib/`                       | Pure logic: ID validation, deadlines, .ics, templates, PDF, watermark            |
 | `src/components/`                | Preact islands                                                                   |
 | `api/`                           | Triage API: ingest, retrieval, generation, validation, redaction                 |
 | `corpus/`                        | Official legal texts (reviewed transcriptions), sources and generated fragments  |
@@ -112,10 +112,6 @@ Details and the model comparison: [evals/RESULTS.md](evals/RESULTS.md).
 1. Search for `TODO-LEGAL` and resolve each marker with an official source.
 2. When a guide is reviewed, set `status: reviewed`, `reviewed_by` and `reviewed_at` in its frontmatter; the draft notice disappears.
 3. Add each new year's official holiday dates to `holidays-ec.yaml` (2026 and 2027 are loaded). When a deadline reaches a year that is not loaded, the calculator warns that business days only skip weekends.
-
-## Analytics
-
-Umami, cookie-free. Set the build-time variables `PUBLIC_UMAMI_SRC` (script URL), `PUBLIC_UMAMI_WEBSITE_ID` and `PUBLIC_UMAMI_HOST_URL` (where the script sends events: Umami Cloud's script loads from `cloud.umami.is` but posts to `https://gateway.umami.is`); without them no analytics script is included. In CI they come from repository variables. The CSP allows the script origin and the host URL automatically. Only the events listed in `src/lib/analytics.ts` are sent, and their properties only accept fixed values.
 
 ## Deployment
 
