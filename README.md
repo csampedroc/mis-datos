@@ -36,6 +36,15 @@ Until January 2027 the API was a RAG: hybrid search over the corpus (pgvector an
 
 Nothing from a case is stored: no database rows, logs or caches with its text. If the API is down, over budget or unsure, the site falls back to the question tree and keeps what the person wrote.
 
+## Decisions
+
+Why the project is the way it is, one page each:
+
+1. [Static site, with personal data kept in the browser](docs/adr/0001-static-site-and-data-in-the-browser.md)
+2. [A classifier instead of the RAG](docs/adr/0002-classifier-instead-of-rag.md): what was measured, and what the figures do not prove.
+3. [The model picks the right, the code writes the answer](docs/adr/0003-the-model-picks-the-code-writes.md)
+4. [No visit analytics](docs/adr/0004-no-visit-analytics.md)
+
 ## Stack
 
 - Site: Astro (static output) · Preact islands · TypeScript (strict) · pdf-lib · @vite-pwa/astro · Vitest · Playwright · Lighthouse CI · pnpm · Cloudflare Workers static assets.
