@@ -4,54 +4,28 @@ import pytest
 from fastapi.testclient import TestClient
 from prometheus_client import REGISTRY
 
-from app.config import RAG, Settings
+from app.config import Settings
 from app.main import CLIENT_IP_HEADER, METRICS_PATH, create_app
 from app.metrics import INPUT, NO_RIGHT, OUTPUT, STAGES
-from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
+from app.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
 from app.triage import BUDGET, BUSY, ERROR, LIMIT, VALIDATION
-from tests.fakes import HashEmbedder
 
-UNREACHABLE = "postgresql://nobody@127.0.0.1:1/none"
 DAILY_BUDGET = 500
 SITE_ORIGIN = Settings().site_origin
 TUNNELED_CLIENT = "198.51.100.7"
 
 
-def client(database_url: str) -> TestClient:
-    return TestClient(create_app(Settings(database_url=database_url, architecture=RAG)))
+def client() -> TestClient:
+    return TestClient(create_app(Settings()))
 
 
-def test_health_needs_no_dependencies() -> None:
-    response = client(UNREACHABLE).get("/v1/health")
-    assert response.status_code == HTTPStatus.OK
-    assert response.json() == {"status": "ok"}
-
-
-def test_ready_fails_without_database() -> None:
-    response = client(UNREACHABLE).get("/v1/ready")
-    assert response.status_code == HTTPStatus.SERVICE_UNAVAILABLE
-    assert response.json() == {"status": "unavailable"}
-
-
-@pytest.mark.integration
 @pytest.mark.parametrize(
-    ("started", "expected"),
-    [(True, HTTPStatus.OK), (False, HTTPStatus.SERVICE_UNAVAILABLE)],
-    ids=["model-loaded-at-startup", "model-not-loaded-yet"],
+    ("path", "status"), [("/v1/health", "ok"), ("/v1/ready", "ready")], ids=["health", "ready"]
 )
-def test_ready_needs_the_database_and_the_loaded_model(
-    postgres_url: str, monkeypatch: pytest.MonkeyPatch, started: bool, expected: HTTPStatus
-) -> None:
-    monkeypatch.setattr("app.main.FastEmbedder", lambda _model: HashEmbedder())
-    app = create_app(Settings(database_url=postgres_url, architecture=RAG))
+def test_the_api_reports_it_is_up_without_the_model_configured(path: str, status: str) -> None:
+    response = client().get(path)
 
-    if started:
-        with TestClient(app) as api:
-            response = api.get("/v1/ready")
-    else:
-        response = TestClient(app).get("/v1/ready")
-
-    assert response.status_code == expected
+    assert (response.status_code, response.json()) == (HTTPStatus.OK, {"status": status})
 
 
 @pytest.mark.parametrize(
@@ -66,7 +40,7 @@ def test_ready_needs_the_database_and_the_loaded_model(
     ids=["site", "preview", "other-account", "other-site", "lookalike"],
 )
 def test_only_the_site_and_its_previews_may_call_the_api(origin: str, allowed: bool) -> None:
-    response = client(UNREACHABLE).options(
+    response = client().options(
         "/v1/triage",
         headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
     )
@@ -82,11 +56,11 @@ def test_only_the_site_and_its_previews_may_call_the_api(origin: str, allowed: b
 def test_metrics_are_only_served_inside_the_network(
     headers: dict[str, str], expected: HTTPStatus
 ) -> None:
-    assert client(UNREACHABLE).get(METRICS_PATH, headers=headers).status_code == expected
+    assert client().get(METRICS_PATH, headers=headers).status_code == expected
 
 
 def test_the_budget_gauges_show_the_full_budget_before_any_case() -> None:
-    create_app(Settings(database_url=UNREACHABLE, daily_neuron_budget=DAILY_BUDGET))
+    create_app(Settings(daily_neuron_budget=DAILY_BUDGET))
 
     assert REGISTRY.get_sample_value("neuron_budget_remaining") == DAILY_BUDGET
     assert REGISTRY.get_sample_value("budget_exhausted") == 0
@@ -109,6 +83,6 @@ def test_the_budget_gauges_show_the_full_budget_before_any_case() -> None:
     ],
 )
 def test_every_labeled_series_exists_before_any_case(name: str, labels: dict[str, str]) -> None:
-    create_app(Settings(database_url=UNREACHABLE))
+    create_app(Settings())
 
     assert REGISTRY.get_sample_value(name, labels) is not None

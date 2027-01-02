@@ -1,11 +1,8 @@
 import logging
 import threading
 import time
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from http import HTTPStatus
 
-import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,7 +10,7 @@ from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.classifier import Classifier, Guides
-from app.config import CLASSIFIER, Settings
+from app.config import Settings
 from app.corpus import Corpus
 from app.limits import NeuronBudget, RateLimiter
 from app.llm.base import LLMProvider
@@ -30,28 +27,14 @@ from app.metrics import (
     TRIAGE_LATENCY,
     TRIAGE_REQUESTS,
 )
-from app.rag.embed import Embedder, FastEmbedder
-from app.rag.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
-from app.triage import BUDGET, BUSY, ERROR, LIMIT, VALIDATION, Triage, TriageRequest, TriageResponse
+from app.schema import OUT_OF_SCOPE, RIGHT, RIGHT_IDS, UNCLEAR
+from app.triage import BUDGET, BUSY, ERROR, LIMIT, VALIDATION, TriageRequest, TriageResponse
 
 MS_PER_SECOND = 1000
-DB_CONNECT_TIMEOUT_SECONDS = 2
 METRICS_PATH = "/metrics"
 CLIENT_IP_HEADER = "CF-Connecting-IP"
 UNKNOWN_CLIENT = "unknown"
 logger = logging.getLogger("misdatos")
-
-
-def database_ready(database_url: str) -> bool:
-    """True when Postgres answers and offers the pgvector extension."""
-    try:
-        with psycopg.connect(database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS) as conn:
-            row = conn.execute(
-                "SELECT 1 FROM pg_available_extensions WHERE name = 'vector'"
-            ).fetchone()
-    except psycopg.Error:
-        return False
-    return row is not None
 
 
 def zero_series() -> None:
@@ -77,25 +60,12 @@ def counted(body: dict[str, object]) -> dict[str, object]:
     return body
 
 
-def create_app(
-    settings: Settings | None = None,
-    provider: LLMProvider | None = None,
-    embedder: Embedder | None = None,
-) -> FastAPI:
+def create_app(settings: Settings | None = None, provider: LLMProvider | None = None) -> FastAPI:
     config = settings or Settings()
     llm = provider or CloudflareWorkersAIProvider.from_settings(config)
-    guides = Guides.of(Corpus().chunks()) if config.architecture == CLASSIFIER else None
+    guides = Guides.of(Corpus().chunks())
 
-    @asynccontextmanager
-    async def load_model(app: FastAPI) -> AsyncIterator[None]:
-        if guides is None and app.state.embedder is None:
-            app.state.embedder = FastEmbedder(config.embedding_model)
-        yield
-
-    app = FastAPI(
-        title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=load_model
-    )
-    app.state.embedder = embedder
+    app = FastAPI(title="misdatos API", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.site_origin],
@@ -126,10 +96,8 @@ def create_app(
         return {"status": "ok"}
 
     @app.get("/v1/ready")
-    def ready() -> JSONResponse:
-        if guides or (app.state.embedder is not None and database_ready(config.database_url)):
-            return JSONResponse({"status": "ready"})
-        return JSONResponse({"status": "unavailable"}, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
+    def ready() -> dict[str, str]:
+        return {"status": "ready"}
 
     @app.post("/v1/triage")
     def triage_case(request: TriageRequest, http: Request) -> JSONResponse:
@@ -151,14 +119,8 @@ def create_app(
         started = time.perf_counter()
         body = TriageResponse.fallback(ERROR)
         try:
-            if llm is not None and guides:
+            if llm is not None:
                 body = Classifier(guides, llm, budget).run(description)
-            elif llm is not None and app.state.embedder is not None:
-                with psycopg.connect(
-                    config.database_url, connect_timeout=DB_CONNECT_TIMEOUT_SECONDS
-                ) as conn:
-                    triage = Triage(conn, app.state.embedder, llm, budget, config.min_similarity)
-                    body = triage.run(description)
         except Exception as error:
             logger.warning("triage failed: %s", type(error).__name__)
         latency = round((time.perf_counter() - started) * MS_PER_SECOND)

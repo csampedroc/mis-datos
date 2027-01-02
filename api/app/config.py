@@ -1,10 +1,7 @@
-from typing import ClassVar, Literal, get_args
+from typing import ClassVar
 
 from pydantic import PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-Architecture = Literal["classifier", "rag"]
-CLASSIFIER, RAG = get_args(Architecture)
 
 
 class Settings(BaseSettings):
@@ -14,10 +11,6 @@ class Settings(BaseSettings):
     GEMMA_4: ClassVar[str] = "@cf/google/gemma-4-26b-a4b-it"
     MODEL_NEURON_PRICES: ClassVar[dict[str, tuple[float, float]]] = {GEMMA_4: (9091, 27273)}
 
-    database_url: str = "postgresql://misdatos@localhost:5432/misdatos"
-    architecture: Architecture = CLASSIFIER
-    embedding_model: str = "intfloat/multilingual-e5-large"
-    min_similarity: float = 0.77
     site_origin: str = "https://misdatos.ec"
     preview_origin_pattern: str = r"https://[a-z0-9-]+-misdatos\.misdatosec\.workers\.dev"
     daily_neuron_budget: int = 9000

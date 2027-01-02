@@ -1,7 +1,7 @@
 import pytest
 
-from app.rag.evaluate import AcceptableCitation, AcceptedRight, Case
-from app.rag.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
+from app.evaluate import AcceptableCitation, AcceptedRight, Case
+from app.schema import OUT_OF_SCOPE, RIGHT, UNCLEAR
 from app.triage import TriageResponse
 
 DESCRIPTION = "Me llaman con publicidad."

@@ -1,8 +1,4 @@
 services:
-  index:
-    image: ${API_IMAGE:-ghcr.io/csampedroc/misdatos-api:latest}
-    build: !reset null
-
   api:
     image: ${API_IMAGE:-ghcr.io/csampedroc/misdatos-api:latest}
     build: !reset null
